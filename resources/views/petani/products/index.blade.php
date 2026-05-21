@@ -1,8 +1,11 @@
 <x-app-layout>
     <div class="min-h-screen bg-white px-4 py-8 text-slate-900 dark:bg-white dark:text-slate-900 sm:px-6 lg:px-8">
-        <div class="mx-auto max-w-7xl">
+        <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 lg:flex-row">
+            @include('petani.gapoktan._sidebar')
+
+            <main class="min-w-0 flex-1">
             <div class="rounded-2xl bg-gradient-to-r from-emerald-700 via-green-600 to-emerald-500 p-6 text-white shadow-xl shadow-emerald-900/15">
-                <a href="{{ route('petani.dashboard') }}" class="text-sm font-bold text-emerald-50 hover:text-white">← Kembali ke Dashboard</a>
+                <a href="{{ route('petani.dashboard') }}" class="text-sm font-bold text-emerald-50 hover:text-white">← Kembali ke Beranda</a>
                 <div class="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                     <div>
                         <p class="text-sm font-bold text-emerald-50">Produk Petani</p>
@@ -17,7 +20,7 @@
 
             <div class="mt-5 flex flex-col gap-3 sm:flex-row">
                 <a href="{{ route('petani.dashboard') }}" class="inline-flex items-center justify-center rounded-xl border border-emerald-200 px-5 py-3 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50 dark:border-emerald-200 dark:text-emerald-700 dark:hover:bg-emerald-50">
-                    Dashboard
+                    Beranda
                 </a>
                 <a href="{{ route('petani.products.create') }}" class="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500">
                     Tambah Produk
@@ -101,6 +104,7 @@
             <div class="mt-6">
                 {{ $products->links() }}
             </div>
+            </main>
         </div>
     </div>
 </x-app-layout>

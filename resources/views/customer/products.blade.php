@@ -1,7 +1,7 @@
 <x-app-layout>
     @php
         $menus = [
-            ['label' => 'Dashboard', 'icon' => 'house.svg', 'href' => route('customer.dashboard'), 'active' => request()->routeIs('customer.dashboard')],
+            ['label' => 'Beranda', 'icon' => 'house.svg', 'href' => route('customer.dashboard'), 'active' => request()->routeIs('customer.dashboard')],
             ['label' => 'Produk', 'icon' => 'package.svg', 'href' => route('customer.products.index'), 'active' => request()->routeIs('customer.products.*')],
             ['label' => 'Keranjang', 'icon' => 'shopping-cart.svg', 'href' => route('customer.cart.index'), 'active' => request()->routeIs('customer.cart.*')],
             ['label' => 'Pesanan', 'icon' => 'package.svg', 'href' => '#pesanan', 'active' => false],
@@ -19,7 +19,7 @@
                             <div class="grid h-11 w-11 place-items-center rounded-2xl bg-white/15 text-xl text-white shadow-lg">🌱</div>
                             <div>
                                 <p class="text-lg font-bold text-white">AgriConnect</p>
-                                <p class="text-sm text-emerald-50">Customer marketplace</p>
+                                <p class="text-sm text-emerald-50">Marketplace pembeli</p>
                             </div>
                         </div>
                     </div>
@@ -43,7 +43,7 @@
 
             <main class="min-w-0 flex-1">
                 <section class="rounded-2xl bg-gradient-to-r from-emerald-700 via-green-600 to-emerald-500 p-6 text-white shadow-xl shadow-emerald-900/15">
-                    <a href="{{ route('customer.dashboard') }}" class="text-sm font-bold text-emerald-50 hover:text-white">← Kembali ke Dashboard</a>
+                    <a href="{{ route('customer.dashboard') }}" class="text-sm font-bold text-emerald-50 hover:text-white">← Kembali ke Beranda</a>
                     <h1 class="mt-3 text-3xl font-bold text-white">Produk</h1>
                     <p class="mt-2 text-sm text-emerald-50">Daftar produk marketplace akan tampil di halaman ini.</p>
                 </section>

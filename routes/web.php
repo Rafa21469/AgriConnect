@@ -36,6 +36,7 @@ Route::middleware(['auth', 'verified', 'role.petani'])
         Route::get('/gapoktan', [GapoktanController::class, 'index'])->name('gapoktan.index');
         Route::get('/gapoktan/create', [GapoktanController::class, 'create'])->name('gapoktan.create');
         Route::post('/gapoktan', [GapoktanController::class, 'store'])->name('gapoktan.store');
+        Route::post('/gapoktan/{gapoktan}/join', [GapoktanController::class, 'join'])->name('gapoktan.join');
         Route::get('/gapoktan/{gapoktan}', [GapoktanController::class, 'show'])->name('gapoktan.show');
         Route::post('/gapoktan/{gapoktan}/members', [GapoktanController::class, 'addMember'])->name('gapoktan.members.store');
     });

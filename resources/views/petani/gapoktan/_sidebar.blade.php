@@ -1,12 +1,12 @@
 @php
     $menus = [
-        ['label' => 'Dashboard', 'icon' => 'house.svg', 'href' => route('petani.dashboard'), 'active' => request()->routeIs('petani.dashboard')],
-        ['label' => 'Produk', 'icon' => 'package.svg', 'href' => route('petani.products.index'), 'active' => request()->routeIs('petani.products.*')],
-        ['label' => 'Tambah Produk', 'icon' => 'package.svg', 'href' => route('petani.products.create'), 'active' => false],
+        ['label' => 'Beranda', 'icon' => 'house.svg', 'href' => route('petani.dashboard'), 'active' => request()->routeIs('petani.dashboard')],
+        ['label' => 'Produk', 'icon' => 'package.svg', 'href' => route('petani.products.index'), 'active' => request()->routeIs('petani.products.index', 'petani.products.show', 'petani.products.edit')],
+        ['label' => 'Tambah Produk', 'icon' => 'package.svg', 'href' => route('petani.products.create'), 'active' => request()->routeIs('petani.products.create')],
         ['label' => 'Pesanan', 'icon' => 'shopping-cart.svg', 'href' => '#pesanan', 'active' => false],
-        ['label' => 'Gapoktan', 'icon' => '🌿', 'href' => route('petani.gapoktan.index'), 'active' => request()->routeIs('petani.gapoktan.*')],
+        ['label' => 'Gapoktan', 'icon' => 'users.svg', 'href' => route('petani.gapoktan.index'), 'active' => request()->routeIs('petani.gapoktan.*')],
         ['label' => 'Statistik', 'icon' => '📊', 'href' => '#statistik', 'active' => false],
-        ['label' => 'Pengaturan', 'icon' => 'settings.svg', 'href' => route('profile.edit'), 'active' => false],
+        ['label' => 'Pengaturan', 'icon' => 'settings.svg', 'href' => route('profile.edit'), 'active' => request()->routeIs('profile.edit')],
     ];
 @endphp
 

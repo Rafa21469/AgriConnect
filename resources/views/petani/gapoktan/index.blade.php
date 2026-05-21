@@ -5,7 +5,7 @@
 
             <main class="min-w-0 flex-1">
                 <section class="rounded-2xl bg-gradient-to-r from-emerald-700 via-green-600 to-emerald-500 p-6 text-white shadow-xl shadow-emerald-900/15">
-                    <a href="{{ route('petani.dashboard') }}" class="text-sm font-bold text-emerald-50 hover:text-white">← Kembali ke Dashboard</a>
+                    <a href="{{ route('petani.dashboard') }}" class="text-sm font-bold text-emerald-50 hover:text-white">← Kembali ke Beranda</a>
                     <h1 class="mt-3 text-3xl font-bold text-white">Gapoktan</h1>
                     <p class="mt-2 text-sm text-emerald-50">Kelola komunitas kelompok tani, anggota, dan koordinasi agribisnis.</p>
                 </section>
@@ -19,8 +19,8 @@
                 @if ($memberships->isEmpty())
                     <section class="mt-6 rounded-2xl border border-emerald-100 bg-white p-8 text-center shadow-xl shadow-emerald-900/10 dark:border-emerald-100 dark:bg-white">
                         <div class="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-emerald-50 text-3xl">🌿</div>
-                        <h2 class="mt-4 text-xl font-bold text-slate-950">Belum ada Gapoktan saat ini</h2>
-                        <p class="mx-auto mt-2 max-w-xl text-sm text-slate-500">Anda belum tergabung dalam Gapoktan mana pun. Mulai komunitas baru dan jadilah ketua Gapoktan pertama.</p>
+                        <h2 class="mt-4 text-xl font-bold text-slate-950">Belum tergabung Gapoktan</h2>
+                        <p class="mx-auto mt-2 max-w-xl text-sm text-slate-500">Pilih Gapoktan yang tersedia untuk bergabung sebagai anggota, atau mulai komunitas baru sebagai ketua.</p>
                         <a href="{{ route('petani.gapoktan.create') }}" class="mt-5 inline-flex rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500">
                             Daftar Jadi Ketua Gapoktan
                         </a>
@@ -41,6 +41,53 @@
                         @endforeach
                     </section>
                 @endif
+
+                <section class="mt-8">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-950">Gapoktan Tersedia</h2>
+                            <p class="mt-1 text-sm text-slate-500">Daftar komunitas tani yang bisa Anda ikuti sebagai anggota biasa.</p>
+                        </div>
+                        <a href="{{ route('petani.gapoktan.create') }}" class="inline-flex justify-center rounded-xl border border-emerald-200 px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50">
+                            Buat Gapoktan Baru
+                        </a>
+                    </div>
+
+                    @if ($availableGapoktans->isEmpty())
+                        <div class="mt-5 rounded-2xl border border-dashed border-emerald-200 bg-emerald-50/70 p-6 text-center">
+                            <div class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-white text-2xl shadow-sm">🌿</div>
+                            <h3 class="mt-4 font-bold text-slate-950">Belum ada Gapoktan saat ini</h3>
+                            <p class="mt-1 text-sm text-slate-500">Belum ada grup atau komunitas tani lain yang bisa diikuti.</p>
+                        </div>
+                    @else
+                        <div class="mt-5 grid gap-4 lg:grid-cols-2">
+                            @foreach ($availableGapoktans as $gapoktan)
+                                <article class="rounded-2xl border border-emerald-100 bg-white p-5 shadow-xl shadow-emerald-900/10 transition hover:-translate-y-1 hover:border-emerald-300 dark:border-emerald-100 dark:bg-white">
+                                    <div class="flex items-start justify-between gap-4">
+                                        <div>
+                                            <p class="text-sm font-bold text-emerald-700">{{ $gapoktan->members_count }} anggota</p>
+                                            <h3 class="mt-1 text-xl font-bold text-slate-950">{{ $gapoktan->nama_gapoktan }}</h3>
+                                            <p class="mt-2 text-sm text-slate-500">{{ $gapoktan->desa }}, {{ $gapoktan->kecamatan }}</p>
+                                            <p class="mt-2 text-sm text-slate-500">Ketua: {{ $gapoktan->ketua->name }}</p>
+                                        </div>
+                                        <div class="grid h-12 w-12 place-items-center rounded-2xl bg-emerald-50 text-2xl">🌿</div>
+                                    </div>
+
+                                    <p class="mt-4 line-clamp-2 text-sm leading-6 text-slate-500">
+                                        {{ $gapoktan->deskripsi ?: 'Gapoktan ini belum memiliki deskripsi.' }}
+                                    </p>
+
+                                    <form method="POST" action="{{ route('petani.gapoktan.join', $gapoktan) }}" class="mt-5">
+                                        @csrf
+                                        <button type="submit" class="w-full rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500">
+                                            Daftar ke Gapoktan
+                                        </button>
+                                    </form>
+                                </article>
+                            @endforeach
+                        </div>
+                    @endif
+                </section>
             </main>
         </div>
     </div>

@@ -1,7 +1,7 @@
 <x-app-layout>
     @php
         $menus = [
-            ['label' => 'Dashboard', 'icon' => 'house.svg', 'href' => route('customer.dashboard'), 'active' => request()->routeIs('customer.dashboard')],
+            ['label' => 'Beranda', 'icon' => 'house.svg', 'href' => route('customer.dashboard'), 'active' => request()->routeIs('customer.dashboard')],
             ['label' => 'Produk', 'icon' => 'package.svg', 'href' => route('customer.products.index'), 'active' => request()->routeIs('customer.products.*')],
             ['label' => 'Keranjang', 'icon' => 'shopping-cart.svg', 'href' => route('customer.cart.index'), 'active' => request()->routeIs('customer.cart.*')],
             ['label' => 'Pesanan', 'icon' => 'package.svg', 'href' => '#pesanan', 'active' => false],
@@ -34,7 +34,7 @@
                             </div>
                             <div>
                                 <p class="text-lg font-bold text-white">AgriConnect</p>
-                                <p class="text-sm text-emerald-50">Customer marketplace</p>
+                                <p class="text-sm text-emerald-50">Marketplace pembeli</p>
                             </div>
                         </div>
                     </div>
@@ -71,7 +71,7 @@
                 <section class="rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm shadow-emerald-900/5 dark:border-emerald-100 dark:bg-white sm:p-5">
                     <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                         <div>
-                            <p class="text-sm font-semibold text-emerald-700 dark:text-emerald-700">Dashboard Customer</p>
+                            <p class="text-sm font-semibold text-emerald-700 dark:text-emerald-700">Beranda</p>
                             <h1 class="mt-1 text-2xl font-bold text-slate-950 dark:text-slate-950 sm:text-3xl">
                                 Selamat datang, {{ $user->name }}
                             </h1>
@@ -80,13 +80,22 @@
                             </p>
                         </div>
 
-                        <div class="flex items-center gap-3 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 dark:border-emerald-100 dark:bg-emerald-50">
-                            <div class="grid h-10 w-10 place-items-center rounded-full bg-emerald-600 text-sm font-bold text-white">
-                                {{ strtoupper(substr($user->name, 0, 1)) }}
-                            </div>
-                            <div class="min-w-0">
-                                <p class="truncate text-sm font-bold text-slate-950 dark:text-slate-950">{{ $user->name }}</p>
-                                <p class="text-xs font-semibold capitalize text-emerald-700 dark:text-emerald-700">{{ $user->role }}</p>
+                        <div class="flex items-center gap-3">
+                            <button type="button" aria-label="Notifikasi" class="relative grid h-12 w-12 place-items-center rounded-2xl border border-emerald-100 bg-emerald-50 text-emerald-700 shadow-sm shadow-emerald-900/5 transition hover:bg-emerald-100 dark:border-emerald-100 dark:bg-emerald-50 dark:text-emerald-700 dark:hover:bg-emerald-100">
+                                <span class="[&>svg]:h-5 [&>svg]:w-5">
+                                    {!! file_get_contents(resource_path('icons/bell.svg')) !!}
+                                </span>
+                                <span class="absolute right-3 top-3 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+                            </button>
+
+                            <div class="flex items-center gap-3 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 dark:border-emerald-100 dark:bg-emerald-50">
+                                <div class="grid h-10 w-10 place-items-center rounded-full bg-emerald-600 text-sm font-bold text-white">
+                                    {{ strtoupper(substr($user->name, 0, 1)) }}
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="truncate text-sm font-bold text-slate-950 dark:text-slate-950">{{ $user->name }}</p>
+                                    <p class="text-xs font-semibold capitalize text-emerald-700 dark:text-emerald-700">{{ $user->role }}</p>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -144,7 +153,7 @@
                     </div>
                 </section>
 
-                <section class="mt-5 grid gap-5 xl:grid-cols-2">
+                <section class="mt-5">
                     <div class="rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm shadow-emerald-900/5 dark:border-emerald-100 dark:bg-white">
                         <div class="flex items-center justify-between gap-3">
                             <h2 class="text-lg font-bold text-slate-950 dark:text-slate-950">Aktivitas Terbaru</h2>
@@ -158,24 +167,6 @@
                                     <p class="font-bold text-slate-950 dark:text-slate-950">Belum ada transaksi</p>
                                     <p class="mt-1 text-sm text-slate-500 dark:text-slate-500">Riwayat pembelian dan status pesanan akan tampil di sini.</p>
                                 </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm shadow-emerald-900/5 dark:border-emerald-100 dark:bg-white">
-                        <h2 class="text-lg font-bold text-slate-950 dark:text-slate-950">Ringkasan Akun</h2>
-                        <div class="mt-4 grid gap-3 sm:grid-cols-2">
-                            <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-50">
-                                <p class="text-sm text-slate-500 dark:text-slate-500">Email</p>
-                                <p class="mt-1 truncate font-bold text-slate-950 dark:text-slate-950">{{ $user->email }}</p>
-                            </div>
-                            <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-50">
-                                <p class="text-sm text-slate-500 dark:text-slate-500">Status</p>
-                                <p class="mt-1 font-bold text-emerald-700 dark:text-emerald-700">Customer Aktif</p>
-                            </div>
-                            <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-50 sm:col-span-2">
-                                <p class="text-sm text-slate-500 dark:text-slate-500">Alamat</p>
-                                <p class="mt-1 font-bold text-slate-950 dark:text-slate-950">{{ $user->alamat_lengkap ?? 'Alamat belum dilengkapi' }}</p>
                             </div>
                         </div>
                     </div>

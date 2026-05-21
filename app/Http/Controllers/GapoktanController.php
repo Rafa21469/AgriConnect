@@ -19,7 +19,15 @@ class GapoktanController extends Controller
             ->latest()
             ->get();
 
-        return view('petani.gapoktan.index', compact('memberships'));
+        $availableGapoktans = Gapoktan::with('ketua')
+            ->withCount('members')
+            ->whereDoesntHave('members', function ($query) {
+                $query->where('user_id', auth()->id());
+            })
+            ->latest()
+            ->get();
+
+        return view('petani.gapoktan.index', compact('memberships', 'availableGapoktans'));
     }
 
     public function create(): View
@@ -86,6 +94,20 @@ class GapoktanController extends Controller
         );
 
         return back()->with('success', 'Anggota gapoktan berhasil ditambahkan.');
+    }
+
+    public function join(Gapoktan $gapoktan): RedirectResponse
+    {
+        abort_unless(auth()->user()->isPetani(), 403);
+
+        $gapoktan->members()->firstOrCreate(
+            ['user_id' => auth()->id()],
+            ['role' => GapoktanMember::ROLE_ANGGOTA]
+        );
+
+        return redirect()
+            ->route('petani.gapoktan.show', $gapoktan)
+            ->with('success', 'Anda berhasil bergabung sebagai anggota Gapoktan.');
     }
 
     private function authorizeMember(Gapoktan $gapoktan): void

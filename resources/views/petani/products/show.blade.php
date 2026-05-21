@@ -1,47 +1,51 @@
 <x-app-layout>
-    <div class="min-h-screen bg-slate-50 px-4 py-8 text-slate-900 dark:bg-slate-950 dark:text-slate-100 sm:px-6 lg:px-8">
-        <div class="mx-auto max-w-5xl">
-            <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="min-h-screen bg-white px-4 py-8 text-slate-900 dark:bg-white dark:text-slate-900 sm:px-6 lg:px-8">
+        <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 lg:flex-row">
+            @include('petani.gapoktan._sidebar')
+
+            <main class="min-w-0 flex-1">
+            <div class="mb-6 flex flex-col gap-4 rounded-2xl bg-gradient-to-r from-emerald-700 via-green-600 to-emerald-500 p-6 text-white shadow-xl shadow-emerald-900/15 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <a href="{{ route('petani.products.index') }}" class="text-sm font-bold text-emerald-700 hover:text-emerald-600 dark:text-emerald-300">← Kembali ke Produk</a>
-                    <h1 class="mt-3 text-3xl font-bold text-slate-950 dark:text-white">{{ $product->nama_produk }}</h1>
+                    <a href="{{ route('petani.products.index') }}" class="text-sm font-bold text-emerald-50 hover:text-white">← Kembali ke Produk</a>
+                    <h1 class="mt-3 text-3xl font-bold text-white">{{ $product->nama_produk }}</h1>
                 </div>
-                <a href="{{ route('petani.products.edit', $product) }}" class="inline-flex justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500">
+                <a href="{{ route('petani.products.edit', $product) }}" class="inline-flex justify-center rounded-xl bg-white px-5 py-3 text-sm font-bold text-emerald-700 shadow-lg shadow-emerald-900/15 transition hover:bg-emerald-50">
                     Edit Produk
                 </a>
             </div>
 
             <div class="grid gap-6 lg:grid-cols-[360px_1fr]">
-                <div class="overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-xl shadow-emerald-900/5 dark:border-slate-800 dark:bg-slate-900">
+                <div class="overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-xl shadow-emerald-900/10 dark:border-emerald-100 dark:bg-white">
                     @if ($product->gambar)
                         <img src="{{ asset('storage/' . $product->gambar) }}" alt="{{ $product->nama_produk }}" class="h-80 w-full object-cover">
                     @else
-                        <div class="grid h-80 w-full place-items-center bg-emerald-50 text-6xl dark:bg-emerald-950/30">🥬</div>
+                        <div class="grid h-80 w-full place-items-center bg-emerald-50 text-6xl dark:bg-emerald-50">🥬</div>
                     @endif
                 </div>
 
-                <div class="rounded-2xl border border-emerald-100 bg-white p-6 shadow-xl shadow-emerald-900/5 dark:border-slate-800 dark:bg-slate-900">
+                <div class="rounded-2xl border border-emerald-100 bg-white p-6 shadow-xl shadow-emerald-900/10 dark:border-emerald-100 dark:bg-white">
                     <div class="grid gap-4 sm:grid-cols-2">
-                        <div class="rounded-2xl bg-emerald-50 p-4 dark:bg-emerald-950/30">
-                            <p class="text-sm text-slate-500 dark:text-slate-400">Harga</p>
-                            <p class="mt-1 text-2xl font-bold text-emerald-700 dark:text-emerald-300">Rp {{ number_format($product->harga, 0, ',', '.') }}</p>
+                        <div class="rounded-2xl bg-emerald-50 p-4 dark:bg-emerald-50">
+                            <p class="text-sm text-slate-500 dark:text-slate-500">Harga</p>
+                            <p class="mt-1 text-2xl font-bold text-emerald-700 dark:text-emerald-700">Rp {{ number_format($product->harga, 0, ',', '.') }}</p>
                         </div>
-                        <div class="rounded-2xl bg-emerald-50 p-4 dark:bg-emerald-950/30">
-                            <p class="text-sm text-slate-500 dark:text-slate-400">Stok</p>
-                            <p class="mt-1 text-2xl font-bold text-emerald-700 dark:text-emerald-300">{{ $product->stok }}</p>
+                        <div class="rounded-2xl bg-emerald-50 p-4 dark:bg-emerald-50">
+                            <p class="text-sm text-slate-500 dark:text-slate-500">Stok</p>
+                            <p class="mt-1 text-2xl font-bold text-emerald-700 dark:text-emerald-700">{{ $product->stok }}</p>
                         </div>
                     </div>
 
                     <div class="mt-6">
-                        <h2 class="font-bold text-slate-950 dark:text-white">Deskripsi</h2>
-                        <p class="mt-2 whitespace-pre-line text-sm leading-6 text-slate-600 dark:text-slate-300">{{ $product->deskripsi ?: 'Tidak ada deskripsi.' }}</p>
+                        <h2 class="font-bold text-slate-950 dark:text-slate-950">Deskripsi</h2>
+                        <p class="mt-2 whitespace-pre-line text-sm leading-6 text-slate-600 dark:text-slate-600">{{ $product->deskripsi ?: 'Tidak ada deskripsi.' }}</p>
                     </div>
 
-                    <div class="mt-6 border-t border-slate-100 pt-5 text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                    <div class="mt-6 border-t border-emerald-100 pt-5 text-sm text-slate-500 dark:border-emerald-100 dark:text-slate-500">
                         Dibuat pada {{ $product->created_at->format('d M Y H:i') }}
                     </div>
                 </div>
             </div>
+            </main>
         </div>
     </div>
 </x-app-layout>

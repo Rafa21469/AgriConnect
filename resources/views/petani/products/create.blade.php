@@ -1,6 +1,9 @@
 <x-app-layout>
     <div class="min-h-screen bg-white px-4 py-8 text-slate-900 dark:bg-white dark:text-slate-900 sm:px-6 lg:px-8">
-        <div class="mx-auto max-w-3xl">
+        <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 lg:flex-row">
+            @include('petani.gapoktan._sidebar')
+
+            <main class="min-w-0 flex-1">
             <div class="mb-6 rounded-2xl bg-gradient-to-r from-emerald-700 via-green-600 to-emerald-500 p-6 text-white shadow-xl shadow-emerald-900/15">
                 <a href="{{ route('petani.products.index') }}" class="text-sm font-bold text-emerald-50 hover:text-white">← Kembali ke Produk</a>
                 <h1 class="mt-3 text-3xl font-bold text-white">Tambah Produk</h1>
@@ -10,6 +13,7 @@
             <form method="POST" action="{{ route('petani.products.store') }}" enctype="multipart/form-data" class="rounded-2xl border border-emerald-100 bg-white p-6 shadow-xl shadow-emerald-900/10 dark:border-emerald-100 dark:bg-white">
                 @include('petani.products._form', ['submitLabel' => 'Simpan Produk'])
             </form>
+            </main>
         </div>
     </div>
 </x-app-layout>

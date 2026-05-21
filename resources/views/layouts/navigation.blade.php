@@ -24,7 +24,7 @@
                 <!-- Navigation Links -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                     <x-nav-link :href="$dashboardRoute" :active="$dashboardActive">
-                        {{ __('Dashboard') }}
+                        Beranda
                     </x-nav-link>
                 </div>
             </div>
@@ -79,7 +79,7 @@
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1 border-t border-emerald-700">
             <x-responsive-nav-link :href="$dashboardRoute" :active="$dashboardActive">
-                {{ __('Dashboard') }}
+                Beranda
             </x-responsive-nav-link>
         </div>
 

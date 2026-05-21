@@ -24,7 +24,7 @@
                         <p class="mt-1 text-sm text-emerald-100/80">Akses cepat ke fitur utama agribisnis Anda.</p>
                     </div>
                     <nav class="space-y-3">
-                        <a href="#" class="block rounded-2xl border border-emerald-500/30 bg-emerald-600 px-4 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-500">Dashboard Utama</a>
+                        <a href="#" class="block rounded-2xl border border-emerald-500/30 bg-emerald-600 px-4 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-500">Beranda Utama</a>
                         <a href="#" class="block rounded-2xl border border-emerald-500/30 bg-emerald-700/90 px-4 py-3 text-sm font-medium text-emerald-100 transition hover:bg-emerald-600">Data Tanaman</a>
                         <a href="#" class="block rounded-2xl border border-emerald-500/30 bg-emerald-700/90 px-4 py-3 text-sm font-medium text-emerald-100 transition hover:bg-emerald-600">Jadwal Panen</a>
                         <a href="#" class="block rounded-2xl border border-emerald-500/30 bg-emerald-700/90 px-4 py-3 text-sm font-medium text-emerald-100 transition hover:bg-emerald-600">Inventaris & Stok</a>

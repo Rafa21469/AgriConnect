@@ -1,11 +1,11 @@
 <x-app-layout>
     @php
         $menus = [
-            ['label' => 'Dashboard', 'icon' => 'house.svg', 'href' => route('petani.dashboard'), 'active' => true],
+            ['label' => 'Beranda', 'icon' => 'house.svg', 'href' => route('petani.dashboard'), 'active' => true],
             ['label' => 'Produk', 'icon' => 'package.svg', 'href' => route('petani.products.index'), 'active' => false],
             ['label' => 'Tambah Produk', 'icon' => 'package.svg', 'href' => route('petani.products.create'), 'active' => false],
             ['label' => 'Pesanan', 'icon' => 'shopping-cart.svg', 'href' => '#pesanan', 'active' => false],
-            ['label' => 'Gapoktan', 'icon' => '🌿', 'href' => route('petani.gapoktan.index'), 'active' => request()->routeIs('petani.gapoktan.*')],
+            ['label' => 'Gapoktan', 'icon' => 'users.svg', 'href' => route('petani.gapoktan.index'), 'active' => request()->routeIs('petani.gapoktan.*')],
             ['label' => 'Statistik', 'icon' => '📊', 'href' => '#statistik', 'active' => false],
             ['label' => 'Pengaturan', 'icon' => 'settings.svg', 'href' => route('profile.edit'), 'active' => false],
         ];
@@ -73,7 +73,7 @@
                     <div class="bg-gradient-to-r from-emerald-700 via-green-600 to-emerald-500 p-5 text-white sm:p-6">
                         <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                             <div>
-                                <p class="text-sm font-semibold text-emerald-50">Dashboard Petani</p>
+                                <p class="text-sm font-semibold text-emerald-50">Beranda</p>
                                 <h1 class="mt-2 text-2xl font-bold sm:text-3xl">
                                     Selamat datang, {{ $user->name }}
                                 </h1>
@@ -82,13 +82,22 @@
                                 </p>
                             </div>
 
-                            <div class="flex items-center gap-3 rounded-2xl bg-white/15 px-4 py-3 backdrop-blur">
-                                <div class="grid h-11 w-11 place-items-center rounded-full bg-white text-sm font-bold text-emerald-700">
-                                    {{ strtoupper(substr($user->name, 0, 1)) }}
-                                </div>
-                                <div class="min-w-0">
-                                    <p class="truncate text-sm font-bold">{{ $user->name }}</p>
-                                    <p class="text-xs font-semibold text-emerald-50">Petani Terverifikasi</p>
+                            <div class="flex items-center gap-3">
+                                <button type="button" aria-label="Notifikasi" class="relative grid h-12 w-12 place-items-center rounded-2xl bg-white/15 text-white shadow-lg shadow-emerald-900/10 backdrop-blur transition hover:bg-white/25">
+                                    <span class="[&>svg]:h-5 [&>svg]:w-5">
+                                        {!! file_get_contents(resource_path('icons/bell.svg')) !!}
+                                    </span>
+                                    <span class="absolute right-3 top-3 h-2.5 w-2.5 rounded-full bg-lime-300 ring-2 ring-emerald-600"></span>
+                                </button>
+
+                                <div class="flex items-center gap-3 rounded-2xl bg-white/15 px-4 py-3 backdrop-blur">
+                                    <div class="grid h-11 w-11 place-items-center rounded-full bg-white text-sm font-bold text-emerald-700">
+                                        {{ strtoupper(substr($user->name, 0, 1)) }}
+                                    </div>
+                                    <div class="min-w-0">
+                                        <p class="truncate text-sm font-bold">{{ $user->name }}</p>
+                                        <p class="text-xs font-semibold text-emerald-50">Petani Terverifikasi</p>
+                                    </div>
                                 </div>
                             </div>
                         </div>

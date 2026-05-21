@@ -16,6 +16,13 @@
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
+        <!-- Nomor HP -->
+        <div class="mt-4">
+            <x-input-label for="no_hp" :value="__('Nomor HP')" />
+            <x-text-input id="no_hp" class="block mt-1 w-full" type="tel" name="no_hp" :value="old('no_hp')" autocomplete="tel" placeholder="Contoh: 081234567890" />
+            <x-input-error :messages="$errors->get('no_hp')" class="mt-2" />
+        </div>
+
         <!-- Role -->
         <div class="mt-4">
             <x-input-label for="role" :value="__('Pilih Peran')" />
