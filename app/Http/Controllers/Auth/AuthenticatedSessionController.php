@@ -28,7 +28,14 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        $user = Auth::user();
+
+        // Redirect berdasarkan role
+        if ($user->isPetani()) {
+            return redirect()->route('petani.dashboard');
+        }
+
+        return redirect()->route('customer.dashboard');
     }
 
     /**

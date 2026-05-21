@@ -1,6 +1,10 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PetaniDashboardController;
+use App\Http\Controllers\CustomerDashboardController;
+use App\Http\Controllers\GapoktanController;
+use App\Http\Controllers\ProductController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -8,8 +12,46 @@ Route::get('/', function () {
 });
 
 Route::get('/dashboard', function () {
+    if (auth()->user()->isPetani()) {
+        return redirect()->route('petani.dashboard');
+    }
+
+    if (auth()->user()->isCustomer()) {
+        return redirect()->route('customer.dashboard');
+    }
+
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
+
+// Dashboard Petani
+Route::get('/petani/dashboard', [PetaniDashboardController::class, 'index'])
+    ->middleware(['auth', 'verified', 'role.petani'])
+    ->name('petani.dashboard');
+
+Route::middleware(['auth', 'verified', 'role.petani'])
+    ->prefix('petani')
+    ->name('petani.')
+    ->group(function () {
+        Route::resource('products', ProductController::class);
+        Route::get('/gapoktan', [GapoktanController::class, 'index'])->name('gapoktan.index');
+        Route::get('/gapoktan/create', [GapoktanController::class, 'create'])->name('gapoktan.create');
+        Route::post('/gapoktan', [GapoktanController::class, 'store'])->name('gapoktan.store');
+        Route::get('/gapoktan/{gapoktan}', [GapoktanController::class, 'show'])->name('gapoktan.show');
+        Route::post('/gapoktan/{gapoktan}/members', [GapoktanController::class, 'addMember'])->name('gapoktan.members.store');
+    });
+
+// Dashboard Customer
+Route::get('/customer/dashboard', [CustomerDashboardController::class, 'index'])
+    ->middleware(['auth', 'verified', 'role.customer'])
+    ->name('customer.dashboard');
+
+Route::middleware(['auth', 'verified', 'role.customer'])
+    ->prefix('customer')
+    ->name('customer.')
+    ->group(function () {
+        Route::view('/products', 'customer.products')->name('products.index');
+        Route::view('/cart', 'customer.cart')->name('cart.index');
+    });
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

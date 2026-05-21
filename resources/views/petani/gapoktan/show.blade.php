@@ -1,0 +1,89 @@
+<x-app-layout>
+    <div class="min-h-screen bg-white text-slate-900 dark:bg-white dark:text-slate-900">
+        <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-4 py-5 sm:px-6 lg:flex-row lg:px-8">
+            @include('petani.gapoktan._sidebar')
+
+            <main class="min-w-0 flex-1">
+                <section class="rounded-2xl bg-gradient-to-r from-emerald-700 via-green-600 to-emerald-500 p-6 text-white shadow-xl shadow-emerald-900/15">
+                    <a href="{{ route('petani.gapoktan.index') }}" class="text-sm font-bold text-emerald-50 hover:text-white">← Kembali ke Gapoktan</a>
+                    <h1 class="mt-3 text-3xl font-bold text-white">{{ $gapoktan->nama_gapoktan }}</h1>
+                    <p class="mt-2 text-sm text-emerald-50">{{ $gapoktan->desa }}, {{ $gapoktan->kecamatan }}, {{ $gapoktan->kabupaten_kota }}</p>
+                </section>
+
+                @if (session('success'))
+                    <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 3000)" x-show="show" x-transition.opacity.duration.300ms class="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-bold text-emerald-800">
+                        {{ session('success') }}
+                    </div>
+                @endif
+
+                <section class="mt-6 grid gap-5 xl:grid-cols-[1fr_360px]">
+                    <div class="rounded-2xl border border-emerald-100 bg-white p-6 shadow-xl shadow-emerald-900/10 dark:border-emerald-100 dark:bg-white">
+                        <h2 class="text-xl font-bold text-slate-950">Detail Gapoktan</h2>
+                        <p class="mt-3 text-sm leading-6 text-slate-500">{{ $gapoktan->deskripsi ?: 'Belum ada deskripsi.' }}</p>
+
+                        <div class="mt-6 grid gap-3 sm:grid-cols-2">
+                            <div class="rounded-2xl bg-emerald-50 p-4">
+                                <p class="text-sm text-slate-500">Ketua</p>
+                                <p class="mt-1 font-bold text-slate-950">{{ $gapoktan->ketua->name }}</p>
+                            </div>
+                            <div class="rounded-2xl bg-emerald-50 p-4">
+                                <p class="text-sm text-slate-500">Jumlah Anggota</p>
+                                <p class="mt-1 font-bold text-slate-950">{{ $gapoktan->members->count() }}</p>
+                            </div>
+                            <div class="rounded-2xl bg-emerald-50 p-4">
+                                <p class="text-sm text-slate-500">Provinsi</p>
+                                <p class="mt-1 font-bold text-slate-950">{{ $gapoktan->provinsi }}</p>
+                            </div>
+                            <div class="rounded-2xl bg-emerald-50 p-4">
+                                <p class="text-sm text-slate-500">Kabupaten/Kota</p>
+                                <p class="mt-1 font-bold text-slate-950">{{ $gapoktan->kabupaten_kota }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if ($currentMember->role === \App\Models\GapoktanMember::ROLE_KETUA)
+                        <div class="rounded-2xl border border-emerald-100 bg-white p-6 shadow-xl shadow-emerald-900/10 dark:border-emerald-100 dark:bg-white">
+                            <h2 class="text-lg font-bold text-slate-950">Tambah Anggota</h2>
+                            <p class="mt-1 text-sm text-slate-500">Masukkan email user dengan role petani.</p>
+                            <form method="POST" action="{{ route('petani.gapoktan.members.store', $gapoktan) }}" class="mt-4 space-y-4">
+                                @csrf
+                                <div>
+                                    <label for="email" class="text-sm font-bold text-slate-700">Email Petani</label>
+                                    <input id="email" name="email" type="email" value="{{ old('email') }}" class="mt-2 w-full rounded-xl border-emerald-100 bg-white px-4 py-3 text-slate-900 shadow-sm focus:border-emerald-500 focus:ring-emerald-500" required>
+                                    @error('email')<p class="mt-2 text-sm font-semibold text-red-600">{{ $message }}</p>@enderror
+                                </div>
+                                <button type="submit" class="w-full rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500">Tambah Anggota</button>
+                            </form>
+                        </div>
+                    @endif
+                </section>
+
+                <section class="mt-6 rounded-2xl border border-emerald-100 bg-white p-6 shadow-xl shadow-emerald-900/10 dark:border-emerald-100 dark:bg-white">
+                    <h2 class="text-xl font-bold text-slate-950">Anggota Gapoktan</h2>
+                    <div class="mt-5 overflow-x-auto">
+                        <table class="min-w-full divide-y divide-emerald-100">
+                            <thead class="bg-emerald-50">
+                                <tr>
+                                    <th class="px-5 py-4 text-left text-xs font-bold uppercase text-emerald-800">Nama</th>
+                                    <th class="px-5 py-4 text-left text-xs font-bold uppercase text-emerald-800">Email</th>
+                                    <th class="px-5 py-4 text-left text-xs font-bold uppercase text-emerald-800">Role</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-emerald-100">
+                                @foreach ($gapoktan->members as $member)
+                                    <tr class="hover:bg-emerald-50/60">
+                                        <td class="px-5 py-4 font-bold text-slate-950">{{ $member->user->name }}</td>
+                                        <td class="px-5 py-4 text-sm text-slate-500">{{ $member->user->email }}</td>
+                                        <td class="px-5 py-4">
+                                            <span class="rounded-full bg-emerald-50 px-3 py-1 text-sm font-bold text-emerald-700">{{ ucfirst($member->role) }}</span>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+</x-app-layout>

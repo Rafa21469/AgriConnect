@@ -1,0 +1,50 @@
+<x-app-layout>
+    <div class="min-h-screen bg-white text-slate-900 dark:bg-white dark:text-slate-900">
+        <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-4 py-5 sm:px-6 lg:flex-row lg:px-8">
+            @include('petani.gapoktan._sidebar')
+
+            <main class="min-w-0 flex-1">
+                <section class="rounded-2xl bg-gradient-to-r from-emerald-700 via-green-600 to-emerald-500 p-6 text-white shadow-xl shadow-emerald-900/15">
+                    <a href="{{ route('petani.gapoktan.index') }}" class="text-sm font-bold text-emerald-50 hover:text-white">← Kembali ke Gapoktan</a>
+                    <h1 class="mt-3 text-3xl font-bold text-white">Daftar Jadi Ketua Gapoktan</h1>
+                    <p class="mt-2 text-sm text-emerald-50">Buat komunitas Gapoktan baru dan undang petani lain sebagai anggota.</p>
+                </section>
+
+                <form method="POST" action="{{ route('petani.gapoktan.store') }}" class="mt-6 rounded-2xl border border-emerald-100 bg-white p-6 shadow-xl shadow-emerald-900/10 dark:border-emerald-100 dark:bg-white">
+                    @csrf
+                    <div class="grid gap-5 md:grid-cols-2">
+                        <div class="md:col-span-2">
+                            <label for="nama_gapoktan" class="text-sm font-bold text-slate-700">Nama Gapoktan</label>
+                            <input id="nama_gapoktan" name="nama_gapoktan" value="{{ old('nama_gapoktan') }}" class="mt-2 w-full rounded-xl border-emerald-100 bg-white px-4 py-3 text-slate-900 shadow-sm focus:border-emerald-500 focus:ring-emerald-500" required>
+                            @error('nama_gapoktan')<p class="mt-2 text-sm font-semibold text-red-600">{{ $message }}</p>@enderror
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label for="deskripsi" class="text-sm font-bold text-slate-700">Deskripsi</label>
+                            <textarea id="deskripsi" name="deskripsi" rows="4" class="mt-2 w-full rounded-xl border-emerald-100 bg-white px-4 py-3 text-slate-900 shadow-sm focus:border-emerald-500 focus:ring-emerald-500">{{ old('deskripsi') }}</textarea>
+                            @error('deskripsi')<p class="mt-2 text-sm font-semibold text-red-600">{{ $message }}</p>@enderror
+                        </div>
+
+                        @foreach ([
+                            'provinsi' => 'Provinsi',
+                            'kabupaten_kota' => 'Kabupaten/Kota',
+                            'kecamatan' => 'Kecamatan',
+                            'desa' => 'Desa',
+                        ] as $field => $label)
+                            <div>
+                                <label for="{{ $field }}" class="text-sm font-bold text-slate-700">{{ $label }}</label>
+                                <input id="{{ $field }}" name="{{ $field }}" value="{{ old($field) }}" class="mt-2 w-full rounded-xl border-emerald-100 bg-white px-4 py-3 text-slate-900 shadow-sm focus:border-emerald-500 focus:ring-emerald-500" required>
+                                @error($field)<p class="mt-2 text-sm font-semibold text-red-600">{{ $message }}</p>@enderror
+                            </div>
+                        @endforeach
+                    </div>
+
+                    <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                        <a href="{{ route('petani.gapoktan.index') }}" class="inline-flex justify-center rounded-xl border border-emerald-200 px-5 py-3 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50">Batal</a>
+                        <button type="submit" class="inline-flex justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500">Buat Gapoktan</button>
+                    </div>
+                </form>
+            </main>
+        </div>
+    </div>
+</x-app-layout>

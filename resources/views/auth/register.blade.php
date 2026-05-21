@@ -16,6 +16,17 @@
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
+        <!-- Role -->
+        <div class="mt-4">
+            <x-input-label for="role" :value="__('Pilih Peran')" />
+            <select id="role" name="role" class="block mt-1 w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600 rounded-md shadow-sm" required>
+                <option value="">-- Pilih Peran --</option>
+                <option value="customer" {{ old('role') == 'customer' ? 'selected' : '' }}>Pembeli (Customer)</option>
+                <option value="petani" {{ old('role') == 'petani' ? 'selected' : '' }}>Petani</option>
+            </select>
+            <x-input-error :messages="$errors->get('role')" class="mt-2" />
+        </div>
+
         <!-- Provinsi -->
         <div class="mt-4">
             <x-input-label for="provinsi" :value="__('Provinsi')" />
