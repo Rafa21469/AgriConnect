@@ -4,6 +4,7 @@
         ['label' => 'Produk', 'icon' => 'package.svg', 'href' => route('customer.products.index'), 'active' => request()->routeIs('customer.products.*')],
         ['label' => 'Keranjang', 'icon' => 'shopping-cart.svg', 'href' => route('customer.cart.index'), 'active' => request()->routeIs('customer.cart.*')],
         ['label' => 'Pesanan', 'icon' => 'package.svg', 'href' => '#pesanan', 'active' => false],
+        ['label' => 'Notifikasi', 'icon' => 'bell.svg', 'href' => '#notifikasi', 'active' => false],
         ['label' => 'Favorit', 'icon' => '💚', 'href' => '#favorit', 'active' => false],
         ['label' => 'Pengaturan', 'icon' => 'settings.svg', 'href' => route('profile.edit'), 'active' => request()->routeIs('profile.edit')],
     ];
@@ -13,7 +14,9 @@
     <div class="flex h-full flex-col overflow-hidden rounded-2xl border border-emerald-700 bg-gradient-to-b from-emerald-700 via-green-700 to-emerald-800 text-white shadow-xl shadow-emerald-900/20">
         <div class="border-b border-white/10 p-5">
             <div class="flex items-center gap-3">
-                <div class="grid h-11 w-11 place-items-center rounded-2xl bg-white/15 text-xl text-white shadow-lg">🌱</div>
+                <div class="grid h-11 w-11 place-items-center rounded-2xl bg-white/15 p-2 text-white shadow-lg">
+                    <img src="{{ asset('icons/agriconnectlogo.png') }}" alt="AgriConnect" class="h-full w-full object-contain">
+                </div>
                 <div>
                     <p class="text-lg font-bold text-white">AgriConnect</p>
                     <p class="text-sm text-emerald-50">Marketplace pembeli</p>

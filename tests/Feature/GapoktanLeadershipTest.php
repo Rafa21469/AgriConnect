@@ -43,6 +43,8 @@ it('promotes the oldest valid member when the gapoktan leader user is deleted', 
 });
 
 it('repairs missing gapoktan leadership before showing the detail page', function () {
+    $this->withoutVite();
+
     $ketua = User::factory()->create(['role' => 'petani']);
     $member = User::factory()->create(['name' => 'Anggota Baru', 'role' => 'petani']);
     $gapoktan = Gapoktan::create([

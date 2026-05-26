@@ -5,6 +5,7 @@
             ['label' => 'Produk', 'icon' => 'package.svg', 'href' => route('customer.products.index'), 'active' => request()->routeIs('customer.products.*')],
             ['label' => 'Keranjang', 'icon' => 'shopping-cart.svg', 'href' => route('customer.cart.index'), 'active' => request()->routeIs('customer.cart.*')],
             ['label' => 'Pesanan', 'icon' => 'package.svg', 'href' => '#pesanan', 'active' => false],
+            ['label' => 'Notifikasi', 'icon' => 'bell.svg', 'href' => '#notifikasi', 'active' => false],
             ['label' => 'Favorit', 'icon' => '💚', 'href' => '#favorit', 'active' => false],
             ['label' => 'Pengaturan', 'icon' => 'settings.svg', 'href' => route('profile.edit'), 'active' => false],
         ];
@@ -29,8 +30,8 @@
                 <div class="flex h-full flex-col overflow-hidden rounded-2xl border border-emerald-700 bg-gradient-to-b from-emerald-700 via-green-700 to-emerald-800 text-white shadow-xl shadow-emerald-900/20">
                     <div class="border-b border-white/10 p-5 text-white">
                         <div class="flex items-center gap-3">
-                            <div class="grid h-11 w-11 place-items-center rounded-2xl bg-white/15 text-xl text-white shadow-lg">
-                                🌱
+                            <div class="grid h-11 w-11 place-items-center rounded-2xl bg-white/15 p-2 text-white shadow-lg">
+                                <img src="{{ asset('icons/agriconnectlogo.png') }}" alt="AgriConnect" class="h-full w-full object-contain">
                             </div>
                             <div>
                                 <p class="text-lg font-bold text-white">AgriConnect</p>
@@ -88,15 +89,36 @@
                                 <span class="absolute right-3 top-3 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
                             </button>
 
-                            <div class="flex items-center gap-3 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 dark:border-emerald-100 dark:bg-emerald-50">
-                                <div class="grid h-10 w-10 place-items-center rounded-full bg-emerald-600 text-sm font-bold text-white">
-                                    {{ strtoupper(substr($user->name, 0, 1)) }}
+                            <details class="relative">
+                                <summary class="list-none [&::-webkit-details-marker]:hidden">
+                                    <span class="flex cursor-pointer items-center gap-3 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-left shadow-sm shadow-emerald-900/5 transition hover:bg-emerald-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-emerald-100 dark:bg-emerald-50 dark:hover:bg-emerald-100">
+                                        <div class="grid h-10 w-10 place-items-center rounded-full bg-emerald-600 text-sm font-bold text-white">
+                                            {{ strtoupper(substr($user->name, 0, 1)) }}
+                                        </div>
+                                        <div class="min-w-0">
+                                            <p class="truncate text-sm font-bold text-slate-950 dark:text-slate-950">{{ $user->name }}</p>
+                                            <p class="text-xs font-semibold capitalize text-emerald-700 dark:text-emerald-700">{{ $user->role }}</p>
+                                        </div>
+                                        <svg class="h-4 w-4 shrink-0 text-emerald-700" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                            <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                        </svg>
+                                    </span>
+                                </summary>
+
+                                <div class="absolute right-0 z-50 mt-2 w-48 overflow-hidden rounded-xl bg-white py-1 text-slate-700 shadow-xl shadow-emerald-950/15 ring-1 ring-black/5">
+                                    <a href="{{ route('profile.edit') }}" class="block px-4 py-2 text-sm font-semibold transition hover:bg-emerald-50 hover:text-emerald-700">
+                                        Profile
+                                    </a>
+
+                                    <form method="POST" action="{{ route('logout') }}">
+                                        @csrf
+
+                                        <button type="submit" class="block w-full px-4 py-2 text-left text-sm font-semibold transition hover:bg-emerald-50 hover:text-emerald-700">
+                                            Log Out
+                                        </button>
+                                    </form>
                                 </div>
-                                <div class="min-w-0">
-                                    <p class="truncate text-sm font-bold text-slate-950 dark:text-slate-950">{{ $user->name }}</p>
-                                    <p class="text-xs font-semibold capitalize text-emerald-700 dark:text-emerald-700">{{ $user->role }}</p>
-                                </div>
-                            </div>
+                            </details>
                         </div>
                     </div>
                 </section>

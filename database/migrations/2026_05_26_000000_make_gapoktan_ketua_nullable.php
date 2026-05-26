@@ -13,9 +13,7 @@ return new class extends Migration
             return;
         }
 
-        Schema::table('gapoktans', function (Blueprint $table) {
-            $table->dropForeign(['ketua_id']);
-        });
+        $this->dropKetuaForeignKeys();
 
         Schema::table('gapoktans', function (Blueprint $table) {
             $table->foreignId('ketua_id')->nullable()->change();
@@ -26,9 +24,11 @@ return new class extends Migration
             ->whereNotIn('ketua_id', DB::table('users')->select('id'))
             ->update(['ketua_id' => null]);
 
-        Schema::table('gapoktans', function (Blueprint $table) {
-            $table->foreign('ketua_id')->references('id')->on('users')->nullOnDelete();
-        });
+        if (! $this->hasKetuaForeignKey()) {
+            Schema::table('gapoktans', function (Blueprint $table) {
+                $table->foreign('ketua_id')->references('id')->on('users')->nullOnDelete();
+            });
+        }
     }
 
     public function down(): void
@@ -37,16 +37,43 @@ return new class extends Migration
             return;
         }
 
-        Schema::table('gapoktans', function (Blueprint $table) {
-            $table->dropForeign(['ketua_id']);
-        });
+        $this->dropKetuaForeignKeys();
 
         Schema::table('gapoktans', function (Blueprint $table) {
             $table->foreignId('ketua_id')->nullable(false)->change();
         });
 
-        Schema::table('gapoktans', function (Blueprint $table) {
-            $table->foreign('ketua_id')->references('id')->on('users')->cascadeOnDelete();
-        });
+        if (! $this->hasKetuaForeignKey()) {
+            Schema::table('gapoktans', function (Blueprint $table) {
+                $table->foreign('ketua_id')->references('id')->on('users')->cascadeOnDelete();
+            });
+        }
+    }
+
+    private function dropKetuaForeignKeys(): void
+    {
+        foreach ($this->ketuaForeignKeyNames() as $foreignKeyName) {
+            Schema::table('gapoktans', function (Blueprint $table) use ($foreignKeyName) {
+                $table->dropForeign($foreignKeyName);
+            });
+        }
+    }
+
+    private function hasKetuaForeignKey(): bool
+    {
+        return $this->ketuaForeignKeyNames() !== [];
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function ketuaForeignKeyNames(): array
+    {
+        return collect(Schema::getForeignKeys('gapoktans'))
+            ->filter(fn (array $foreignKey): bool => in_array('ketua_id', $foreignKey['columns'], true))
+            ->pluck('name')
+            ->filter()
+            ->values()
+            ->all();
     }
 };

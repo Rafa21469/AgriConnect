@@ -6,6 +6,7 @@
             ['label' => 'Tambah Produk', 'icon' => 'package.svg', 'href' => route('petani.products.create'), 'active' => false],
             ['label' => 'Pesanan', 'icon' => 'shopping-cart.svg', 'href' => '#pesanan', 'active' => false],
             ['label' => 'Gapoktan', 'icon' => 'users.svg', 'href' => route('petani.gapoktan.index'), 'active' => request()->routeIs('petani.gapoktan.*')],
+            ['label' => 'Notifikasi', 'icon' => 'bell.svg', 'href' => '#notifikasi', 'active' => false],
             ['label' => 'Statistik', 'icon' => '📊', 'href' => '#statistik', 'active' => false],
             ['label' => 'Pengaturan', 'icon' => 'settings.svg', 'href' => route('profile.edit'), 'active' => false],
         ];
@@ -30,11 +31,11 @@
                 <div class="flex h-full flex-col overflow-hidden rounded-2xl border border-emerald-700 bg-gradient-to-b from-emerald-700 via-green-700 to-emerald-800 text-white shadow-xl shadow-emerald-900/20">
                     <div class="border-b border-white/10 p-5 text-white">
                         <div class="flex items-center gap-3">
-                            <div class="grid h-12 w-12 place-items-center rounded-2xl bg-white/15 text-2xl shadow-lg">
-                                🌾
+                            <div class="grid h-12 w-12 place-items-center rounded-2xl bg-white/15 p-2 shadow-lg">
+                                <img src="{{ asset('icons/agriconnectlogo.png') }}" alt="AgriConnect" class="h-full w-full object-contain">
                             </div>
                             <div>
-                                <p class="text-lg font-bold">AgriSeller</p>
+                                <p class="text-lg font-bold">AgriConnect</p>
                                 <p class="text-sm text-emerald-50">Panel Petani</p>
                             </div>
                         </div>
@@ -69,7 +70,7 @@
             </aside>
 
             <main class="min-w-0 flex-1">
-                <section class="overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-sm shadow-emerald-900/5 dark:border-emerald-100 dark:bg-white">
+                <section class="rounded-2xl border border-emerald-100 bg-white shadow-sm shadow-emerald-900/5 dark:border-emerald-100 dark:bg-white">
                     <div class="bg-gradient-to-r from-emerald-700 via-green-600 to-emerald-500 p-5 text-white sm:p-6">
                         <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                             <div>
@@ -90,15 +91,36 @@
                                     <span class="absolute right-3 top-3 h-2.5 w-2.5 rounded-full bg-lime-300 ring-2 ring-emerald-600"></span>
                                 </button>
 
-                                <div class="flex items-center gap-3 rounded-2xl bg-white/15 px-4 py-3 backdrop-blur">
-                                    <div class="grid h-11 w-11 place-items-center rounded-full bg-white text-sm font-bold text-emerald-700">
-                                        {{ strtoupper(substr($user->name, 0, 1)) }}
+                                <details class="relative">
+                                    <summary class="list-none [&::-webkit-details-marker]:hidden">
+                                        <span class="flex cursor-pointer items-center gap-3 rounded-2xl bg-white/15 px-4 py-3 text-left backdrop-blur transition hover:bg-white/25 focus:outline-none focus:ring-2 focus:ring-white/60">
+                                            <div class="grid h-11 w-11 place-items-center rounded-full bg-white text-sm font-bold text-emerald-700">
+                                                {{ strtoupper(substr($user->name, 0, 1)) }}
+                                            </div>
+                                            <div class="min-w-0">
+                                                <p class="truncate text-sm font-bold">{{ $user->name }}</p>
+                                                <p class="text-xs font-semibold text-emerald-50">Petani Terverifikasi</p>
+                                            </div>
+                                            <svg class="h-4 w-4 shrink-0 text-emerald-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                                <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                            </svg>
+                                        </span>
+                                    </summary>
+
+                                    <div class="absolute right-0 z-50 mt-2 w-48 overflow-hidden rounded-xl bg-white py-1 text-slate-700 shadow-xl shadow-emerald-950/20 ring-1 ring-black/5">
+                                        <a href="{{ route('profile.edit') }}" class="block px-4 py-2 text-sm font-semibold transition hover:bg-emerald-50 hover:text-emerald-700">
+                                            Profile
+                                        </a>
+
+                                        <form method="POST" action="{{ route('logout') }}">
+                                            @csrf
+
+                                            <button type="submit" class="block w-full px-4 py-2 text-left text-sm font-semibold transition hover:bg-emerald-50 hover:text-emerald-700">
+                                                Log Out
+                                            </button>
+                                        </form>
                                     </div>
-                                    <div class="min-w-0">
-                                        <p class="truncate text-sm font-bold">{{ $user->name }}</p>
-                                        <p class="text-xs font-semibold text-emerald-50">Petani Terverifikasi</p>
-                                    </div>
-                                </div>
+                                </details>
                             </div>
                         </div>
                     </div>
