@@ -24,7 +24,7 @@
                         <div class="mt-6 grid gap-3 sm:grid-cols-2">
                             <div class="rounded-2xl bg-emerald-50 p-4">
                                 <p class="text-sm text-slate-500">Ketua</p>
-                                <p class="mt-1 font-bold text-slate-950">{{ $gapoktan->ketua->name }}</p>
+                                <p class="mt-1 font-bold text-slate-950">{{ $gapoktan->ketua?->name ?? 'Belum ada ketua' }}</p>
                             </div>
                             <div class="rounded-2xl bg-emerald-50 p-4">
                                 <p class="text-sm text-slate-500">Jumlah Anggota</p>
@@ -72,8 +72,8 @@
                             <tbody class="divide-y divide-emerald-100">
                                 @foreach ($gapoktan->members as $member)
                                     <tr class="hover:bg-emerald-50/60">
-                                        <td class="px-5 py-4 font-bold text-slate-950">{{ $member->user->name }}</td>
-                                        <td class="px-5 py-4 text-sm text-slate-500">{{ $member->user->email }}</td>
+                                        <td class="px-5 py-4 font-bold text-slate-950">{{ $member->user?->name ?? 'User tidak ditemukan' }}</td>
+                                        <td class="px-5 py-4 text-sm text-slate-500">{{ $member->user?->email ?? '-' }}</td>
                                         <td class="px-5 py-4">
                                             <span class="rounded-full bg-emerald-50 px-3 py-1 text-sm font-bold text-emerald-700">{{ ucfirst($member->role) }}</span>
                                         </td>

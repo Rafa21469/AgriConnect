@@ -14,7 +14,7 @@ return new class extends Migration
 
         Schema::create('gapoktans', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('ketua_id')->constrained('users')->cascadeOnDelete();
+            $table->foreignId('ketua_id')->nullable()->constrained('users')->nullOnDelete();
             $table->string('nama_gapoktan');
             $table->text('deskripsi')->nullable();
             $table->string('provinsi');

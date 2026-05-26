@@ -14,7 +14,10 @@ class GapoktanController extends Controller
 {
     public function index(): View
     {
+        Gapoktan::ensureKetuaForAll();
+
         $memberships = GapoktanMember::with('gapoktan.ketua')
+            ->whereHas('gapoktan')
             ->where('user_id', auth()->id())
             ->latest()
             ->get();
@@ -66,6 +69,7 @@ class GapoktanController extends Controller
 
     public function show(Gapoktan $gapoktan): View
     {
+        $gapoktan->ensureKetua();
         $this->authorizeMember($gapoktan);
 
         $gapoktan->load(['ketua', 'members.user']);
@@ -76,6 +80,7 @@ class GapoktanController extends Controller
 
     public function addMember(Request $request, Gapoktan $gapoktan): RedirectResponse
     {
+        $gapoktan->ensureKetua();
         $this->authorizeKetua($gapoktan);
 
         $validated = $request->validate([
@@ -100,10 +105,14 @@ class GapoktanController extends Controller
     {
         abort_unless(auth()->user()->isPetani(), 403);
 
+        $gapoktan->ensureKetua();
+
         $gapoktan->members()->firstOrCreate(
             ['user_id' => auth()->id()],
             ['role' => GapoktanMember::ROLE_ANGGOTA]
         );
+
+        $gapoktan->ensureKetua();
 
         return redirect()
             ->route('petani.gapoktan.show', $gapoktan)

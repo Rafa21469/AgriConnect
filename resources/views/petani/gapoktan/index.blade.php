@@ -68,7 +68,7 @@
                                             <p class="text-sm font-bold text-emerald-700">{{ $gapoktan->members_count }} anggota</p>
                                             <h3 class="mt-1 text-xl font-bold text-slate-950">{{ $gapoktan->nama_gapoktan }}</h3>
                                             <p class="mt-2 text-sm text-slate-500">{{ $gapoktan->desa }}, {{ $gapoktan->kecamatan }}</p>
-                                            <p class="mt-2 text-sm text-slate-500">Ketua: {{ $gapoktan->ketua->name }}</p>
+                                            <p class="mt-2 text-sm text-slate-500">Ketua: {{ $gapoktan->ketua?->name ?? 'Belum ada ketua' }}</p>
                                         </div>
                                         <div class="grid h-12 w-12 place-items-center rounded-2xl bg-emerald-50 text-2xl">🌿</div>
                                     </div>
