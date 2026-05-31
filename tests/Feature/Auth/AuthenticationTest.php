@@ -17,7 +17,31 @@ test('users can authenticate using the login screen', function () {
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('customer.dashboard', absolute: false));
+});
+
+test('admin users are redirected to the filament panel after login', function () {
+    $user = User::factory()->create(['role' => 'admin']);
+
+    $response = $this->post('/login', [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+
+    $this->assertAuthenticated();
+    $response->assertRedirect('/admin');
+});
+
+test('petani users are redirected to the petani dashboard after login', function () {
+    $user = User::factory()->create(['role' => 'petani']);
+
+    $response = $this->post('/login', [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+
+    $this->assertAuthenticated();
+    $response->assertRedirect(route('petani.dashboard', absolute: false));
 });
 
 test('users can not authenticate with invalid password', function () {

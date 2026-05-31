@@ -12,6 +12,10 @@ Route::get('/', function () {
 });
 
 Route::get('/dashboard', function () {
+    if (auth()->user()->isAdmin()) {
+        return redirect('/admin');
+    }
+
     if (auth()->user()->isPetani()) {
         return redirect()->route('petani.dashboard');
     }

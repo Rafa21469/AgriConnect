@@ -31,6 +31,10 @@ class AuthenticatedSessionController extends Controller
         $user = Auth::user();
 
         // Redirect berdasarkan role
+        if ($user->isAdmin()) {
+            return redirect('/admin');
+        }
+
         if ($user->isPetani()) {
             return redirect()->route('petani.dashboard');
         }
