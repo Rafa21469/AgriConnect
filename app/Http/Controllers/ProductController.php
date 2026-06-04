@@ -6,6 +6,7 @@ use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ProductController extends Controller
@@ -13,6 +14,7 @@ class ProductController extends Controller
     public function index(): View
     {
         $products = Product::where('user_id', auth()->id())
+            ->with('gapoktan')
             ->latest()
             ->paginate(10);
 
@@ -21,13 +23,16 @@ class ProductController extends Controller
 
     public function create(): View
     {
-        return view('petani.products.create');
+        return view('petani.products.create', [
+            'gapoktans' => $this->gapoktanOptions(),
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validateProduct($request);
         $validated['user_id'] = auth()->id();
+        $validated = $this->applySalesChannelRules($validated);
 
         if ($request->hasFile('gambar')) {
             $validated['gambar'] = $request->file('gambar')->store('products', 'public');
@@ -44,6 +49,8 @@ class ProductController extends Controller
     {
         $product = $this->ownedProduct($product);
 
+        $product->load('gapoktan');
+
         return view('petani.products.show', compact('product'));
     }
 
@@ -51,13 +58,17 @@ class ProductController extends Controller
     {
         $product = $this->ownedProduct($product);
 
-        return view('petani.products.edit', compact('product'));
+        return view('petani.products.edit', [
+            'product' => $product->load('gapoktan'),
+            'gapoktans' => $this->gapoktanOptions(),
+        ]);
     }
 
     public function update(Request $request, Product $product): RedirectResponse
     {
         $product = $this->ownedProduct($product);
         $validated = $this->validateProduct($request);
+        $validated = $this->applySalesChannelRules($validated);
 
         if ($request->hasFile('gambar')) {
             if ($product->gambar) {
@@ -97,6 +108,19 @@ class ProductController extends Controller
             'stok' => ['required', 'numeric', 'min:0'],
             'deskripsi' => ['nullable', 'string'],
             'gambar' => ['nullable', 'image', 'max:2048'],
+            'sales_channel' => [
+                'required',
+                Rule::in([
+                    Product::SALES_CHANNEL_MANDIRI,
+                    Product::SALES_CHANNEL_GAPOKTAN,
+                ]),
+            ],
+            'gapoktan_id' => [
+                'nullable',
+                'required_if:sales_channel,' . Product::SALES_CHANNEL_GAPOKTAN,
+                'integer',
+                'exists:gapoktans,id',
+            ],
         ]);
     }
 
@@ -105,5 +129,35 @@ class ProductController extends Controller
         abort_unless($product->user_id === auth()->id(), 403);
 
         return $product;
+    }
+
+    private function applySalesChannelRules(array $validated): array
+    {
+        if ($validated['sales_channel'] === Product::SALES_CHANNEL_GAPOKTAN) {
+            $allowedGapoktanIds = $this->gapoktanOptions()->pluck('id')->all();
+
+            abort_unless(in_array((int) $validated['gapoktan_id'], $allowedGapoktanIds, true), 403);
+
+            $validated['status'] = Product::STATUS_PENDING_GAPOKTAN;
+
+            return $validated;
+        }
+
+        $validated['gapoktan_id'] = null;
+        $validated['status'] = Product::STATUS_PUBLISHED;
+
+        return $validated;
+    }
+
+    private function gapoktanOptions()
+    {
+        return auth()->user()
+            ->gapoktanMemberships()
+            ->with('gapoktan')
+            ->get()
+            ->pluck('gapoktan')
+            ->filter()
+            ->unique('id')
+            ->values();
     }
 }

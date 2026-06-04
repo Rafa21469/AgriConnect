@@ -50,6 +50,7 @@
                                 <th class="px-5 py-4 text-left text-xs font-bold uppercase text-emerald-800 dark:text-emerald-800">Produk</th>
                                 <th class="px-5 py-4 text-left text-xs font-bold uppercase text-emerald-800 dark:text-emerald-800">Harga</th>
                                 <th class="px-5 py-4 text-left text-xs font-bold uppercase text-emerald-800 dark:text-emerald-800">Stok</th>
+                                <th class="px-5 py-4 text-left text-xs font-bold uppercase text-emerald-800 dark:text-emerald-800">Penjualan</th>
                                 <th class="px-5 py-4 text-left text-xs font-bold uppercase text-emerald-800 dark:text-emerald-800">Dibuat</th>
                                 <th class="px-5 py-4 text-right text-xs font-bold uppercase text-emerald-800 dark:text-emerald-800">Aksi</th>
                             </tr>
@@ -74,6 +75,17 @@
                                     <td class="px-5 py-4">
                                         <span class="rounded-full bg-emerald-50 px-3 py-1 text-sm font-bold text-emerald-700 dark:bg-emerald-50 dark:text-emerald-700">{{ $product->stok }}</span>
                                     </td>
+                                    <td class="px-5 py-4">
+                                        <div class="space-y-2">
+                                            <p class="text-sm font-bold text-slate-800 dark:text-slate-800">{{ $product->salesChannelLabel() }}</p>
+                                            @if ($product->gapoktan)
+                                                <p class="text-xs text-slate-500 dark:text-slate-500">{{ $product->gapoktan->nama_gapoktan }}</p>
+                                            @endif
+                                            <span class="inline-flex rounded-full px-3 py-1 text-xs font-bold {{ $product->statusBadgeClasses() }}">
+                                                {{ $product->statusLabel() }}
+                                            </span>
+                                        </div>
+                                    </td>
                                     <td class="px-5 py-4 text-sm text-slate-500 dark:text-slate-500">{{ $product->created_at->format('d M Y') }}</td>
                                     <td class="px-5 py-4">
                                         <div class="flex justify-end gap-2">
@@ -89,7 +101,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="px-5 py-14 text-center">
+                                    <td colspan="6" class="px-5 py-14 text-center">
                                         <div class="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-emerald-50 text-3xl dark:bg-emerald-50">🌱</div>
                                         <p class="mt-4 font-bold text-slate-950 dark:text-slate-950">Belum ada produk</p>
                                         <p class="mt-1 text-sm text-slate-500 dark:text-slate-500">Tambahkan produk panen pertama Anda untuk mulai berjualan.</p>

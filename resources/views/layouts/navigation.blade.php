@@ -1,9 +1,12 @@
 @php
-    $dashboardRoute = Auth::user()?->isPetani()
-        ? route('petani.dashboard')
-        : (Auth::user()?->isCustomer() ? route('customer.dashboard') : route('dashboard'));
+    $dashboardRoute = Auth::user()?->isAdmin()
+        ? url('/admin')
+        : (Auth::user()?->isPetani()
+            ? route('petani.dashboard')
+            : (Auth::user()?->isCustomer() ? route('customer.dashboard') : route('dashboard')));
 
     $dashboardActive = request()->routeIs('dashboard')
+        || request()->is('admin*')
         || request()->routeIs('petani.dashboard')
         || request()->routeIs('petani.products.*')
         || request()->routeIs('customer.dashboard');
@@ -45,6 +48,12 @@
                     </x-slot>
 
                     <x-slot name="content">
+                        @if (Auth::user()->isAdmin())
+                            <x-dropdown-link :href="url('/admin')">
+                                Panel Admin
+                            </x-dropdown-link>
+                        @endif
+
                         <x-dropdown-link :href="route('profile.edit')">
                             {{ __('Profile') }}
                         </x-dropdown-link>
@@ -91,6 +100,12 @@
             </div>
 
             <div class="mt-3 space-y-1">
+                @if (Auth::user()->isAdmin())
+                    <x-responsive-nav-link :href="url('/admin')">
+                        Panel Admin
+                    </x-responsive-nav-link>
+                @endif
+
                 <x-responsive-nav-link :href="route('profile.edit')">
                     {{ __('Profile') }}
                 </x-responsive-nav-link>

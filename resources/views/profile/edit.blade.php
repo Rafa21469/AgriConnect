@@ -1,8 +1,14 @@
 <x-app-layout>
     @php
-        $dashboardRoute = $user->isPetani()
-            ? route('petani.dashboard')
-            : ($user->isCustomer() ? route('customer.dashboard') : route('dashboard'));
+        $dashboardRoute = $user->isAdmin()
+            ? url('/admin')
+            : ($user->isPetani()
+                ? route('petani.dashboard')
+                : ($user->isCustomer() ? route('customer.dashboard') : route('dashboard')));
+
+        $accountStatus = $user->isAdmin()
+            ? 'Admin Aktif'
+            : ($user->isPetani() ? 'Petani Aktif' : 'Pembeli Aktif');
     @endphp
 
     <div class="min-h-screen bg-white px-4 py-8 text-slate-900 dark:bg-white dark:text-slate-900 sm:px-6 lg:px-8">
@@ -44,7 +50,7 @@
                         </div>
                         <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-50">
                             <p class="text-sm text-slate-500 dark:text-slate-500">Status Akun</p>
-                            <p class="mt-1 font-bold text-emerald-700 dark:text-emerald-700">{{ $user->isPetani() ? 'Petani Aktif' : 'Pembeli Aktif' }}</p>
+                            <p class="mt-1 font-bold text-emerald-700 dark:text-emerald-700">{{ $accountStatus }}</p>
                         </div>
                         <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-50">
                             <p class="text-sm text-slate-500 dark:text-slate-500">Alamat</p>

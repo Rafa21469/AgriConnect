@@ -1,4 +1,9 @@
 @csrf
+@php
+    $gapoktans = $gapoktans ?? collect();
+    $selectedSalesChannel = old('sales_channel', $product->sales_channel ?? \App\Models\Product::SALES_CHANNEL_MANDIRI);
+    $selectedGapoktanId = old('gapoktan_id', $product->gapoktan_id ?? '');
+@endphp
 
 <div class="grid gap-5 md:grid-cols-2">
     <div class="md:col-span-2">
@@ -49,6 +54,46 @@
             required
         >
         @error('stok')
+            <p class="mt-2 text-sm font-semibold text-red-600">{{ $message }}</p>
+        @enderror
+    </div>
+
+    <div class="md:col-span-2">
+        <label for="sales_channel" class="text-sm font-bold text-slate-700 dark:text-slate-700">Metode Penjualan</label>
+        <select
+            id="sales_channel"
+            name="sales_channel"
+            class="mt-2 w-full rounded-xl border-emerald-100 bg-white px-4 py-3 text-slate-900 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 dark:border-emerald-100 dark:bg-white dark:text-slate-900"
+            required
+        >
+            <option value="{{ \App\Models\Product::SALES_CHANNEL_MANDIRI }}" @selected($selectedSalesChannel === \App\Models\Product::SALES_CHANNEL_MANDIRI)>Jual mandiri - langsung tampil ke marketplace customer</option>
+            <option value="{{ \App\Models\Product::SALES_CHANNEL_GAPOKTAN }}" @selected($selectedSalesChannel === \App\Models\Product::SALES_CHANNEL_GAPOKTAN)>Serahkan ke Gapoktan - menunggu pengelolaan Gapoktan</option>
+        </select>
+        <p class="mt-2 text-sm text-slate-500 dark:text-slate-500">Pilih jual mandiri jika Anda ingin mengelola produk sendiri. Pilih Gapoktan jika produk akan dikelola kelompok.</p>
+        @error('sales_channel')
+            <p class="mt-2 text-sm font-semibold text-red-600">{{ $message }}</p>
+        @enderror
+    </div>
+
+    <div class="md:col-span-2">
+        <label for="gapoktan_id" class="text-sm font-bold text-slate-700 dark:text-slate-700">Gapoktan Tujuan</label>
+        <select
+            id="gapoktan_id"
+            name="gapoktan_id"
+            class="mt-2 w-full rounded-xl border-emerald-100 bg-white px-4 py-3 text-slate-900 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 dark:border-emerald-100 dark:bg-white dark:text-slate-900"
+        >
+            <option value="">Tidak melalui Gapoktan</option>
+            @foreach ($gapoktans as $gapoktan)
+                <option value="{{ $gapoktan->id }}" @selected((string) $selectedGapoktanId === (string) $gapoktan->id)>
+                    {{ $gapoktan->nama_gapoktan }}
+                </option>
+            @endforeach
+        </select>
+        <p class="mt-2 text-sm text-slate-500 dark:text-slate-500">Wajib dipilih jika metode penjualan adalah melalui Gapoktan.</p>
+        @if ($gapoktans->isEmpty())
+            <p class="mt-2 text-sm font-semibold text-amber-700">Anda belum tergabung dalam Gapoktan, jadi produk hanya bisa dijual mandiri.</p>
+        @endif
+        @error('gapoktan_id')
             <p class="mt-2 text-sm font-semibold text-red-600">{{ $message }}</p>
         @enderror
     </div>

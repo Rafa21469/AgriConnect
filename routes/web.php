@@ -3,7 +3,9 @@
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PetaniDashboardController;
 use App\Http\Controllers\CustomerDashboardController;
+use App\Http\Controllers\CustomerProductController;
 use App\Http\Controllers\GapoktanController;
+use App\Http\Controllers\GapoktanProductController;
 use App\Http\Controllers\ProductController;
 use Illuminate\Support\Facades\Route;
 
@@ -43,6 +45,9 @@ Route::middleware(['auth', 'verified', 'role.petani'])
         Route::post('/gapoktan/{gapoktan}/join', [GapoktanController::class, 'join'])->name('gapoktan.join');
         Route::get('/gapoktan/{gapoktan}', [GapoktanController::class, 'show'])->name('gapoktan.show');
         Route::post('/gapoktan/{gapoktan}/members', [GapoktanController::class, 'addMember'])->name('gapoktan.members.store');
+        Route::get('/gapoktan-products', [GapoktanProductController::class, 'index'])->name('gapoktan-products.index');
+        Route::patch('/gapoktan-products/{product}/publish', [GapoktanProductController::class, 'publish'])->name('gapoktan-products.publish');
+        Route::patch('/gapoktan-products/{product}/reject', [GapoktanProductController::class, 'reject'])->name('gapoktan-products.reject');
     });
 
 // Dashboard Customer
@@ -54,7 +59,7 @@ Route::middleware(['auth', 'verified', 'role.customer'])
     ->prefix('customer')
     ->name('customer.')
     ->group(function () {
-        Route::view('/products', 'customer.products')->name('products.index');
+        Route::get('/products', [CustomerProductController::class, 'index'])->name('products.index');
         Route::view('/cart', 'customer.cart')->name('cart.index');
     });
 

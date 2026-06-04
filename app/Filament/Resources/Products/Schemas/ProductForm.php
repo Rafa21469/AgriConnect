@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Products\Schemas;
 
+use App\Models\Product;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -19,6 +20,27 @@ class ProductForm
                     ->relationship('user', 'name')
                     ->searchable()
                     ->preload()
+                    ->required(),
+                Select::make('sales_channel')
+                    ->label('Metode Penjualan')
+                    ->options([
+                        Product::SALES_CHANNEL_MANDIRI => 'Jual Mandiri',
+                        Product::SALES_CHANNEL_GAPOKTAN => 'Melalui Gapoktan',
+                    ])
+                    ->default(Product::SALES_CHANNEL_MANDIRI)
+                    ->required(),
+                Select::make('gapoktan_id')
+                    ->label('Gapoktan')
+                    ->relationship('gapoktan', 'nama_gapoktan')
+                    ->searchable()
+                    ->preload(),
+                Select::make('status')
+                    ->options([
+                        Product::STATUS_PENDING_GAPOKTAN => 'Menunggu Gapoktan',
+                        Product::STATUS_PUBLISHED => 'Tampil di Marketplace',
+                        Product::STATUS_REJECTED => 'Ditolak',
+                    ])
+                    ->default(Product::STATUS_PUBLISHED)
                     ->required(),
                 TextInput::make('nama_produk')
                     ->label('Nama Produk')

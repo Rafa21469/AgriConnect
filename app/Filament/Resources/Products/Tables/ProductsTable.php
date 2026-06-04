@@ -22,6 +22,21 @@ class ProductsTable
                     ->label('Petani')
                     ->searchable()
                     ->sortable(),
+                TextColumn::make('sales_channel')
+                    ->label('Metode')
+                    ->formatStateUsing(fn (string $state): string => $state === 'gapoktan' ? 'Gapoktan' : 'Mandiri')
+                    ->sortable(),
+                TextColumn::make('gapoktan.nama_gapoktan')
+                    ->label('Gapoktan')
+                    ->searchable()
+                    ->toggleable(),
+                TextColumn::make('status')
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'menunggu_gapoktan' => 'Menunggu Gapoktan',
+                        'ditolak' => 'Ditolak',
+                        default => 'Tampil',
+                    })
+                    ->sortable(),
                 TextColumn::make('harga')
                     ->money('IDR')
                     ->sortable(),

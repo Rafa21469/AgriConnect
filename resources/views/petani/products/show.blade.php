@@ -33,6 +33,19 @@
                             <p class="text-sm text-slate-500 dark:text-slate-500">Stok</p>
                             <p class="mt-1 text-2xl font-bold text-emerald-700 dark:text-emerald-700">{{ $product->stok }}</p>
                         </div>
+                        <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-50">
+                            <p class="text-sm text-slate-500 dark:text-slate-500">Metode Penjualan</p>
+                            <p class="mt-1 font-bold text-slate-950 dark:text-slate-950">{{ $product->salesChannelLabel() }}</p>
+                            @if ($product->gapoktan)
+                                <p class="mt-1 text-sm text-slate-500 dark:text-slate-500">{{ $product->gapoktan->nama_gapoktan }}</p>
+                            @endif
+                        </div>
+                        <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-50">
+                            <p class="text-sm text-slate-500 dark:text-slate-500">Status Marketplace</p>
+                            <span class="mt-2 inline-flex rounded-full px-3 py-1 text-sm font-bold {{ $product->statusBadgeClasses() }}">
+                                {{ $product->statusLabel() }}
+                            </span>
+                        </div>
                     </div>
 
                     <div class="mt-6">
