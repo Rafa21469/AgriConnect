@@ -2,7 +2,7 @@
 
 **Status Project: 30-40% Selesai**  
 **Tanggal Pembaruan: 5 Juni 2026**  
-**Framework: Laravel 11 + Filament + Vite + Tailwind CSS**
+**Framework: Laravel 13 + Filament + Vite + Tailwind CSS**
 
 ---
 
@@ -40,7 +40,7 @@
 
 ---
 
-## ✅ 2. Status Penyelesaian per Fitur
+##  2. Status Penyelesaian per Fitur
 
 ### **SUDAH DIKERJAKAN ✓**
 
