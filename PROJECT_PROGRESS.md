@@ -26,15 +26,15 @@
 | No | Fitur | Deskripsi | Status |
 |---|---|---|---|
 | 11 | **AI Product Recommendation** | Rekomendasi produk berbasis AI untuk customer | ⏳ Perencanaan |
-| 12 | **Price Prediction System** | Prediksi harga produk menggunakan ML | ⏳ Perencanaan |
-| 13 | **Smart Product Description** | Auto-generate deskripsi produk dengan AI | ⏳ Perencanaan |
-| 14 | **Inventory Management** | Manajemen stok otomatis | ⏳ Perencanaan |
-| 15 | **Order Management** | Sistem pesanan & checkout | ⏳ Perencanaan |
-| 16 | **Payment Gateway** | Integrasi payment (e.g., Midtrans, Stripe) | ⏳ Perencanaan |
-| 17 | **Shipping Integration** | Integrasi pengiriman (e.g., JNE, Shopee) | ⏳ Perencanaan |
-| 18 | **Analytics Dashboard** | Dashboard analitik penjualan untuk petani | ⏳ Perencanaan |
-| 19 | **Notification System** | Real-time notifikasi via email & in-app | ⏳ Perencanaan |
-| 20 | **Review & Rating System** | Customer bisa review produk & petani | ⏳ Perencanaan |
+| 12 | **Price Prediction System** | Prediksi harga produk menggunakan ML |  Perencanaan |
+| 13 | **Smart Product Description** | Auto-generate deskripsi produk dengan AI |  Perencanaan |
+| 14 | **Inventory Management** | Manajemen stok otomatis |  Perencanaan |
+| 15 | **Order Management** | Sistem pesanan & checkout |  Perencanaan |
+| 16 | **Payment Gateway** | Integrasi payment (e.g., Midtrans, Stripe) |  Perencanaan |
+| 17 | **Shipping Integration** | Integrasi pengiriman (e.g., JNE, Shopee) Perencanaan |
+| 18 | **Analytics Dashboard** | Dashboard analitik penjualan untuk petani |  Perencanaan |
+| 19 | **Notification System** | Real-time notifikasi via email & in-app |  Perencanaan |
+| 20 | **Review & Rating System** | Customer bisa review produk & petani | Perencanaan |
 
 **Total Fitur: 20 fitur**
 
