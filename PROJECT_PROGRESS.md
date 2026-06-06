@@ -11,7 +11,7 @@
 ### **Core Features (Fitur Inti)**
 | No | Fitur | Deskripsi |
 |---|---|---|
-| 1 | **Authentication System** | Login, Register, Email Verification |
+| 1 | **Authentication System** | Login, Register|
 | 2 | **Role-Based Dashboard** | Dashboard berbeda untuk Petani, Customer, dan Admin |
 | 3 | **Product Management** | CRUD produk untuk petani (upload, edit, hapus) |
 | 4 | **Gapoktan Management** | Kelompok Tani - create, join, manage members |
@@ -212,7 +212,7 @@
 
 ---
 
-## 🤖 3. Penjelasan AI untuk Project
+##  3. Penjelasan AI untuk Project
 
 ### **Strategi AI dalam Project**
 
@@ -860,14 +860,14 @@ class RecordProductView
 │  [Search Bar] [Filter] [Kategori]                   │
 │                                                     │
 │  ┌──────────────────────────────────────────────┐  │
-│  │ 🤖 Produk Rekomendasi untuk Anda            │  │
-│  │ Berdasarkan aktivitas & preferensi belanja  │  │
+│  │     Produk Rekomendasi untuk Anda            │  │
+│  │  Berdasarkan aktivitas & preferensi belanja  │  │
 │  └──────────────────────────────────────────────┘  │
 │                                                     │
 │  ┌─────┐  ┌─────┐  ┌─────┐  ┌─────┐               │
 │  │Prod1│  │Prod2│  │Prod3│  │Prod4│               │
-│  │✨AI │  │✨AI │  │✨AI │  │✨AI │               │
-│  │Rp..│  │Rp..│  │Rp..│  │Rp..│               │
+│  │  AI │  │. AI │  │. AI │  │  AI │               │
+│  │Rp.. │  │Rp.. │  │Rp.. │  │Rp.. │               │
 │  └─────┘  └─────┘  └─────┘  └─────┘               │
 │                                                     │
 │  ┌──────────────────────────────────────────────┐  │
@@ -900,7 +900,7 @@ class RecordProductView
 │ │  Alasan: Musim panen rendah, demand naik  │
 │ └─ Next Update: dalam 24 jam                │
 │                                              │
-│ 📈 Trend 30 Hari Terakhir:                   │
+│  Trend 30 Hari Terakhir:                   │
 │ │   Rp90k ┤                    ╱╲            │
 │ │         │                   ╱  ╲           │
 │ │ Rp80k ┤                 ╱╲  ╱    ╲        │
@@ -933,7 +933,7 @@ class RecordProductView
 
 ---
 
-## 💾 Database Schema Summary
+## Database Schema Summary
 
 ### Existing Tables:
 - `users` - User data dengan role
@@ -959,7 +959,7 @@ class RecordProductView
 
 ---
 
-## 📊 Success Metrics
+## Success Metrics
 
 Setelah implementasi AI:
 
@@ -973,7 +973,7 @@ Setelah implementasi AI:
 
 ---
 
-## 🎓 Learning Resources
+##  Learning Resources
 
 Untuk tim development:
 
