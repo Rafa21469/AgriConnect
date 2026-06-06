@@ -45,7 +45,7 @@
 ### **SUDAH DIKERJAKAN ✓**
 
 #### **Authentication System** - `100% Selesai`
-- ✅ Login & Register (dengan email verification)
+- ✅ Login & Register
 - ✅ Password reset
 - ✅ Remember me functionality
 - ✅ Role-based access control (Petani, Customer, Admin)
