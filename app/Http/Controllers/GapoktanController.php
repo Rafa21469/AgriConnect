@@ -20,7 +20,7 @@ class GapoktanController extends Controller
             ->whereHas('gapoktan')
             ->where('user_id', auth()->id())
             ->latest()
-            ->get();
+            ->paginate(15);
 
         $availableGapoktans = Gapoktan::with('ketua')
             ->withCount('members')
@@ -28,7 +28,7 @@ class GapoktanController extends Controller
                 $query->where('user_id', auth()->id());
             })
             ->latest()
-            ->get();
+            ->paginate(15);
 
         return view('petani.gapoktan.index', compact('memberships', 'availableGapoktans'));
     }

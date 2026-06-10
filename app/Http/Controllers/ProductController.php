@@ -151,13 +151,22 @@ class ProductController extends Controller
 
     private function gapoktanOptions()
     {
-        return auth()->user()
-            ->gapoktanMemberships()
-            ->with('gapoktan')
-            ->get()
-            ->pluck('gapoktan')
-            ->filter()
-            ->unique('id')
-            ->values();
+        // Use request cache to avoid serialization issues with Collection objects
+        $cacheKey = 'gapoktan_options_' . auth()->id();
+
+        if (! request()->attributes->has($cacheKey)) {
+            $gapoktans = auth()->user()
+                ->gapoktanMemberships()
+                ->with('gapoktan')
+                ->get()
+                ->pluck('gapoktan')
+                ->filter()
+                ->unique('id')
+                ->values();
+
+            request()->attributes->set($cacheKey, $gapoktans);
+        }
+
+        return request()->attributes->get($cacheKey);
     }
 }
