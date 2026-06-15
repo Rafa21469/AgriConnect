@@ -41,21 +41,41 @@
                         </div>
                     </div>
 
-                    @if ($currentMember->role === \App\Models\GapoktanMember::ROLE_KETUA)
-                        <div class="rounded-2xl border border-emerald-100 bg-white p-6 shadow-xl shadow-emerald-900/10 dark:border-emerald-100 dark:bg-white">
-                            <h2 class="text-lg font-bold text-slate-950">Tambah Anggota</h2>
-                            <p class="mt-1 text-sm text-slate-500">Masukkan email user dengan role petani.</p>
-                            <form method="POST" action="{{ route('petani.gapoktan.members.store', $gapoktan) }}" class="mt-4 space-y-4">
+                    <div class="space-y-5">
+                        @if ($currentMember->role === \App\Models\GapoktanMember::ROLE_KETUA)
+                            <div class="rounded-2xl border border-emerald-100 bg-white p-6 shadow-xl shadow-emerald-900/10 dark:border-emerald-100 dark:bg-white">
+                                <h2 class="text-lg font-bold text-slate-950">Tambah Anggota</h2>
+                                <p class="mt-1 text-sm text-slate-500">Masukkan email user dengan role petani.</p>
+                                <form method="POST" action="{{ route('petani.gapoktan.members.store', $gapoktan) }}" class="mt-4 space-y-4">
+                                    @csrf
+                                    <div>
+                                        <label for="email" class="text-sm font-bold text-slate-700">Email Petani</label>
+                                        <input id="email" name="email" type="email" value="{{ old('email') }}" class="mt-2 w-full rounded-xl border-emerald-100 bg-white px-4 py-3 text-slate-900 shadow-sm focus:border-emerald-500 focus:ring-emerald-500" required>
+                                        @error('email')<p class="mt-2 text-sm font-semibold text-red-600">{{ $message }}</p>@enderror
+                                    </div>
+                                    <button type="submit" class="w-full rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500">Tambah Anggota</button>
+                                </form>
+                            </div>
+                        @endif
+
+                        <div class="rounded-2xl border border-red-100 bg-white p-6 shadow-xl shadow-red-900/10 dark:border-red-100 dark:bg-white">
+                            <h2 class="text-lg font-bold text-slate-950">Keluar dari Gapoktan</h2>
+                            <p class="mt-2 text-sm leading-6 text-slate-500">
+                                @if ($currentMember->role === \App\Models\GapoktanMember::ROLE_KETUA)
+                                    Jika Anda keluar sebagai ketua, anggota berikutnya akan otomatis menjadi ketua Gapoktan.
+                                @else
+                                    Jika Anda keluar sebagai anggota, ketua Gapoktan tetap tidak berubah.
+                                @endif
+                            </p>
+                            <form method="POST" action="{{ route('petani.gapoktan.leave', $gapoktan) }}" class="mt-4" onsubmit="return confirm('Yakin ingin keluar dari Gapoktan ini?')">
                                 @csrf
-                                <div>
-                                    <label for="email" class="text-sm font-bold text-slate-700">Email Petani</label>
-                                    <input id="email" name="email" type="email" value="{{ old('email') }}" class="mt-2 w-full rounded-xl border-emerald-100 bg-white px-4 py-3 text-slate-900 shadow-sm focus:border-emerald-500 focus:ring-emerald-500" required>
-                                    @error('email')<p class="mt-2 text-sm font-semibold text-red-600">{{ $message }}</p>@enderror
-                                </div>
-                                <button type="submit" class="w-full rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500">Tambah Anggota</button>
+                                @method('DELETE')
+                                <button type="submit" class="w-full rounded-xl bg-red-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-red-600/20 transition hover:bg-red-500">
+                                    Keluar dari Gapoktan
+                                </button>
                             </form>
                         </div>
-                    @endif
+                    </div>
                 </section>
 
                 <section class="mt-6 rounded-2xl border border-emerald-100 bg-white p-6 shadow-xl shadow-emerald-900/10 dark:border-emerald-100 dark:bg-white">

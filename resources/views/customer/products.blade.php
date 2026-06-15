@@ -61,16 +61,20 @@
                     <section class="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                         @foreach ($products as $product)
                             <article class="overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-xl shadow-emerald-900/10 dark:border-emerald-100 dark:bg-white">
-                                @if ($product->gambar)
-                                    <img src="{{ asset('storage/' . $product->gambar) }}" alt="{{ $product->nama_produk }}" class="h-48 w-full object-cover">
-                                @else
-                                    <div class="grid h-48 w-full place-items-center bg-emerald-50 text-5xl dark:bg-emerald-50">🥬</div>
-                                @endif
+                                <a href="{{ route('customer.products.checkout', $product) }}" class="block transition duration-200 hover:opacity-95">
+                                    @if ($product->gambar)
+                                        <img src="{{ asset('storage/' . $product->gambar) }}" alt="{{ $product->nama_produk }}" class="h-48 w-full object-cover">
+                                    @else
+                                        <div class="grid h-48 w-full place-items-center bg-emerald-50 text-5xl dark:bg-emerald-50">🥬</div>
+                                    @endif
+                                </a>
 
                                 <div class="space-y-4 p-5">
                                     <div>
                                         <div class="flex items-start justify-between gap-3">
-                                            <h2 class="min-w-0 text-lg font-bold text-slate-950 dark:text-slate-950">{{ $product->nama_produk }}</h2>
+                                            <a href="{{ route('customer.products.checkout', $product) }}" class="min-w-0 text-lg font-bold text-slate-950 transition hover:text-emerald-700 dark:text-slate-950">
+                                                {{ $product->nama_produk }}
+                                            </a>
                                             <span class="shrink-0 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-50 dark:text-emerald-700">{{ $product->stok }} stok</span>
                                         </div>
                                         <p class="mt-2 line-clamp-2 text-sm leading-6 text-slate-500 dark:text-slate-500">{{ $product->deskripsi ?: 'Tidak ada deskripsi produk.' }}</p>
@@ -90,9 +94,9 @@
                                         @endif
                                     </div>
 
-                                    <button type="button" class="w-full rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500">
-                                        Tambah ke Keranjang
-                                    </button>
+                                    <a href="{{ route('customer.products.checkout', $product) }}" class="flex w-full items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500">
+                                        Checkout Sekarang
+                                    </a>
                                 </div>
                             </article>
                         @endforeach

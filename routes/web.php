@@ -45,6 +45,7 @@ Route::middleware(['auth', 'verified', 'role.petani'])
         Route::post('/gapoktan/{gapoktan}/join', [GapoktanController::class, 'join'])->name('gapoktan.join');
         Route::get('/gapoktan/{gapoktan}', [GapoktanController::class, 'show'])->name('gapoktan.show');
         Route::post('/gapoktan/{gapoktan}/members', [GapoktanController::class, 'addMember'])->name('gapoktan.members.store');
+        Route::delete('/gapoktan/{gapoktan}/leave', [GapoktanController::class, 'leave'])->name('gapoktan.leave');
         Route::get('/gapoktan-products', [GapoktanProductController::class, 'index'])->name('gapoktan-products.index');
         Route::patch('/gapoktan-products/{product}/publish', [GapoktanProductController::class, 'publish'])->name('gapoktan-products.publish');
         Route::patch('/gapoktan-products/{product}/reject', [GapoktanProductController::class, 'reject'])->name('gapoktan-products.reject');
@@ -60,6 +61,8 @@ Route::middleware(['auth', 'verified', 'role.customer'])
     ->name('customer.')
     ->group(function () {
         Route::get('/products', [CustomerProductController::class, 'index'])->name('products.index');
+        Route::get('/products/{product}/checkout', [CustomerProductController::class, 'checkout'])->name('products.checkout');
+        Route::post('/products/{product}/checkout', [CustomerProductController::class, 'confirmCheckout'])->name('products.checkout.confirm');
         Route::view('/cart', 'customer.cart')->name('cart.index');
     });
 

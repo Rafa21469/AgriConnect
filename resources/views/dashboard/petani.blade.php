@@ -1,21 +1,27 @@
 <x-app-layout>
     @php
-        $menus = [
-            ['label' => 'Beranda', 'icon' => 'house.svg', 'href' => route('petani.dashboard'), 'active' => true],
-            ['label' => 'Produk', 'icon' => 'package.svg', 'href' => route('petani.products.index'), 'active' => false],
-            ['label' => 'Tambah Produk', 'icon' => 'package.svg', 'href' => route('petani.products.create'), 'active' => false],
-            ['label' => 'Pesanan', 'icon' => 'shopping-cart.svg', 'href' => '#pesanan', 'active' => false],
-            ['label' => 'Gapoktan', 'icon' => 'users.svg', 'href' => route('petani.gapoktan.index'), 'active' => request()->routeIs('petani.gapoktan.*')],
-            ['label' => 'Notifikasi', 'icon' => 'bell.svg', 'href' => '#notifikasi', 'active' => false],
-            ['label' => 'Statistik', 'icon' => '📊', 'href' => '#statistik', 'active' => false],
-            ['label' => 'Pengaturan', 'icon' => 'settings.svg', 'href' => route('profile.edit'), 'active' => false],
-        ];
-
         $stats = [
             ['label' => 'Produk Aktif', 'value' => $productCount ?? 0, 'icon' => '🥬', 'caption' => 'Produk siap dijual'],
             ['label' => 'Pesanan Baru', 'value' => '0', 'icon' => '📦', 'caption' => 'Menunggu diproses'],
-            ['label' => 'Total Penjualan', 'value' => 'Rp 0', 'icon' => '💰', 'caption' => 'Pendapatan toko'],
+            ['label' => 'Total Penjualan', 'value' => 'Rp ' . number_format($totalRevenue ?? 0, 0, ',', '.'), 'icon' => '💰', 'caption' => 'Pendapatan toko'],
             ['label' => 'Rating Toko', 'value' => '4.8', 'icon' => '⭐', 'caption' => 'Kepuasan pembeli'],
+        ];
+
+        $revenueChart = [
+            [
+                'label' => 'Jual Mandiri',
+                'caption' => 'Produk dijual langsung oleh petani',
+                'value' => $revenueByChannel[\App\Models\Product::SALES_CHANNEL_MANDIRI] ?? 0,
+                'bar' => 'bg-emerald-600',
+                'badge' => 'bg-emerald-50 text-emerald-700',
+            ],
+            [
+                'label' => 'Melalui Gapoktan',
+                'caption' => 'Produk diterbitkan lewat Gapoktan',
+                'value' => $revenueByChannel[\App\Models\Product::SALES_CHANNEL_GAPOKTAN] ?? 0,
+                'bar' => 'bg-amber-500',
+                'badge' => 'bg-amber-50 text-amber-700',
+            ],
         ];
 
         $quickActions = [
@@ -27,47 +33,7 @@
 
     <div class="min-h-screen bg-white text-slate-900 dark:bg-white dark:text-slate-900">
         <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-4 py-5 sm:px-6 lg:flex-row lg:px-8">
-            <aside class="lg:sticky lg:top-5 lg:h-[calc(100vh-2.5rem)] lg:w-72 lg:shrink-0">
-                <div class="flex h-full flex-col overflow-hidden rounded-2xl border border-emerald-700 bg-gradient-to-b from-emerald-700 via-green-700 to-emerald-800 text-white shadow-xl shadow-emerald-900/20">
-                    <div class="border-b border-white/10 p-5 text-white">
-                        <div class="flex items-center gap-3">
-                            <div class="grid h-12 w-12 place-items-center rounded-2xl bg-white/15 p-2 shadow-lg">
-                                <img src="{{ asset('icons/agriconnectlogo.png') }}" alt="AgriConnect" class="h-full w-full object-contain">
-                            </div>
-                            <div>
-                                <p class="text-lg font-bold">AgriConnect</p>
-                                <p class="text-sm text-emerald-50">Panel Petani</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <nav class="flex gap-2 overflow-x-auto p-3 lg:flex-1 lg:flex-col lg:overflow-x-visible lg:p-4">
-                        @foreach ($menus as $menu)
-                            <a
-                                href="{{ $menu['href'] }}"
-                                class="group flex min-w-max items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition duration-200 {{ $menu['active'] ? 'bg-white text-emerald-800 shadow-lg shadow-emerald-950/15' : 'text-emerald-50 hover:bg-white/12 hover:text-white' }}"
-                            >
-                                <span class="grid h-5 w-5 place-items-center text-lg leading-none transition duration-200 group-hover:scale-110 [&>svg]:h-5 [&>svg]:w-5">
-                                    @if (str_ends_with($menu['icon'], '.svg') && file_exists(resource_path('icons/' . $menu['icon'])))
-                                        {!! file_get_contents(resource_path('icons/' . $menu['icon'])) !!}
-                                    @else
-                                        {{ $menu['icon'] }}
-                                    @endif
-                                </span>
-                                <span>{{ $menu['label'] }}</span>
-                            </a>
-                        @endforeach
-                    </nav>
-
-                    <div class="hidden border-t border-white/10 p-4 lg:block">
-                        <div class="rounded-2xl bg-white/12 p-4">
-                            <p class="text-xs font-semibold uppercase text-emerald-100">Akun Petani</p>
-                            <p class="mt-2 truncate font-bold text-white">{{ $user->name }}</p>
-                            <p class="truncate text-sm text-emerald-100">{{ $user->email }}</p>
-                        </div>
-                    </div>
-                </div>
-            </aside>
+            @include('petani.gapoktan._sidebar')
 
             <main class="min-w-0 flex-1">
                 <section class="rounded-2xl border border-emerald-100 bg-white shadow-sm shadow-emerald-900/5 dark:border-emerald-100 dark:bg-white">
@@ -76,7 +42,7 @@
                             <div>
                                 <p class="text-sm font-semibold text-emerald-50">Beranda</p>
                                 <h1 class="mt-2 text-2xl font-bold sm:text-3xl">
-                                    Selamat datang, {{ $user->name }}
+                                    Selamat datang, {{ auth()->user()->name }}
                                 </h1>
                                 <p class="mt-2 max-w-2xl text-sm leading-6 text-emerald-50">
                                     Kelola etalase produk, pantau pesanan, dan lihat performa toko agribisnis Anda dari satu panel.
@@ -95,10 +61,10 @@
                                     <summary class="list-none [&::-webkit-details-marker]:hidden">
                                         <span class="flex cursor-pointer items-center gap-3 rounded-2xl bg-white/15 px-4 py-3 text-left backdrop-blur transition hover:bg-white/25 focus:outline-none focus:ring-2 focus:ring-white/60">
                                             <div class="grid h-11 w-11 place-items-center rounded-full bg-white text-sm font-bold text-emerald-700">
-                                                {{ strtoupper(substr($user->name, 0, 1)) }}
+                                                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                                             </div>
                                             <div class="min-w-0">
-                                                <p class="truncate text-sm font-bold">{{ $user->name }}</p>
+                                                <p class="truncate text-sm font-bold">{{ auth()->user()->name }}</p>
                                                 <p class="text-xs font-semibold text-emerald-50">Petani Terverifikasi</p>
                                             </div>
                                             <svg class="h-4 w-4 shrink-0 text-emerald-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
@@ -141,6 +107,44 @@
                             <p class="mt-4 text-sm text-slate-500 dark:text-slate-500">{{ $stat['caption'] }}</p>
                         </div>
                     @endforeach
+                </section>
+
+                <section class="mt-5 rounded-2xl border border-emerald-100 bg-white p-5 shadow-md shadow-emerald-900/5 dark:border-emerald-100 dark:bg-white">
+                    <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+                        <div>
+                            <p class="text-sm font-semibold text-emerald-700 dark:text-emerald-700">Statistik Penjualan</p>
+                            <h2 class="mt-1 text-xl font-bold text-slate-950 dark:text-slate-950">Pendapatan Berdasarkan Jalur Penjualan</h2>
+                            <p class="mt-1 text-sm text-slate-500 dark:text-slate-500">Total pendapatan dihitung dari pesanan customer yang sudah dikonfirmasi.</p>
+                        </div>
+                        <div class="rounded-2xl bg-emerald-50 px-5 py-4 text-right dark:bg-emerald-50">
+                            <p class="text-xs font-bold uppercase text-emerald-700 dark:text-emerald-700">Total Pendapatan</p>
+                            <p class="mt-1 text-2xl font-bold text-slate-950 dark:text-slate-950">Rp {{ number_format($totalRevenue ?? 0, 0, ',', '.') }}</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 grid gap-8 lg:grid-cols-2">
+                        @foreach ($revenueChart as $item)
+                            @php
+                                $percentage = ($maxRevenue ?? 1) > 0 ? (($item['value'] / $maxRevenue) * 100) : 0;
+                                $barHeight = $item['value'] > 0 ? max($percentage, 15) : 0;
+                            @endphp
+
+                            <div class="flex flex-col items-center gap-4 rounded-2xl border border-slate-100 bg-gradient-to-b from-white to-slate-50 p-8 dark:border-slate-100 dark:bg-gradient-to-b dark:from-white dark:to-slate-50">
+                                <div class="flex h-80 w-full items-end justify-center">
+                                    <div class="flex flex-col items-center gap-4">
+                                        <div class="flex h-72 items-end justify-center">
+                                            <div class="w-24 rounded-t-2xl {{ $item['bar'] }} shadow-lg transition duration-300 hover:shadow-xl hover:opacity-90" style="height: {{ $barHeight }}%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="w-full text-center">
+                                    <span class="rounded-full px-3 py-1.5 text-sm font-bold {{ $item['badge'] }}">{{ $item['label'] }}</span>
+                                    <p class="mt-3 text-lg font-bold text-slate-950 dark:text-slate-950">Rp {{ number_format($item['value'], 0, ',', '.') }}</p>
+                                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-500">{{ $item['caption'] }}</p>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
                 </section>
 
                 <section class="mt-5 grid gap-5 xl:grid-cols-[1fr_360px]">
@@ -247,18 +251,18 @@
                                 🌾
                             </div>
                             <div class="min-w-0">
-                                <p class="truncate text-lg font-bold text-slate-950 dark:text-slate-950">{{ $user->name }}</p>
-                                <p class="truncate text-sm text-slate-500 dark:text-slate-500">{{ $user->email }}</p>
+                                <p class="truncate text-lg font-bold text-slate-950 dark:text-slate-950">{{ auth()->user()->name }}</p>
+                                <p class="truncate text-sm text-slate-500 dark:text-slate-500">{{ auth()->user()->email }}</p>
                             </div>
                         </div>
                         <div class="mt-4 grid gap-3 sm:grid-cols-2">
                             <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-50">
                                 <p class="text-sm text-slate-500 dark:text-slate-500">Lokasi</p>
-                                <p class="mt-1 font-bold text-slate-950 dark:text-slate-950">{{ $user->kabupaten_kota ?? 'Belum diisi' }}</p>
+                                <p class="mt-1 font-bold text-slate-950 dark:text-slate-950">{{ auth()->user()->kabupaten_kota ?? 'Belum diisi' }}</p>
                             </div>
                             <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-50">
                                 <p class="text-sm text-slate-500 dark:text-slate-500">Bergabung</p>
-                                <p class="mt-1 font-bold text-slate-950 dark:text-slate-950">{{ $user->created_at->format('d M Y') }}</p>
+                                <p class="mt-1 font-bold text-slate-950 dark:text-slate-950">{{ auth()->user()->created_at->format('d M Y') }}</p>
                             </div>
                         </div>
                         <a href="{{ route('profile.edit') }}" class="mt-4 inline-flex w-full justify-center rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500">

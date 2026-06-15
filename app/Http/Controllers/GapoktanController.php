@@ -119,6 +119,41 @@ class GapoktanController extends Controller
             ->with('success', 'Anda berhasil bergabung sebagai anggota Gapoktan.');
     }
 
+    public function leave(Gapoktan $gapoktan): RedirectResponse
+    {
+        $gapoktan->ensureKetua();
+        $this->authorizeMember($gapoktan);
+
+        $result = DB::transaction(function () use ($gapoktan) {
+            $member = $gapoktan->members()
+                ->where('user_id', auth()->id())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $wasKetua = $member->role === GapoktanMember::ROLE_KETUA;
+            $member->delete();
+
+            $newKetua = $gapoktan->fresh()->ensureKetua();
+
+            return [
+                'was_ketua' => $wasKetua,
+                'new_ketua_name' => $newKetua?->user?->name,
+            ];
+        });
+
+        $message = 'Anda berhasil keluar dari Gapoktan.';
+
+        if ($result['was_ketua']) {
+            $message = $result['new_ketua_name']
+                ? "Anda berhasil keluar dari Gapoktan. {$result['new_ketua_name']} sekarang menjadi ketua."
+                : 'Anda berhasil keluar dari Gapoktan. Belum ada anggota lain yang bisa menjadi ketua.';
+        }
+
+        return redirect()
+            ->route('petani.gapoktan.index')
+            ->with('success', $message);
+    }
+
     private function authorizeMember(Gapoktan $gapoktan): void
     {
         abort_unless(
