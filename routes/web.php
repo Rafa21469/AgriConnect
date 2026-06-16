@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\PetaniDashboardController;
 use App\Http\Controllers\CustomerDashboardController;
 use App\Http\Controllers\CustomerProductController;
@@ -29,6 +30,10 @@ Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
+Route::post('/agrivo-ai/chat', [ChatController::class, 'ask'])
+    ->middleware(['auth', 'verified'])
+    ->name('agrivo-ai.chat');
+
 // Dashboard Petani
 Route::get('/petani/dashboard', [PetaniDashboardController::class, 'index'])
     ->middleware(['auth', 'verified', 'role.petani'])
@@ -49,6 +54,7 @@ Route::middleware(['auth', 'verified', 'role.petani'])
         Route::get('/gapoktan-products', [GapoktanProductController::class, 'index'])->name('gapoktan-products.index');
         Route::patch('/gapoktan-products/{product}/publish', [GapoktanProductController::class, 'publish'])->name('gapoktan-products.publish');
         Route::patch('/gapoktan-products/{product}/reject', [GapoktanProductController::class, 'reject'])->name('gapoktan-products.reject');
+        Route::view('/agrivo-ai', 'petani.agrivo-ai')->name('agrivo-ai');
     });
 
 // Dashboard Customer
@@ -64,6 +70,7 @@ Route::middleware(['auth', 'verified', 'role.customer'])
         Route::get('/products/{product}/checkout', [CustomerProductController::class, 'checkout'])->name('products.checkout');
         Route::post('/products/{product}/checkout', [CustomerProductController::class, 'confirmCheckout'])->name('products.checkout.confirm');
         Route::view('/cart', 'customer.cart')->name('cart.index');
+        Route::view('/agrivo-ai', 'customer.agrivo-ai')->name('agrivo-ai');
     });
 
 Route::middleware('auth')->group(function () {

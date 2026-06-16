@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Services\AnthropicService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Throwable;
+
+class ChatController extends Controller
+{
+    public function ask(Request $request, AnthropicService $anthropic): JsonResponse
+    {
+        $validated = $request->validate([
+            'prompt' => ['required', 'string', 'max:4000'],
+        ]);
+
+        try {
+            $reply = $anthropic->ask($validated['prompt']);
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return response()->json([
+                'message' => 'Agrivo AI belum bisa menjawab. Periksa konfigurasi Anthropic API key atau coba lagi nanti.',
+            ], 502);
+        }
+
+        return response()->json(['reply' => $reply]);
+    }
+}

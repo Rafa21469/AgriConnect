@@ -6,7 +6,7 @@
         ['label' => 'Pesanan', 'icon' => 'shopping-cart.svg', 'href' => '#pesanan', 'active' => false],
         ['label' => 'Gapoktan', 'icon' => 'users.svg', 'href' => route('petani.gapoktan.index'), 'active' => request()->routeIs('petani.gapoktan.*')],
         ['label' => 'Produk Gapoktan', 'icon' => 'package-plus.svg', 'href' => route('petani.gapoktan-products.index'), 'active' => request()->routeIs('petani.gapoktan-products.*')],
-        ['label' => 'Agrivo', 'icon' => '🤖', 'href' => 'javascript:void(0);', 'active' => false],
+        ['label' => 'Agrivo AI', 'icon' => '🤖', 'href' => route('petani.agrivo-ai'), 'active' => request()->routeIs('petani.agrivo-ai')],
         ['label' => 'Notifikasi', 'icon' => 'bell.svg', 'href' => '#notifikasi', 'active' => false],
         ['label' => 'Pengaturan', 'icon' => 'settings.svg', 'href' => route('profile.edit'), 'active' => request()->routeIs('profile.edit')],
     ];
@@ -28,29 +28,16 @@
 
         <nav class="flex gap-2 overflow-x-auto p-3 lg:flex-1 lg:flex-col lg:overflow-x-visible lg:p-4">
             @foreach ($menus as $menu)
-                @if ($menu['label'] === 'Agrivo')
-                    <button
-                        type="button"
-                        onclick="event.preventDefault()"
-                        class="group flex min-w-max items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition duration-200 text-emerald-50 hover:bg-white/12 hover:text-white cursor-pointer"
-                    >
-                        <span class="grid h-5 w-5 place-items-center text-lg leading-none transition duration-200 group-hover:scale-110">
+                <a href="{{ $menu['href'] }}" class="group flex min-w-max items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition duration-200 {{ $menu['active'] ? 'bg-white text-emerald-800 shadow-lg shadow-emerald-950/15' : 'text-emerald-50 hover:bg-white/12 hover:text-white' }}">
+                    <span class="grid h-5 w-5 place-items-center text-lg leading-none transition duration-200 group-hover:scale-110 [&>svg]:h-5 [&>svg]:w-5">
+                        @if (str_ends_with($menu['icon'], '.svg') && file_exists(resource_path('icons/' . $menu['icon'])))
+                            {!! file_get_contents(resource_path('icons/' . $menu['icon'])) !!}
+                        @else
                             {{ $menu['icon'] }}
-                        </span>
-                        <span>{{ $menu['label'] }}</span>
-                    </button>
-                @else
-                    <a href="{{ $menu['href'] }}" class="group flex min-w-max items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition duration-200 {{ $menu['active'] ? 'bg-white text-emerald-800 shadow-lg shadow-emerald-950/15' : 'text-emerald-50 hover:bg-white/12 hover:text-white' }}">
-                        <span class="grid h-5 w-5 place-items-center text-lg leading-none transition duration-200 group-hover:scale-110 [&>svg]:h-5 [&>svg]:w-5">
-                            @if (str_ends_with($menu['icon'], '.svg') && file_exists(resource_path('icons/' . $menu['icon'])))
-                                {!! file_get_contents(resource_path('icons/' . $menu['icon'])) !!}
-                            @else
-                                {{ $menu['icon'] }}
-                            @endif
-                        </span>
-                        <span>{{ $menu['label'] }}</span>
-                    </a>
-                @endif
+                        @endif
+                    </span>
+                    <span>{{ $menu['label'] }}</span>
+                </a>
             @endforeach
         </nav>
 

@@ -1,0 +1,162 @@
+@php
+    $panelLabel = $panelLabel ?? 'AgriConnect';
+    $backRoute = $backRoute ?? null;
+    $backLabel = $backLabel ?? 'Kembali';
+
+    $quickPrompts = [
+        'Rekomendasikan komoditas yang stoknya perlu dipantau hari ini.',
+        'Bantu rangkum tren penjualan platform bulan ini.',
+        'Apa yang harus dicek sebelum produk diterbitkan?',
+    ];
+@endphp
+
+<section class="rounded-2xl bg-gradient-to-r from-emerald-700 via-green-600 to-emerald-500 p-6 text-white shadow-xl shadow-emerald-900/15">
+    @if ($backRoute)
+        <a href="{{ $backRoute }}" class="text-sm font-bold text-emerald-50 hover:text-white">{{ $backLabel }}</a>
+    @endif
+
+    <div class="mt-3 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+            <p class="text-sm font-bold uppercase text-emerald-100">{{ $panelLabel }}</p>
+            <h1 class="mt-2 text-3xl font-bold text-white">Agrivo AI</h1>
+            <p class="mt-2 max-w-2xl text-sm leading-6 text-emerald-50">
+                Asisten percakapan untuk membantu membaca data pertanian, produk, stok, dan aktivitas marketplace AgriConnect.
+            </p>
+        </div>
+
+        <div class="rounded-2xl bg-white/15 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-950/10">
+            Mode percakapan
+        </div>
+    </div>
+</section>
+
+<section class="mt-6 grid gap-5 xl:grid-cols-[1fr_340px]">
+    <div class="overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-xl shadow-emerald-900/10 dark:border-emerald-100 dark:bg-white">
+        <div id="agrivo-messages" class="flex h-[520px] flex-col gap-4 overflow-y-auto bg-gradient-to-b from-emerald-50/80 to-white p-5 dark:from-emerald-50/80 dark:to-white">
+            <div class="flex items-start gap-3">
+                <div class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-emerald-600 text-lg text-white">AI</div>
+                <div class="max-w-[80%] rounded-2xl rounded-tl-sm border border-emerald-100 bg-white px-4 py-3 text-sm leading-6 text-slate-700 shadow-sm shadow-emerald-900/5">
+                    Halo, saya Agrivo AI. Tanyakan ringkasan stok, penjualan, wilayah aktif, atau ide pengelolaan komoditas di AgriConnect.
+                </div>
+            </div>
+        </div>
+
+        <form id="agrivo-form" class="border-t border-emerald-100 bg-white p-4 dark:border-emerald-100 dark:bg-white">
+            <div class="flex flex-col gap-3 sm:flex-row">
+                <input
+                    id="agrivo-input"
+                    type="text"
+                    class="min-h-12 flex-1 rounded-xl border-emerald-100 bg-white px-4 py-3 text-sm text-slate-950 shadow-sm shadow-emerald-900/5 transition placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                    placeholder="Tulis pertanyaan untuk Agrivo AI..."
+                    autocomplete="off"
+                >
+                <button type="submit" class="inline-flex min-h-12 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                    Kirim
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <aside class="space-y-5">
+        <div class="rounded-2xl border border-emerald-100 bg-white p-5 shadow-xl shadow-emerald-900/10 dark:border-emerald-100 dark:bg-white">
+            <h2 class="text-lg font-bold text-slate-950 dark:text-slate-950">Topik cepat</h2>
+            <div class="mt-4 space-y-3">
+                @foreach ($quickPrompts as $prompt)
+                    <button type="button" data-agrivo-prompt="{{ $prompt }}" class="w-full rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-left text-sm font-bold text-emerald-800 transition hover:border-emerald-300 hover:bg-emerald-100 dark:border-emerald-100 dark:bg-emerald-50 dark:text-emerald-800 dark:hover:bg-emerald-100">
+                        {{ $prompt }}
+                    </button>
+                @endforeach
+            </div>
+        </div>
+
+        <div class="rounded-2xl border border-amber-100 bg-amber-50 p-5 text-sm leading-6 text-amber-800 shadow-sm shadow-amber-900/5 dark:border-amber-100 dark:bg-amber-50 dark:text-amber-800">
+            Agrivo AI saat ini menyiapkan respons bantuan cepat di halaman ini. Integrasi ke model AI/backend bisa ditambahkan setelah endpoint chat tersedia.
+        </div>
+    </aside>
+</section>
+
+<script>
+    (() => {
+        const form = document.getElementById('agrivo-form');
+        const input = document.getElementById('agrivo-input');
+        const messages = document.getElementById('agrivo-messages');
+
+        if (!form || !input || !messages || form.dataset.ready === 'true') {
+            return;
+        }
+
+        form.dataset.ready = 'true';
+
+        function appendMessage(author, text) {
+            const row = document.createElement('div');
+            row.className = author === 'user' ? 'flex items-start justify-end gap-3' : 'flex items-start gap-3';
+
+            const bubble = document.createElement('div');
+            bubble.className = author === 'user'
+                ? 'max-w-[80%] rounded-2xl rounded-tr-sm bg-emerald-600 px-4 py-3 text-sm leading-6 text-white shadow-sm shadow-emerald-900/20'
+                : 'max-w-[80%] rounded-2xl rounded-tl-sm border border-emerald-100 bg-white px-4 py-3 text-sm leading-6 text-slate-700 shadow-sm shadow-emerald-900/5';
+            bubble.textContent = text;
+
+            const avatar = document.createElement('div');
+            avatar.className = author === 'user'
+                ? 'grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-slate-900 text-sm font-bold text-white'
+                : 'grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-emerald-600 text-lg text-white';
+            avatar.textContent = author === 'user' ? 'U' : 'AI';
+
+            if (author === 'user') {
+                row.appendChild(bubble);
+                row.appendChild(avatar);
+            } else {
+                row.appendChild(avatar);
+                row.appendChild(bubble);
+            }
+
+            messages.appendChild(row);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function buildReply(question) {
+            const text = question.toLowerCase();
+
+            if (text.includes('stok') || text.includes('produk')) {
+                return 'Untuk stok, cek kategori dengan jumlah stok paling rendah dan produk yang paling cepat terjual. Prioritaskan update stok sebelum produk dipromosikan.';
+            }
+
+            if (text.includes('penjualan') || text.includes('transaksi')) {
+                return 'Untuk tren penjualan, bandingkan transaksi bulan berjalan dengan bulan sebelumnya, lalu lihat komoditas yang paling sering dibeli.';
+            }
+
+            if (text.includes('wilayah') || text.includes('kecamatan')) {
+                return 'Untuk wilayah aktif, lihat jumlah petani dan produk per kecamatan. Wilayah dengan petani aktif tetapi produk sedikit bisa jadi target pendampingan.';
+            }
+
+            if (text.includes('panen') || text.includes('komoditas')) {
+                return 'Untuk hasil panen, bandingkan stok per komoditas dan cari komoditas dominan. Komoditas dengan stok tinggi bisa diprioritaskan untuk promosi atau bundling.';
+            }
+
+            return 'Saya bisa membantu membaca stok, transaksi, komoditas, dan wilayah aktif. Coba tanyakan hal yang ingin dipantau dari data AgriConnect.';
+        }
+
+        function submitQuestion(question) {
+            const value = question.trim();
+
+            if (!value) {
+                return;
+            }
+
+            appendMessage('user', value);
+            input.value = '';
+
+            window.setTimeout(() => appendMessage('assistant', buildReply(value)), 350);
+        }
+
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            submitQuestion(input.value);
+        });
+
+        document.querySelectorAll('[data-agrivo-prompt]').forEach((button) => {
+            button.addEventListener('click', () => submitQuestion(button.dataset.agrivoPrompt || ''));
+        });
+    })();
+</script>
