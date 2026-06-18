@@ -75,4 +75,13 @@ class CustomerOrder extends Model
     {
         return $this->belongsTo(Gapoktan::class);
     }
+
+    public function statusLabel(): string
+    {
+        return match ($this->status) {
+            self::STATUS_CONFIRMED => 'Berhasil',
+            self::STATUS_CANCELLED => 'Dibatalkan',
+            default => 'Menunggu Pembayaran',
+        };
+    }
 }

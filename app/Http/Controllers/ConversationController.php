@@ -1,0 +1,187 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Conversation;
+use App\Models\Message;
+use App\Models\User;
+use App\Services\ChatEligibilityService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
+
+class ConversationController extends Controller
+{
+    public function index(): View
+    {
+        $user = auth()->user();
+
+        $conversations = Conversation::query()
+            ->involving($user)
+            ->with(['userOne', 'userTwo', 'latestMessage'])
+            ->orderByRaw('coalesce(last_message_at, created_at) desc')
+            ->get();
+
+        return view('chat.index', [
+            'conversations' => $conversations,
+        ]);
+    }
+
+    public function store(Request $request, ChatEligibilityService $eligibility): RedirectResponse
+    {
+        $validated = $request->validate([
+            'user_id' => ['required', 'integer', 'exists:users,id'],
+        ]);
+
+        $user = auth()->user();
+        $target = User::findOrFail($validated['user_id']);
+
+        if ($user->is($target) || ! $eligibility->canChat($user, $target)) {
+            return back()->withErrors(['user_id' => 'Anda tidak bisa memulai percakapan dengan user ini.']);
+        }
+
+        $conversation = Conversation::startBetween($user, $target);
+
+        return redirect()->route('chat.show', $conversation);
+    }
+
+    public function show(Conversation $conversation): View
+    {
+        $this->authorize('view', $conversation);
+
+        $user = auth()->user();
+        $conversation->load(['userOne', 'userTwo']);
+
+        $conversation->messages()
+            ->where('sender_id', '!=', $user->id)
+            ->whereNull('read_at')
+            ->update(['read_at' => now()]);
+
+        return view('chat.show', [
+            'conversation' => $conversation,
+            'otherParticipant' => $conversation->otherParticipant($user),
+            'messages' => $conversation->messages()->with('sender')->get(),
+        ]);
+    }
+
+    public function poll(Conversation $conversation, Request $request): JsonResponse
+    {
+        $this->authorize('view', $conversation);
+
+        $user = auth()->user();
+        $afterId = (int) $request->query('after_id', 0);
+        $since = $request->query('since');
+
+        $messages = $conversation->messages()
+            ->with('sender')
+            ->where(function ($query) use ($afterId, $since) {
+                $query->where('id', '>', $afterId);
+
+                if ($since) {
+                    $query->orWhere('updated_at', '>', $since);
+                }
+            })
+            ->get();
+
+        $conversation->messages()
+            ->where('sender_id', '!=', $user->id)
+            ->whereNull('read_at')
+            ->update(['read_at' => now()]);
+
+        return response()->json([
+            'synced_at' => now()->toIso8601String(),
+            'messages' => $messages->map(fn (Message $message) => $this->formatMessage($message, $user)),
+        ]);
+    }
+
+    public function sendMessage(Conversation $conversation, Request $request): JsonResponse
+    {
+        $this->authorize('view', $conversation);
+
+        $validated = $request->validate([
+            'body' => ['nullable', 'string', 'max:2000'],
+            'attachment' => ['nullable', 'image', 'max:2048'],
+        ]);
+
+        abort_if(empty($validated['body']) && ! $request->hasFile('attachment'), 422, 'Pesan tidak boleh kosong.');
+
+        $user = auth()->user();
+
+        $attachmentPath = $request->hasFile('attachment')
+            ? $request->file('attachment')->store('chat-attachments', 'public')
+            : null;
+
+        $message = $conversation->messages()->create([
+            'sender_id' => $user->id,
+            'body' => $validated['body'] ?? '',
+            'attachment_path' => $attachmentPath,
+        ]);
+
+        $conversation->forceFill(['last_message_at' => $message->created_at])->save();
+
+        return response()->json([
+            'message' => $this->formatMessage($message->load('sender'), $user),
+        ]);
+    }
+
+    public function updateMessage(Conversation $conversation, Message $message, Request $request): JsonResponse
+    {
+        $this->authorize('view', $conversation);
+
+        $user = auth()->user();
+
+        abort_unless($message->conversation_id === $conversation->id, 404);
+        abort_unless($message->sender_id === $user->id, 403);
+
+        $validated = $request->validate([
+            'body' => ['required', 'string', 'max:2000'],
+        ]);
+
+        $message->update([
+            'body' => $validated['body'],
+            'edited_at' => now(),
+        ]);
+
+        return response()->json([
+            'message' => $this->formatMessage($message->load('sender'), $user),
+        ]);
+    }
+
+    public function destroyMessage(Conversation $conversation, Message $message): JsonResponse
+    {
+        $this->authorize('view', $conversation);
+
+        $user = auth()->user();
+
+        abort_unless($message->conversation_id === $conversation->id, 404);
+        abort_unless($message->sender_id === $user->id, 403);
+
+        $messageId = $message->id;
+
+        if ($message->attachment_path) {
+            Storage::disk('public')->delete($message->attachment_path);
+        }
+
+        $message->delete();
+
+        return response()->json([
+            'deleted_id' => $messageId,
+        ]);
+    }
+
+    private function formatMessage(Message $message, User $viewer): array
+    {
+        return [
+            'id' => $message->id,
+            'sender_id' => $message->sender_id,
+            'sender_name' => $message->sender->name,
+            'body' => $message->body,
+            'attachment_url' => $message->attachmentUrl(),
+            'edited_at' => $message->edited_at?->toIso8601String(),
+            'created_at' => $message->created_at->toIso8601String(),
+            'is_mine' => $message->sender_id === $viewer->id,
+        ];
+    }
+}

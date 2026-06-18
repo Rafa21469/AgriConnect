@@ -2,7 +2,7 @@
     @php
         $badges = [
             'pending' => ['label' => 'Menunggu pembayaran', 'class' => 'bg-amber-50 text-amber-700'],
-            'paid' => ['label' => 'Sudah dibayar', 'class' => 'bg-emerald-50 text-emerald-700'],
+            'paid' => ['label' => 'Berhasil', 'class' => 'bg-emerald-50 text-emerald-700'],
             'failed' => ['label' => 'Pembayaran gagal', 'class' => 'bg-red-50 text-red-700'],
             'expired' => ['label' => 'Pembayaran kedaluwarsa', 'class' => 'bg-red-50 text-red-700'],
         ];
@@ -31,18 +31,33 @@
                     <div class="mt-5 space-y-3 text-sm text-slate-600 dark:text-slate-600">
                         <div class="flex justify-between"><span>Jumlah</span><span class="font-bold text-slate-950 dark:text-slate-950">{{ $order->quantity }}</span></div>
                         <div class="flex justify-between"><span>Total</span><span class="font-bold text-slate-950 dark:text-slate-950">Rp {{ number_format($order->total_price, 0, ',', '.') }}</span></div>
-                        <div class="flex justify-between"><span>Status pesanan</span><span class="font-bold text-slate-950 dark:text-slate-950">{{ $order->status }}</span></div>
+                        <div class="flex justify-between"><span>Status pesanan</span><span class="font-bold text-slate-950 dark:text-slate-950">{{ $order->statusLabel() }}</span></div>
                     </div>
 
                     @if ($order->payment_status === 'pending')
                         <a href="{{ route('customer.orders.pay', $order) }}" class="mt-5 flex w-full items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500">
                             Lanjutkan Pembayaran
                         </a>
+
+                        <form method="POST" action="{{ route('customer.orders.check-status', $order) }}" class="mt-3">
+                            @csrf
+                            <button type="submit" class="flex w-full items-center justify-center rounded-xl border border-emerald-200 px-5 py-3 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50">
+                                Cek Status Pembayaran
+                            </button>
+                        </form>
                     @endif
 
                     <a href="{{ route('customer.products.index') }}" class="mt-3 flex w-full items-center justify-center rounded-xl border border-emerald-200 px-5 py-3 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50 dark:border-emerald-200 dark:text-emerald-700 dark:hover:bg-emerald-50">
                         Lanjut Belanja
                     </a>
+
+                    <form method="POST" action="{{ route('chat.start') }}" class="mt-3">
+                        @csrf
+                        <input type="hidden" name="user_id" value="{{ $order->seller_id }}">
+                        <button type="submit" class="flex w-full items-center justify-center rounded-xl border border-emerald-200 px-5 py-3 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50">
+                            Chat dengan Penjual
+                        </button>
+                    </form>
                 </section>
             </main>
         </div>

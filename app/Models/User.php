@@ -8,6 +8,7 @@ use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -83,5 +84,36 @@ class User extends Authenticatable implements FilamentUser
     public function ledGapoktans(): HasMany
     {
         return $this->hasMany(Gapoktan::class, 'ketua_id');
+    }
+
+    public function conversations(): Builder
+    {
+        return Conversation::query()->involving($this);
+    }
+
+    public function unreadMessagesCount(): int
+    {
+        return $this->unreadMessagesQuery()->count();
+    }
+
+    public function recentUnreadMessages(?int $limit = null)
+    {
+        $query = $this->unreadMessagesQuery()
+            ->with(['conversation.userOne', 'conversation.userTwo', 'sender'])
+            ->latest();
+
+        if ($limit) {
+            $query->limit($limit);
+        }
+
+        return $query->get();
+    }
+
+    private function unreadMessagesQuery(): Builder
+    {
+        return Message::query()
+            ->where('sender_id', '!=', $this->id)
+            ->whereNull('read_at')
+            ->whereHas('conversation', fn (Builder $query) => $query->involving($this));
     }
 }

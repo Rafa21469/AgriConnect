@@ -87,6 +87,7 @@
                                     <th class="px-5 py-4 text-left text-xs font-bold uppercase text-emerald-800">Nama</th>
                                     <th class="px-5 py-4 text-left text-xs font-bold uppercase text-emerald-800">Email</th>
                                     <th class="px-5 py-4 text-left text-xs font-bold uppercase text-emerald-800">Role</th>
+                                    <th class="px-5 py-4 text-left text-xs font-bold uppercase text-emerald-800">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-emerald-100">
@@ -96,6 +97,17 @@
                                         <td class="px-5 py-4 text-sm text-slate-500">{{ $member->user?->email ?? '-' }}</td>
                                         <td class="px-5 py-4">
                                             <span class="rounded-full bg-emerald-50 px-3 py-1 text-sm font-bold text-emerald-700">{{ ucfirst($member->role) }}</span>
+                                        </td>
+                                        <td class="px-5 py-4">
+                                            @if ($member->user && $member->user->isNot(auth()->user()))
+                                                <form method="POST" action="{{ route('chat.start') }}">
+                                                    @csrf
+                                                    <input type="hidden" name="user_id" value="{{ $member->user->id }}">
+                                                    <button type="submit" class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-500">
+                                                        Chat
+                                                    </button>
+                                                </form>
+                                            @endif
                                         </td>
                                     </tr>
                                 @endforeach

@@ -2,12 +2,14 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ChatController;
+use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\MidtransController;
 use App\Http\Controllers\PetaniDashboardController;
 use App\Http\Controllers\CustomerDashboardController;
 use App\Http\Controllers\CustomerProductController;
 use App\Http\Controllers\GapoktanController;
 use App\Http\Controllers\GapoktanProductController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProductController;
 use Illuminate\Support\Facades\Route;
 
@@ -74,9 +76,27 @@ Route::middleware(['auth', 'verified', 'role.customer'])
         Route::view('/agrivo-ai', 'customer.agrivo-ai')->name('agrivo-ai');
         Route::get('/orders/{order}/pay', [MidtransController::class, 'pay'])->name('orders.pay');
         Route::get('/orders/{order}/status', [MidtransController::class, 'status'])->name('orders.status');
+        Route::post('/orders/{order}/check-status', [MidtransController::class, 'checkStatus'])->name('orders.check-status');
     });
 
 Route::post('/midtrans/callback', [MidtransController::class, 'callback'])->name('midtrans.callback');
+
+Route::middleware(['auth', 'verified'])
+    ->prefix('chat')
+    ->name('chat.')
+    ->group(function () {
+        Route::get('/', [ConversationController::class, 'index'])->name('index');
+        Route::post('/start', [ConversationController::class, 'store'])->name('start');
+        Route::get('/{conversation}', [ConversationController::class, 'show'])->name('show');
+        Route::get('/{conversation}/messages', [ConversationController::class, 'poll'])->name('poll');
+        Route::post('/{conversation}/messages', [ConversationController::class, 'sendMessage'])->name('messages.store');
+        Route::patch('/{conversation}/messages/{message}', [ConversationController::class, 'updateMessage'])->name('messages.update');
+        Route::delete('/{conversation}/messages/{message}', [ConversationController::class, 'destroyMessage'])->name('messages.destroy');
+    });
+
+Route::get('/notifications', [NotificationController::class, 'index'])
+    ->middleware(['auth', 'verified'])
+    ->name('notifications.index');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

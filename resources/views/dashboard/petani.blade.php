@@ -50,12 +50,7 @@
                             </div>
 
                             <div class="flex items-center gap-3">
-                                <button type="button" aria-label="Notifikasi" class="relative grid h-12 w-12 place-items-center rounded-2xl bg-white/15 text-white shadow-lg shadow-emerald-900/10 backdrop-blur transition hover:bg-white/25">
-                                    <span class="[&>svg]:h-5 [&>svg]:w-5">
-                                        {!! file_get_contents(resource_path('icons/bell.svg')) !!}
-                                    </span>
-                                    <span class="absolute right-3 top-3 h-2.5 w-2.5 rounded-full bg-lime-300 ring-2 ring-emerald-600"></span>
-                                </button>
+                                <x-notification-bell aria-label="Notifikasi" class="bg-white/15 text-white shadow-lg shadow-emerald-900/10 backdrop-blur hover:bg-white/25 focus:ring-white/60" />
 
                                 <details class="relative">
                                     <summary class="list-none [&::-webkit-details-marker]:hidden">

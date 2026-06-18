@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\CustomerOrder;
 use App\Services\MidtransService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Throwable;
 
@@ -41,66 +41,46 @@ class MidtransController extends Controller
         return view('customer.order-status', ['order' => $order]);
     }
 
-    public function callback(MidtransService $midtrans): Response
+    public function checkStatus(CustomerOrder $order, MidtransService $midtrans): RedirectResponse
     {
+        abort_unless($order->customer_id === auth()->id(), 403);
+
         try {
-            $notification = $midtrans->readNotification();
+            $midtrans->syncStatusFromMidtrans($order);
         } catch (Throwable $exception) {
+            if ((int) $exception->getCode() === 404) {
+                return redirect()
+                    ->route('customer.orders.status', $order)
+                    ->with('status', 'Pesanan ini belum dibayar di Midtrans. Selesaikan pembayaran lewat tombol "Lanjutkan Pembayaran" terlebih dahulu.');
+            }
+
             report($exception);
 
-            return response('Invalid notification', 400);
+            return redirect()
+                ->route('customer.orders.status', $order)
+                ->with('status', 'Gagal mengecek status pembayaran ke Midtrans. Coba lagi sebentar.');
         }
 
-        $order = CustomerOrder::where('midtrans_order_id', $notification->order_id)->first();
+        return redirect()
+            ->route('customer.orders.status', $order)
+            ->with('status', 'Status pembayaran sudah diperbarui.');
+    }
+
+    public function callback(Request $request, MidtransService $midtrans): Response
+    {
+        $payload = $request->all();
+
+        if (! $midtrans->isValidNotificationSignature($payload)) {
+            return response('Invalid signature', 403);
+        }
+
+        $order = CustomerOrder::where('midtrans_order_id', $payload['order_id'] ?? null)->first();
 
         if (! $order) {
             return response('Order not found', 404);
         }
 
-        $transactionStatus = $notification->transaction_status;
-        $fraudStatus = $notification->fraud_status;
-
-        $wasAlreadyClosed = in_array($order->payment_status, [
-            CustomerOrder::PAYMENT_STATUS_FAILED,
-            CustomerOrder::PAYMENT_STATUS_EXPIRED,
-        ], true);
-
-        if ($transactionStatus === 'capture') {
-            $order->payment_status = $fraudStatus === 'challenge'
-                ? CustomerOrder::PAYMENT_STATUS_PENDING
-                : CustomerOrder::PAYMENT_STATUS_PAID;
-        } elseif ($transactionStatus === 'settlement') {
-            $order->payment_status = CustomerOrder::PAYMENT_STATUS_PAID;
-        } elseif (in_array($transactionStatus, ['cancel', 'deny'], true)) {
-            $order->payment_status = CustomerOrder::PAYMENT_STATUS_FAILED;
-            $order->status = CustomerOrder::STATUS_CANCELLED;
-        } elseif ($transactionStatus === 'expire') {
-            $order->payment_status = CustomerOrder::PAYMENT_STATUS_EXPIRED;
-            $order->status = CustomerOrder::STATUS_CANCELLED;
-        } elseif ($transactionStatus === 'pending') {
-            $order->payment_status = CustomerOrder::PAYMENT_STATUS_PENDING;
-        }
-
-        if ($order->payment_status === CustomerOrder::PAYMENT_STATUS_PAID) {
-            $order->status = CustomerOrder::STATUS_CONFIRMED;
-            $order->paid_at = now();
-        }
-
-        $becameClosed = in_array($order->payment_status, [
-            CustomerOrder::PAYMENT_STATUS_FAILED,
-            CustomerOrder::PAYMENT_STATUS_EXPIRED,
-        ], true);
-
-        if ($becameClosed && ! $wasAlreadyClosed) {
-            DB::transaction(function () use ($order) {
-                $order->product()->lockForUpdate()->increment('stok', $order->quantity);
-                $order->save();
-            });
-
-            return response('OK', 200);
-        }
-
-        $order->save();
+        $midtrans->applyTransactionStatus($order, $payload['transaction_status'], $payload['fraud_status'] ?? null);
 
         return response('OK', 200);
     }

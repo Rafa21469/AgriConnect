@@ -1,0 +1,42 @@
+<x-app-layout>
+    <div class="min-h-screen bg-white text-slate-900 dark:bg-white dark:text-slate-900">
+        <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-4 py-5 sm:px-6 lg:flex-row lg:px-8">
+            @include(auth()->user()->isPetani() ? 'petani.gapoktan._sidebar' : 'customer._sidebar')
+
+            <main class="min-w-0 flex-1">
+                <section class="rounded-2xl bg-gradient-to-r from-emerald-700 via-green-600 to-emerald-500 p-6 text-white shadow-xl shadow-emerald-900/15">
+                    <h1 class="text-3xl font-bold text-white">Notifikasi</h1>
+                    <p class="mt-2 text-sm text-emerald-50">Pesan chat yang belum Anda baca.</p>
+                </section>
+
+                <section class="mt-6 overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-xl shadow-emerald-900/10">
+                    @if ($messages->isEmpty())
+                        <div class="p-6 text-sm text-slate-500">
+                            Tidak ada notifikasi baru. Semua pesan sudah dibaca.
+                        </div>
+                    @else
+                        <ul class="divide-y divide-emerald-100">
+                            @foreach ($messages as $message)
+                                <li>
+                                    <a href="{{ route('chat.show', $message->conversation) }}" class="flex items-center gap-4 px-6 py-4 transition hover:bg-emerald-50/60">
+                                        <div class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-emerald-600 text-sm font-bold text-white">
+                                            {{ strtoupper(substr($message->sender->name, 0, 1)) }}
+                                        </div>
+                                        <div class="min-w-0 flex-1">
+                                            <p class="font-bold text-slate-950">{{ $message->sender->name }}</p>
+                                            <p class="mt-1 truncate text-sm text-slate-500">
+                                                {{ $message->body ?: ($message->attachment_path ? '📷 Mengirim foto' : '') }}
+                                            </p>
+                                        </div>
+                                        <span class="shrink-0 text-xs font-semibold text-slate-400">{{ $message->created_at->diffForHumans() }}</span>
+                                        <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-red-500"></span>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </section>
+            </main>
+        </div>
+    </div>
+</x-app-layout>
