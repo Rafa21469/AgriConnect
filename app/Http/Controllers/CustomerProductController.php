@@ -92,26 +92,19 @@ class CustomerProductController extends Controller
                 'shipping_method' => $validated['metode_pengiriman'],
                 'payment_method' => $validated['metode_pembayaran'],
                 'note' => $validated['catatan'] ?? null,
-                'status' => CustomerOrder::STATUS_CONFIRMED,
+                'status' => CustomerOrder::STATUS_PENDING_PAYMENT,
+                'payment_status' => CustomerOrder::PAYMENT_STATUS_PENDING,
             ]);
+
+            $order->midtrans_order_id = 'ORDER-' . $order->id . '-' . now()->timestamp;
+            $order->save();
 
             $lockedProduct->decrement('stok', $quantity);
 
             return $order;
         });
 
-        $request->session()->put('checkout.last_order', [
-            'order_id' => $order->id,
-            'product_id' => $order->product_id,
-            'product_name' => $product->nama_produk,
-            'quantity' => $order->quantity,
-            'total' => (float) $order->total_price,
-            'confirmed_at' => now()->toDateTimeString(),
-        ]);
-
-        return redirect()
-            ->route('customer.products.checkout', ['product' => $product, 'jumlah' => $order->quantity])
-            ->with('status', 'Pesanan berhasil dikonfirmasi.');
+        return redirect()->route('customer.orders.pay', $order);
     }
 
     private function abortIfUnavailable(Product $product): void

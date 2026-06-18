@@ -10,7 +10,19 @@ class CustomerOrder extends Model
 {
     use HasFactory;
 
+    public const STATUS_PENDING_PAYMENT = 'pending_payment';
+
     public const STATUS_CONFIRMED = 'confirmed';
+
+    public const STATUS_CANCELLED = 'cancelled';
+
+    public const PAYMENT_STATUS_PENDING = 'pending';
+
+    public const PAYMENT_STATUS_PAID = 'paid';
+
+    public const PAYMENT_STATUS_FAILED = 'failed';
+
+    public const PAYMENT_STATUS_EXPIRED = 'expired';
 
     protected $fillable = [
         'customer_id',
@@ -28,6 +40,10 @@ class CustomerOrder extends Model
         'payment_method',
         'note',
         'status',
+        'midtrans_order_id',
+        'snap_token',
+        'payment_status',
+        'paid_at',
     ];
 
     protected function casts(): array
@@ -36,6 +52,7 @@ class CustomerOrder extends Model
             'quantity' => 'integer',
             'unit_price' => 'decimal:2',
             'total_price' => 'decimal:2',
+            'paid_at' => 'datetime',
         ];
     }
 

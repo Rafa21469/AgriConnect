@@ -15,6 +15,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'role.petani' => \App\Http\Middleware\RolePetani::class,
             'role.customer' => \App\Http\Middleware\RoleCustomer::class,
         ]);
+
+        $middleware->validateCsrfTokens(except: [
+            'midtrans/callback',
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ChatController;
+use App\Http\Controllers\MidtransController;
 use App\Http\Controllers\PetaniDashboardController;
 use App\Http\Controllers\CustomerDashboardController;
 use App\Http\Controllers\CustomerProductController;
@@ -71,7 +72,11 @@ Route::middleware(['auth', 'verified', 'role.customer'])
         Route::post('/products/{product}/checkout', [CustomerProductController::class, 'confirmCheckout'])->name('products.checkout.confirm');
         Route::view('/cart', 'customer.cart')->name('cart.index');
         Route::view('/agrivo-ai', 'customer.agrivo-ai')->name('agrivo-ai');
+        Route::get('/orders/{order}/pay', [MidtransController::class, 'pay'])->name('orders.pay');
+        Route::get('/orders/{order}/status', [MidtransController::class, 'status'])->name('orders.status');
     });
+
+Route::post('/midtrans/callback', [MidtransController::class, 'callback'])->name('midtrans.callback');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
