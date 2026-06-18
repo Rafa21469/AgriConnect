@@ -6,7 +6,7 @@
         ['label' => 'Pesanan', 'icon' => 'package.svg', 'href' => '#pesanan', 'active' => false],
         ['label' => 'Notifikasi', 'icon' => 'bell.svg', 'href' => '#notifikasi', 'active' => false],
         ['label' => 'Favorit', 'icon' => '💚', 'href' => '#favorit', 'active' => false],
-        ['label' => 'Agrivo AI', 'icon' => '🤖', 'href' => route('customer.agrivo-ai'), 'active' => request()->routeIs('customer.agrivo-ai')],
+        ['label' => 'Agrivo AI', 'icon' => 'bot.svg', 'href' => route('customer.agrivo-ai'), 'active' => request()->routeIs('customer.agrivo-ai')],
         ['label' => 'Pengaturan', 'icon' => 'settings.svg', 'href' => route('profile.edit'), 'active' => request()->routeIs('profile.edit')],
     ];
 @endphp

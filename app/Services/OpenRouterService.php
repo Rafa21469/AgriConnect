@@ -19,13 +19,21 @@ class OpenRouterService
         $this->model = config('services.openrouter.model');
     }
 
-    public function ask(string $prompt, int $maxTokens = 1000): string
+    public function ask(string $prompt, int $maxTokens = 1000, ?string $systemContext = null): string
     {
         if (blank($this->apiKey)) {
             throw new RuntimeException('OpenRouter API key belum dikonfigurasi.');
         }
 
         set_time_limit(75);
+
+        $messages = [];
+
+        if (filled($systemContext)) {
+            $messages[] = ['role' => 'system', 'content' => $systemContext];
+        }
+
+        $messages[] = ['role' => 'user', 'content' => $prompt];
 
         $response = Http::withHeaders([
             'Authorization' => 'Bearer ' . $this->apiKey,
@@ -35,9 +43,7 @@ class OpenRouterService
         ])->timeout(60)->post($this->baseUrl, [
             'model' => $this->model,
             'max_tokens' => $maxTokens,
-            'messages' => [
-                ['role' => 'user', 'content' => $prompt],
-            ],
+            'messages' => $messages,
         ]);
 
         if ($response->failed()) {

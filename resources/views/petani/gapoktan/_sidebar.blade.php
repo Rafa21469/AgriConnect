@@ -6,7 +6,7 @@
         ['label' => 'Pesanan', 'icon' => 'shopping-cart.svg', 'href' => '#pesanan', 'active' => false],
         ['label' => 'Gapoktan', 'icon' => 'users.svg', 'href' => route('petani.gapoktan.index'), 'active' => request()->routeIs('petani.gapoktan.*')],
         ['label' => 'Produk Gapoktan', 'icon' => 'package-plus.svg', 'href' => route('petani.gapoktan-products.index'), 'active' => request()->routeIs('petani.gapoktan-products.*')],
-        ['label' => 'Agrivo AI', 'icon' => '🤖', 'href' => route('petani.agrivo-ai'), 'active' => request()->routeIs('petani.agrivo-ai')],
+        ['label' => 'Agrivo AI', 'icon' => 'bot.svg', 'href' => route('petani.agrivo-ai'), 'active' => request()->routeIs('petani.agrivo-ai')],
         ['label' => 'Notifikasi', 'icon' => 'bell.svg', 'href' => '#notifikasi', 'active' => false],
         ['label' => 'Pengaturan', 'icon' => 'settings.svg', 'href' => route('profile.edit'), 'active' => request()->routeIs('profile.edit')],
     ];
