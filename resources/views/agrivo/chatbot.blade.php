@@ -69,8 +69,8 @@
             </div>
         </div>
 
-        <div class="rounded-2xl border border-amber-100 bg-amber-50 p-5 text-sm leading-6 text-amber-800 shadow-sm shadow-amber-900/5 dark:border-amber-100 dark:bg-amber-50 dark:text-amber-800">
-            Agrivo AI saat ini menyiapkan respons bantuan cepat di halaman ini. Integrasi ke model AI/backend bisa ditambahkan setelah endpoint chat tersedia.
+        <div id="agrivo-status" class="rounded-2xl border border-amber-100 bg-amber-50 p-5 text-sm leading-6 text-amber-800 shadow-sm shadow-amber-900/5 dark:border-amber-100 dark:bg-amber-50 dark:text-amber-800">
+            Agrivo AI ditenagai OpenRouter. Pastikan <code>OPENROUTER_API_KEY</code> sudah diisi di server agar bisa menjawab.
         </div>
     </aside>
 </section>
@@ -80,6 +80,9 @@
         const form = document.getElementById('agrivo-form');
         const input = document.getElementById('agrivo-input');
         const messages = document.getElementById('agrivo-messages');
+        const statusBox = document.getElementById('agrivo-status');
+        const submitButton = form ? form.querySelector('button[type="submit"]') : null;
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
 
         if (!form || !input || !messages || form.dataset.ready === 'true') {
             return;
@@ -113,31 +116,11 @@
 
             messages.appendChild(row);
             messages.scrollTop = messages.scrollHeight;
+
+            return bubble;
         }
 
-        function buildReply(question) {
-            const text = question.toLowerCase();
-
-            if (text.includes('stok') || text.includes('produk')) {
-                return 'Untuk stok, cek kategori dengan jumlah stok paling rendah dan produk yang paling cepat terjual. Prioritaskan update stok sebelum produk dipromosikan.';
-            }
-
-            if (text.includes('penjualan') || text.includes('transaksi')) {
-                return 'Untuk tren penjualan, bandingkan transaksi bulan berjalan dengan bulan sebelumnya, lalu lihat komoditas yang paling sering dibeli.';
-            }
-
-            if (text.includes('wilayah') || text.includes('kecamatan')) {
-                return 'Untuk wilayah aktif, lihat jumlah petani dan produk per kecamatan. Wilayah dengan petani aktif tetapi produk sedikit bisa jadi target pendampingan.';
-            }
-
-            if (text.includes('panen') || text.includes('komoditas')) {
-                return 'Untuk hasil panen, bandingkan stok per komoditas dan cari komoditas dominan. Komoditas dengan stok tinggi bisa diprioritaskan untuk promosi atau bundling.';
-            }
-
-            return 'Saya bisa membantu membaca stok, transaksi, komoditas, dan wilayah aktif. Coba tanyakan hal yang ingin dipantau dari data AgriConnect.';
-        }
-
-        function submitQuestion(question) {
+        async function submitQuestion(question) {
             const value = question.trim();
 
             if (!value) {
@@ -146,8 +129,37 @@
 
             appendMessage('user', value);
             input.value = '';
+            input.disabled = true;
+            if (submitButton) submitButton.disabled = true;
 
-            window.setTimeout(() => appendMessage('assistant', buildReply(value)), 350);
+            const thinkingBubble = appendMessage('assistant', 'Agrivo AI sedang mengetik...');
+
+            try {
+                const response = await fetch('{{ route('agrivo-ai.chat') }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken ?? '',
+                    },
+                    body: JSON.stringify({ prompt: value }),
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    thinkingBubble.textContent = data.message || 'Agrivo AI gagal merespons. Coba lagi nanti.';
+                    return;
+                }
+
+                thinkingBubble.textContent = data.reply || 'Agrivo AI tidak memberikan balasan.';
+            } catch (error) {
+                thinkingBubble.textContent = 'Terjadi kesalahan koneksi ke Agrivo AI. Periksa koneksi internet dan coba lagi.';
+            } finally {
+                input.disabled = false;
+                if (submitButton) submitButton.disabled = false;
+                input.focus();
+            }
         }
 
         form.addEventListener('submit', (event) => {
