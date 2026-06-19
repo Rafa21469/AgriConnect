@@ -34,7 +34,7 @@ Route::get('/dashboard', function () {
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::post('/agrivo-ai/chat', [ChatController::class, 'ask'])
-    ->middleware(['auth', 'verified'])
+    ->middleware(['auth', 'verified', 'throttle:20,1'])
     ->name('agrivo-ai.chat');
 
 // Dashboard Petani
@@ -89,6 +89,7 @@ Route::middleware(['auth', 'verified'])
         Route::post('/start', [ConversationController::class, 'store'])->name('start');
         Route::get('/{conversation}', [ConversationController::class, 'show'])->name('show');
         Route::get('/{conversation}/messages', [ConversationController::class, 'poll'])->name('poll');
+        Route::get('/{conversation}/messages/{message}/attachment', [ConversationController::class, 'attachment'])->name('messages.attachment');
         Route::post('/{conversation}/messages', [ConversationController::class, 'sendMessage'])->name('messages.store');
         Route::patch('/{conversation}/messages/{message}', [ConversationController::class, 'updateMessage'])->name('messages.update');
         Route::delete('/{conversation}/messages/{message}', [ConversationController::class, 'destroyMessage'])->name('messages.destroy');

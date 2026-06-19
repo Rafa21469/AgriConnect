@@ -107,7 +107,7 @@ class ProductController extends Controller
             'harga' => ['required', 'numeric', 'min:0'],
             'stok' => ['required', 'numeric', 'min:0'],
             'deskripsi' => ['nullable', 'string'],
-            'gambar' => ['nullable', 'image', 'max:2048'],
+            'gambar' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:2048'],
             'sales_channel' => [
                 'required',
                 Rule::in([

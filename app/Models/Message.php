@@ -29,7 +29,9 @@ class Message extends Model
 
     public function attachmentUrl(): ?string
     {
-        return $this->attachment_path ? asset('storage/' . $this->attachment_path) : null;
+        return $this->attachment_path
+            ? route('chat.messages.attachment', [$this->conversation_id, $this->id])
+            : null;
     }
 
     public function conversation(): BelongsTo

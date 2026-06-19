@@ -11,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ConversationController extends Controller
 {
@@ -102,7 +103,7 @@ class ConversationController extends Controller
 
         $validated = $request->validate([
             'body' => ['nullable', 'string', 'max:2000'],
-            'attachment' => ['nullable', 'image', 'max:2048'],
+            'attachment' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:2048'],
         ]);
 
         abort_if(empty($validated['body']) && ! $request->hasFile('attachment'), 422, 'Pesan tidak boleh kosong.');
@@ -110,7 +111,7 @@ class ConversationController extends Controller
         $user = auth()->user();
 
         $attachmentPath = $request->hasFile('attachment')
-            ? $request->file('attachment')->store('chat-attachments', 'public')
+            ? $request->file('attachment')->store('chat-attachments', 'local')
             : null;
 
         $message = $conversation->messages()->create([
@@ -161,7 +162,7 @@ class ConversationController extends Controller
         $messageId = $message->id;
 
         if ($message->attachment_path) {
-            Storage::disk('public')->delete($message->attachment_path);
+            Storage::disk('local')->delete($message->attachment_path);
         }
 
         $message->delete();
@@ -169,6 +170,19 @@ class ConversationController extends Controller
         return response()->json([
             'deleted_id' => $messageId,
         ]);
+    }
+
+    public function attachment(Conversation $conversation, Message $message): StreamedResponse
+    {
+        $this->authorize('view', $conversation);
+
+        abort_unless($message->conversation_id === $conversation->id, 404);
+        abort_if(
+            blank($message->attachment_path) || ! Storage::disk('local')->exists($message->attachment_path),
+            404
+        );
+
+        return Storage::disk('local')->response($message->attachment_path);
     }
 
     private function formatMessage(Message $message, User $viewer): array
