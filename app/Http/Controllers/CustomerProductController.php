@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AppNotification;
 use App\Models\CustomerOrder;
 use App\Models\Product;
 use Illuminate\Http\Request;
@@ -12,15 +13,36 @@ use Illuminate\View\View;
 
 class CustomerProductController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $filters = [
+            'q' => trim((string) $request->query('q', '')),
+            'min_price' => $request->query('min_price'),
+            'max_price' => $request->query('max_price'),
+            'channel' => $request->query('channel'),
+            'sort' => $request->query('sort', 'latest'),
+        ];
+
         $products = Product::query()
             ->with(['user', 'gapoktan'])
             ->where('status', Product::STATUS_PUBLISHED)
-            ->latest()
-            ->paginate(12);
+            ->when($filters['q'] !== '', function ($query) use ($filters) {
+                $query->where(function ($q) use ($filters) {
+                    $q->where('nama_produk', 'like', '%' . $filters['q'] . '%')
+                        ->orWhere('deskripsi', 'like', '%' . $filters['q'] . '%');
+                });
+            })
+            ->when(is_numeric($filters['min_price']), fn ($query) => $query->where('harga', '>=', (float) $filters['min_price']))
+            ->when(is_numeric($filters['max_price']), fn ($query) => $query->where('harga', '<=', (float) $filters['max_price']))
+            ->when(in_array($filters['channel'], [Product::SALES_CHANNEL_MANDIRI, Product::SALES_CHANNEL_GAPOKTAN], true),
+                fn ($query) => $query->where('sales_channel', $filters['channel']))
+            ->when($filters['sort'] === 'price_asc', fn ($query) => $query->orderBy('harga'))
+            ->when($filters['sort'] === 'price_desc', fn ($query) => $query->orderByDesc('harga'))
+            ->when(! in_array($filters['sort'], ['price_asc', 'price_desc'], true), fn ($query) => $query->latest())
+            ->paginate(12)
+            ->withQueryString();
 
-        return view('customer.products', compact('products'));
+        return view('customer.products', compact('products', 'filters'));
     }
 
     public function checkout(Request $request, Product $product): View
@@ -105,6 +127,29 @@ class CustomerProductController extends Controller
         });
 
         return redirect()->route('customer.orders.pay', $order);
+    }
+
+    public function completeOrder(CustomerOrder $order): RedirectResponse
+    {
+        abort_unless($order->customer_id === auth()->id(), 403);
+        abort_unless($order->fulfillment_status === CustomerOrder::FULFILLMENT_SHIPPED, 422, 'Pesanan belum dikirim.');
+
+        $order->update([
+            'fulfillment_status' => CustomerOrder::FULFILLMENT_COMPLETED,
+            'completed_at' => now(),
+        ]);
+
+        AppNotification::record(
+            $order->seller_id,
+            AppNotification::TYPE_ORDER_COMPLETED,
+            'Pesanan #' . $order->id . ' selesai',
+            'Pembeli telah mengonfirmasi penerimaan pesanan.',
+            route('petani.orders.show', $order),
+        );
+
+        return redirect()
+            ->route('customer.orders.status', $order)
+            ->with('status', 'Terima kasih! Pesanan telah dikonfirmasi diterima.');
     }
 
     private function abortIfUnavailable(Product $product): void

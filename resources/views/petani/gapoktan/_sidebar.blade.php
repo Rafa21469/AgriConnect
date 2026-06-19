@@ -3,7 +3,7 @@
         ['label' => 'Beranda', 'icon' => 'house.svg', 'href' => route('petani.dashboard'), 'active' => request()->routeIs('petani.dashboard')],
         ['label' => 'Produk', 'icon' => 'package.svg', 'href' => route('petani.products.index'), 'active' => request()->routeIs('petani.products.index', 'petani.products.show', 'petani.products.edit')],
         ['label' => 'Tambah Produk', 'icon' => 'package.svg', 'href' => route('petani.products.create'), 'active' => request()->routeIs('petani.products.create')],
-        ['label' => 'Pesanan', 'icon' => 'shopping-cart.svg', 'href' => '#pesanan', 'active' => false],
+        ['label' => 'Pesanan', 'icon' => 'shopping-cart.svg', 'href' => route('petani.orders.index'), 'active' => request()->routeIs('petani.orders.*')],
         ['label' => 'Gapoktan', 'icon' => 'users.svg', 'href' => route('petani.gapoktan.index'), 'active' => request()->routeIs('petani.gapoktan.*')],
         ['label' => 'Produk Gapoktan', 'icon' => 'package-plus.svg', 'href' => route('petani.gapoktan-products.index'), 'active' => request()->routeIs('petani.gapoktan-products.*')],
         ['label' => 'Chat', 'icon' => 'chat.svg', 'href' => route('chat.index'), 'active' => request()->routeIs('chat.*')],

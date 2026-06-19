@@ -32,19 +32,67 @@
                         <div class="flex justify-between"><span>Jumlah</span><span class="font-bold text-slate-950 dark:text-slate-950">{{ $order->quantity }}</span></div>
                         <div class="flex justify-between"><span>Total</span><span class="font-bold text-slate-950 dark:text-slate-950">Rp {{ number_format($order->total_price, 0, ',', '.') }}</span></div>
                         <div class="flex justify-between"><span>Status pesanan</span><span class="font-bold text-slate-950 dark:text-slate-950">{{ $order->statusLabel() }}</span></div>
+                        @if ($order->isPaid())
+                            <div class="flex justify-between"><span>Status pengiriman</span><span class="inline-flex rounded-full px-3 py-1 text-xs font-bold {{ $order->fulfillmentBadgeClasses() }}">{{ $order->fulfillmentLabel() }}</span></div>
+                        @endif
                     </div>
 
+                    @if ($order->fulfillment_status === \App\Models\CustomerOrder::FULFILLMENT_SHIPPED)
+                        <form method="POST" action="{{ route('customer.orders.complete', $order) }}" class="mt-5">
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit" class="flex w-full items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500">
+                                Pesanan Diterima
+                            </button>
+                        </form>
+                    @endif
+
                     @if ($order->payment_status === 'pending')
-                        <a href="{{ route('customer.orders.pay', $order) }}" class="mt-5 flex w-full items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500">
+                        <div class="mt-5 flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-700">
+                            <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                            </svg>
+                            <span>Mengecek status pembayaran otomatis…</span>
+                        </div>
+
+                        <a href="{{ route('customer.orders.pay', $order) }}" class="mt-4 flex w-full items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500">
                             Lanjutkan Pembayaran
                         </a>
 
                         <form method="POST" action="{{ route('customer.orders.check-status', $order) }}" class="mt-3">
                             @csrf
                             <button type="submit" class="flex w-full items-center justify-center rounded-xl border border-emerald-200 px-5 py-3 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50">
-                                Cek Status Pembayaran
+                                Cek Status Sekarang
                             </button>
                         </form>
+
+                        <script>
+                            // Silently poll Midtrans (server-side) without reloading the page.
+                            // Only reload once the payment has actually settled.
+                            (function () {
+                                const url = "{{ route('customer.orders.status-json', $order) }}";
+                                let attempts = 0;
+                                const maxAttempts = 60; // ~5 menit pada interval 5 detik
+                                const timer = setInterval(async function () {
+                                    if (++attempts > maxAttempts) {
+                                        clearInterval(timer);
+                                        return;
+                                    }
+                                    try {
+                                        const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                                        if (!res.ok) return;
+                                        const data = await res.json();
+                                        if (data.settled) {
+                                            clearInterval(timer);
+                                            window.location.reload();
+                                        }
+                                    } catch (e) {
+                                        // abaikan error sementara, coba lagi di interval berikutnya
+                                    }
+                                }, 5000);
+                            })();
+                        </script>
                     @endif
 
                     <a href="{{ route('customer.products.index') }}" class="mt-3 flex w-full items-center justify-center rounded-xl border border-emerald-200 px-5 py-3 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50 dark:border-emerald-200 dark:text-emerald-700 dark:hover:bg-emerald-50">

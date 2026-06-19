@@ -1,9 +1,9 @@
 <x-app-layout>
     @php
         $stats = [
-            ['label' => 'Pesanan', 'value' => '0', 'icon' => '📦', 'caption' => 'Belum ada pesanan aktif'],
+            ['label' => 'Pesanan', 'value' => number_format($paidOrdersCount, 0, ',', '.'), 'icon' => '📦', 'caption' => $paidOrdersCount > 0 ? 'Pesanan berhasil dibayar' : 'Belum ada pesanan aktif'],
             ['label' => 'Favorit', 'value' => '0', 'icon' => '💚', 'caption' => 'Produk tersimpan'],
-            ['label' => 'Total Belanja', 'value' => 'Rp 0', 'icon' => '💳', 'caption' => 'Akumulasi transaksi'],
+            ['label' => 'Total Belanja', 'value' => 'Rp ' . number_format($totalSpending, 0, ',', '.'), 'icon' => '💳', 'caption' => 'Akumulasi transaksi'],
         ];
 
         $categories = [
@@ -124,18 +124,34 @@
                     <div class="rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm shadow-emerald-900/5 dark:border-emerald-100 dark:bg-white">
                         <div class="flex items-center justify-between gap-3">
                             <h2 class="text-lg font-bold text-slate-950 dark:text-slate-950">Aktivitas Terbaru</h2>
-                            <a href="#pesanan" class="text-sm font-bold text-emerald-700 hover:text-emerald-600 dark:text-emerald-700">Lihat Semua</a>
+                            <a href="{{ route('customer.products.index') }}" class="text-sm font-bold text-emerald-700 hover:text-emerald-600 dark:text-emerald-700">Belanja Lagi</a>
                         </div>
 
-                        <div class="mt-4 rounded-2xl border border-dashed border-emerald-200 bg-emerald-50/70 p-5 dark:border-emerald-200 dark:bg-emerald-50/70">
-                            <div class="flex gap-4">
-                                <div class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white text-xl shadow-sm dark:bg-white">🛍️</div>
-                                <div>
-                                    <p class="font-bold text-slate-950 dark:text-slate-950">Belum ada transaksi</p>
-                                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-500">Riwayat pembelian dan status pesanan akan tampil di sini.</p>
+                        @forelse ($recentOrders as $order)
+                            <a href="{{ route('customer.orders.status', $order) }}" class="mt-4 flex items-center gap-4 rounded-2xl border border-emerald-100 bg-white p-4 transition hover:border-emerald-300 hover:bg-emerald-50/60 dark:border-emerald-100 dark:bg-white">
+                                <div class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-xl shadow-sm dark:bg-emerald-50">🛍️</div>
+                                <div class="min-w-0 flex-1">
+                                    <p class="truncate font-bold text-slate-950 dark:text-slate-950">{{ $order->product->nama_produk ?? 'Produk dihapus' }}</p>
+                                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-500">{{ $order->quantity }} item · {{ $order->created_at->format('d M Y') }}</p>
+                                </div>
+                                <div class="shrink-0 text-right">
+                                    <p class="font-bold text-slate-950 dark:text-slate-950">Rp {{ number_format($order->total_price, 0, ',', '.') }}</p>
+                                    <span class="mt-1 inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold {{ $order->payment_status === \App\Models\CustomerOrder::PAYMENT_STATUS_PAID ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }}">
+                                        {{ $order->payment_status === \App\Models\CustomerOrder::PAYMENT_STATUS_PAID ? 'Lunas' : 'Menunggu' }}
+                                    </span>
+                                </div>
+                            </a>
+                        @empty
+                            <div class="mt-4 rounded-2xl border border-dashed border-emerald-200 bg-emerald-50/70 p-5 dark:border-emerald-200 dark:bg-emerald-50/70">
+                                <div class="flex gap-4">
+                                    <div class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white text-xl shadow-sm dark:bg-white">🛍️</div>
+                                    <div>
+                                        <p class="font-bold text-slate-950 dark:text-slate-950">Belum ada transaksi</p>
+                                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-500">Riwayat pembelian dan status pesanan akan tampil di sini.</p>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+                        @endforelse
                     </div>
                 </section>
             </main>

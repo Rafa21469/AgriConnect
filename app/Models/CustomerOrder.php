@@ -24,6 +24,14 @@ class CustomerOrder extends Model
 
     public const PAYMENT_STATUS_EXPIRED = 'expired';
 
+    public const FULFILLMENT_PENDING = 'pending';
+
+    public const FULFILLMENT_PROCESSING = 'processing';
+
+    public const FULFILLMENT_SHIPPED = 'shipped';
+
+    public const FULFILLMENT_COMPLETED = 'completed';
+
     protected $fillable = [
         'customer_id',
         'product_id',
@@ -40,10 +48,14 @@ class CustomerOrder extends Model
         'payment_method',
         'note',
         'status',
+        'fulfillment_status',
         'midtrans_order_id',
         'snap_token',
         'payment_status',
         'paid_at',
+        'processed_at',
+        'shipped_at',
+        'completed_at',
     ];
 
     protected function casts(): array
@@ -53,6 +65,9 @@ class CustomerOrder extends Model
             'unit_price' => 'decimal:2',
             'total_price' => 'decimal:2',
             'paid_at' => 'datetime',
+            'processed_at' => 'datetime',
+            'shipped_at' => 'datetime',
+            'completed_at' => 'datetime',
         ];
     }
 
@@ -68,7 +83,8 @@ class CustomerOrder extends Model
 
     public function product(): BelongsTo
     {
-        return $this->belongsTo(Product::class);
+        // Keep showing the product on past orders even after it is soft-deleted.
+        return $this->belongsTo(Product::class)->withTrashed();
     }
 
     public function gapoktan(): BelongsTo
@@ -83,5 +99,33 @@ class CustomerOrder extends Model
             self::STATUS_CANCELLED => 'Dibatalkan',
             default => 'Menunggu Pembayaran',
         };
+    }
+
+    public function fulfillmentLabel(): string
+    {
+        return match ($this->fulfillment_status) {
+            self::FULFILLMENT_PROCESSING => 'Sedang Diproses',
+            self::FULFILLMENT_SHIPPED => 'Dikirim',
+            self::FULFILLMENT_COMPLETED => 'Selesai',
+            default => 'Menunggu Diproses',
+        };
+    }
+
+    public function fulfillmentBadgeClasses(): string
+    {
+        return match ($this->fulfillment_status) {
+            self::FULFILLMENT_PROCESSING => 'bg-amber-50 text-amber-700',
+            self::FULFILLMENT_SHIPPED => 'bg-sky-50 text-sky-700',
+            self::FULFILLMENT_COMPLETED => 'bg-emerald-50 text-emerald-700',
+            default => 'bg-slate-100 text-slate-600',
+        };
+    }
+
+    /**
+     * Whether the order has been paid and is ready for the seller to fulfil.
+     */
+    public function isPaid(): bool
+    {
+        return $this->payment_status === self::PAYMENT_STATUS_PAID;
     }
 }

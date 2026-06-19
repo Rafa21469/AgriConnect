@@ -89,10 +89,9 @@ class ProductController extends Controller
     {
         $product = $this->ownedProduct($product);
 
-        if ($product->gambar) {
-            Storage::disk('public')->delete($product->gambar);
-        }
-
+        // Soft delete: the product is hidden from the marketplace and the
+        // farmer's list, but past orders (and their totals) stay intact.
+        // The image file is kept so it still shows in order history.
         $product->delete();
 
         return redirect()

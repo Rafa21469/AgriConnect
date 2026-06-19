@@ -91,6 +91,59 @@ class User extends Authenticatable implements FilamentUser
         return Conversation::query()->involving($this);
     }
 
+    public function appNotifications(): HasMany
+    {
+        return $this->hasMany(AppNotification::class);
+    }
+
+    public function unreadAppNotificationsCount(): int
+    {
+        return $this->appNotifications()->whereNull('read_at')->count();
+    }
+
+    /**
+     * Combined unread badge: chat messages + order/activity notifications.
+     */
+    public function unreadActivityCount(): int
+    {
+        return $this->unreadMessagesCount() + $this->unreadAppNotificationsCount();
+    }
+
+    /**
+     * Recent activity feed merging chat messages and app notifications,
+     * normalised to a common shape and sorted newest-first.
+     *
+     * @return \Illuminate\Support\Collection<int, array<string, mixed>>
+     */
+    public function recentActivity(int $limit = 6): \Illuminate\Support\Collection
+    {
+        $messages = $this->recentUnreadMessages($limit)->map(fn (Message $message) => [
+            'type' => 'chat',
+            'title' => $message->sender->name,
+            'body' => $message->body ?: ($message->attachment_path ? '📷 Mengirim foto' : ''),
+            'url' => route('chat.show', $message->conversation),
+            'time' => $message->created_at,
+            'icon' => strtoupper(substr($message->sender->name, 0, 1)),
+            'unread' => true,
+        ]);
+
+        $notifications = $this->appNotifications()->latest()->limit($limit)->get()->map(fn (AppNotification $notification) => [
+            'type' => 'order',
+            'title' => $notification->title,
+            'body' => $notification->body,
+            // Route through "read" so clicking marks it read, then redirects to the target.
+            'url' => route('notifications.read', $notification),
+            'time' => $notification->created_at,
+            'icon' => $notification->iconEmoji(),
+            'unread' => $notification->read_at === null,
+        ]);
+
+        return $messages->concat($notifications)
+            ->sortByDesc('time')
+            ->take($limit)
+            ->values();
+    }
+
     public function unreadMessagesCount(): int
     {
         return $this->unreadMessagesQuery()->count();

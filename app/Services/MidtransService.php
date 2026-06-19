@@ -2,7 +2,10 @@
 
 namespace App\Services;
 
+use App\Models\AppNotification;
 use App\Models\CustomerOrder;
+use App\Models\GapoktanMember;
+use App\Models\Product;
 use Illuminate\Support\Facades\DB;
 use Midtrans\Config;
 use Midtrans\Snap;
@@ -76,6 +79,8 @@ class MidtransService
 
     public function applyTransactionStatus(CustomerOrder $order, string $transactionStatus, ?string $fraudStatus): void
     {
+        $wasPaid = $order->payment_status === CustomerOrder::PAYMENT_STATUS_PAID;
+
         $wasAlreadyClosed = in_array($order->payment_status, [
             CustomerOrder::PAYMENT_STATUS_FAILED,
             CustomerOrder::PAYMENT_STATUS_EXPIRED,
@@ -117,5 +122,48 @@ class MidtransService
         }
 
         $order->save();
+
+        if (! $wasPaid && $order->payment_status === CustomerOrder::PAYMENT_STATUS_PAID) {
+            $this->notifyOrderPaid($order);
+        }
+    }
+
+    /**
+     * Notify the product owner about the paid order, and — when the product was
+     * sold through a gapoktan — also notify the other gapoktan members about the
+     * income earned via the group.
+     */
+    private function notifyOrderPaid(CustomerOrder $order): void
+    {
+        $productName = $order->product->nama_produk ?? 'produk';
+
+        AppNotification::record(
+            $order->seller_id,
+            AppNotification::TYPE_ORDER_PAID,
+            'Pesanan baru #' . $order->id,
+            $order->quantity . 'x ' . $productName . ' telah dibayar pembeli.',
+            route('petani.orders.show', $order),
+        );
+
+        if ($order->sales_channel !== Product::SALES_CHANNEL_GAPOKTAN || blank($order->gapoktan_id)) {
+            return;
+        }
+
+        $gapoktanName = $order->gapoktan->nama_gapoktan ?? 'gapoktan';
+
+        $memberUserIds = GapoktanMember::query()
+            ->where('gapoktan_id', $order->gapoktan_id)
+            ->where('user_id', '!=', $order->seller_id)
+            ->pluck('user_id');
+
+        foreach ($memberUserIds as $userId) {
+            AppNotification::record(
+                $userId,
+                AppNotification::TYPE_GAPOKTAN_SALE,
+                'Pendapatan gapoktan dari pesanan #' . $order->id,
+                $order->quantity . 'x ' . $productName . ' terjual melalui ' . $gapoktanName . '.',
+                route('petani.gapoktan.show', $order->gapoktan_id),
+            );
+        }
     }
 }

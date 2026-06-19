@@ -1,6 +1,6 @@
 @php
-    $notifications = auth()->user()->recentUnreadMessages(5);
-    $unreadCount = auth()->user()->unreadMessagesCount();
+    $activity = auth()->user()->recentActivity(6);
+    $unreadCount = auth()->user()->unreadActivityCount();
 @endphp
 
 <details class="relative">
@@ -22,25 +22,23 @@
             <p class="text-sm font-bold text-slate-950">Notifikasi</p>
         </div>
 
-        @if ($notifications->isEmpty())
+        @if ($activity->isEmpty())
             <div class="px-4 py-6 text-center text-sm text-slate-500">
                 Tidak ada notifikasi baru.
             </div>
         @else
             <ul class="max-h-80 divide-y divide-emerald-100 overflow-y-auto">
-                @foreach ($notifications as $message)
+                @foreach ($activity as $item)
                     <li>
-                        <a href="{{ route('chat.show', $message->conversation) }}" class="flex items-start gap-3 px-4 py-3 transition hover:bg-emerald-50/60">
-                            <div class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-600 text-xs font-bold text-white">
-                                {{ strtoupper(substr($message->sender->name, 0, 1)) }}
+                        <a href="{{ $item['url'] ?? '#' }}" class="flex items-start gap-3 px-4 py-3 transition hover:bg-emerald-50/60">
+                            <div class="grid h-9 w-9 shrink-0 place-items-center rounded-xl {{ $item['type'] === 'chat' ? 'bg-emerald-600 text-xs font-bold text-white' : 'bg-emerald-50 text-base' }}">
+                                {{ $item['icon'] }}
                             </div>
                             <div class="min-w-0 flex-1">
-                                <p class="truncate text-sm font-bold text-slate-950">{{ $message->sender->name }}</p>
-                                <p class="mt-0.5 truncate text-xs text-slate-500">
-                                    {{ $message->body ?: ($message->attachment_path ? '📷 Mengirim foto' : '') }}
-                                </p>
+                                <p class="truncate text-sm font-bold text-slate-950">{{ $item['title'] }}</p>
+                                <p class="mt-0.5 truncate text-xs text-slate-500">{{ $item['body'] }}</p>
                             </div>
-                            <span class="shrink-0 text-xs text-slate-400">{{ $message->created_at->diffForHumans(null, true) }}</span>
+                            <span class="shrink-0 text-xs text-slate-400">{{ $item['time']->diffForHumans(null, true) }}</span>
                         </a>
                     </li>
                 @endforeach

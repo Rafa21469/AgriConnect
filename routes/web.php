@@ -5,6 +5,7 @@ use App\Http\Controllers\ChatController;
 use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\MidtransController;
 use App\Http\Controllers\PetaniDashboardController;
+use App\Http\Controllers\PetaniOrderController;
 use App\Http\Controllers\CustomerDashboardController;
 use App\Http\Controllers\CustomerProductController;
 use App\Http\Controllers\GapoktanController;
@@ -54,6 +55,10 @@ Route::middleware(['auth', 'verified', 'role.petani'])
         Route::get('/gapoktan/{gapoktan}', [GapoktanController::class, 'show'])->name('gapoktan.show');
         Route::post('/gapoktan/{gapoktan}/members', [GapoktanController::class, 'addMember'])->name('gapoktan.members.store');
         Route::delete('/gapoktan/{gapoktan}/leave', [GapoktanController::class, 'leave'])->name('gapoktan.leave');
+        Route::get('/orders', [PetaniOrderController::class, 'index'])->name('orders.index');
+        Route::get('/orders/{order}', [PetaniOrderController::class, 'show'])->name('orders.show');
+        Route::patch('/orders/{order}/process', [PetaniOrderController::class, 'process'])->name('orders.process');
+        Route::patch('/orders/{order}/ship', [PetaniOrderController::class, 'ship'])->name('orders.ship');
         Route::get('/gapoktan-products', [GapoktanProductController::class, 'index'])->name('gapoktan-products.index');
         Route::patch('/gapoktan-products/{product}/publish', [GapoktanProductController::class, 'publish'])->name('gapoktan-products.publish');
         Route::patch('/gapoktan-products/{product}/reject', [GapoktanProductController::class, 'reject'])->name('gapoktan-products.reject');
@@ -74,8 +79,10 @@ Route::middleware(['auth', 'verified', 'role.customer'])
         Route::post('/products/{product}/checkout', [CustomerProductController::class, 'confirmCheckout'])->name('products.checkout.confirm');
         Route::view('/cart', 'customer.cart')->name('cart.index');
         Route::view('/agrivo-ai', 'customer.agrivo-ai')->name('agrivo-ai');
+        Route::patch('/orders/{order}/complete', [CustomerProductController::class, 'completeOrder'])->name('orders.complete');
         Route::get('/orders/{order}/pay', [MidtransController::class, 'pay'])->name('orders.pay');
         Route::get('/orders/{order}/status', [MidtransController::class, 'status'])->name('orders.status');
+        Route::get('/orders/{order}/status-json', [MidtransController::class, 'statusJson'])->name('orders.status-json');
         Route::post('/orders/{order}/check-status', [MidtransController::class, 'checkStatus'])->name('orders.check-status');
     });
 
@@ -95,9 +102,10 @@ Route::middleware(['auth', 'verified'])
         Route::delete('/{conversation}/messages/{message}', [ConversationController::class, 'destroyMessage'])->name('messages.destroy');
     });
 
-Route::get('/notifications', [NotificationController::class, 'index'])
-    ->middleware(['auth', 'verified'])
-    ->name('notifications.index');
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::get('/notifications/{notification}/read', [NotificationController::class, 'read'])->name('notifications.read');
+});
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

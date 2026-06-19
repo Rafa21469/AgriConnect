@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class AppNotification extends Model
+{
+    public const TYPE_ORDER_PAID = 'order_paid';
+
+    public const TYPE_ORDER_SHIPPED = 'order_shipped';
+
+    public const TYPE_ORDER_COMPLETED = 'order_completed';
+
+    public const TYPE_GAPOKTAN_SALE = 'gapoktan_sale';
+
+    protected $fillable = [
+        'user_id',
+        'type',
+        'title',
+        'body',
+        'url',
+        'read_at',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'read_at' => 'datetime',
+        ];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public static function record(int $userId, string $type, string $title, ?string $body = null, ?string $url = null): self
+    {
+        return static::create([
+            'user_id' => $userId,
+            'type' => $type,
+            'title' => $title,
+            'body' => $body,
+            'url' => $url,
+        ]);
+    }
+
+    public function iconEmoji(): string
+    {
+        return match ($this->type) {
+            self::TYPE_ORDER_PAID => '🛒',
+            self::TYPE_ORDER_SHIPPED => '🚚',
+            self::TYPE_ORDER_COMPLETED => '✅',
+            self::TYPE_GAPOKTAN_SALE => '🤝',
+            default => '🔔',
+        };
+    }
+}

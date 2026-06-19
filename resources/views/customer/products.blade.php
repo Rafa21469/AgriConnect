@@ -10,11 +10,59 @@
                     <p class="mt-2 text-sm text-emerald-50">Produk mandiri petani dan produk Gapoktan yang sudah diterbitkan tampil di sini.</p>
                 </section>
 
+                <section class="mt-6 rounded-2xl border border-emerald-100 bg-white p-4 shadow-xl shadow-emerald-900/10 sm:p-5 dark:border-emerald-100 dark:bg-white">
+                    <form method="GET" action="{{ route('customer.products.index') }}" class="grid gap-3 md:grid-cols-12">
+                        <div class="md:col-span-4">
+                            <label class="text-xs font-bold uppercase text-slate-500">Cari Produk</label>
+                            <input type="text" name="q" value="{{ $filters['q'] }}" placeholder="Nama produk / deskripsi…"
+                                   class="mt-1 w-full rounded-xl border-slate-200 text-sm text-slate-900 focus:border-emerald-500 focus:ring-emerald-500">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="text-xs font-bold uppercase text-slate-500">Harga Min</label>
+                            <input type="number" name="min_price" min="0" value="{{ $filters['min_price'] }}" placeholder="0"
+                                   class="mt-1 w-full rounded-xl border-slate-200 text-sm text-slate-900 focus:border-emerald-500 focus:ring-emerald-500">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="text-xs font-bold uppercase text-slate-500">Harga Max</label>
+                            <input type="number" name="max_price" min="0" value="{{ $filters['max_price'] }}" placeholder="∞"
+                                   class="mt-1 w-full rounded-xl border-slate-200 text-sm text-slate-900 focus:border-emerald-500 focus:ring-emerald-500">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="text-xs font-bold uppercase text-slate-500">Jalur</label>
+                            <select name="channel" class="mt-1 w-full rounded-xl border-slate-200 text-sm text-slate-900 focus:border-emerald-500 focus:ring-emerald-500">
+                                <option value="">Semua</option>
+                                <option value="{{ \App\Models\Product::SALES_CHANNEL_MANDIRI }}" @selected($filters['channel'] === \App\Models\Product::SALES_CHANNEL_MANDIRI)>Jual Mandiri</option>
+                                <option value="{{ \App\Models\Product::SALES_CHANNEL_GAPOKTAN }}" @selected($filters['channel'] === \App\Models\Product::SALES_CHANNEL_GAPOKTAN)>Melalui Gapoktan</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="text-xs font-bold uppercase text-slate-500">Urutkan</label>
+                            <select name="sort" class="mt-1 w-full rounded-xl border-slate-200 text-sm text-slate-900 focus:border-emerald-500 focus:ring-emerald-500">
+                                <option value="latest" @selected($filters['sort'] === 'latest')>Terbaru</option>
+                                <option value="price_asc" @selected($filters['sort'] === 'price_asc')>Harga Termurah</option>
+                                <option value="price_desc" @selected($filters['sort'] === 'price_desc')>Harga Termahal</option>
+                            </select>
+                        </div>
+                        <div class="flex items-end gap-2 md:col-span-12">
+                            <button type="submit" class="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500">
+                                Terapkan Filter
+                            </button>
+                            <a href="{{ route('customer.products.index') }}" class="rounded-xl border border-emerald-200 px-5 py-2.5 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50">
+                                Reset
+                            </a>
+                        </div>
+                    </form>
+                </section>
+
                 @if ($products->isEmpty())
                     <section class="mt-6 rounded-2xl border border-emerald-100 bg-white p-8 text-center shadow-xl shadow-emerald-900/10 dark:border-emerald-100 dark:bg-white">
+                        @php $hasFilter = $filters['q'] !== '' || filled($filters['min_price']) || filled($filters['max_price']) || filled($filters['channel']); @endphp
                         <div class="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-emerald-50 text-3xl dark:bg-emerald-50">🥬</div>
-                        <h2 class="mt-4 text-xl font-bold text-slate-950 dark:text-slate-950">Produk masih kosong</h2>
-                        <p class="mt-2 text-sm text-slate-500 dark:text-slate-500">Belum ada produk yang tersedia untuk customer saat ini.</p>
+                        <h2 class="mt-4 text-xl font-bold text-slate-950 dark:text-slate-950">{{ $hasFilter ? 'Tidak ada produk yang cocok' : 'Produk masih kosong' }}</h2>
+                        <p class="mt-2 text-sm text-slate-500 dark:text-slate-500">{{ $hasFilter ? 'Coba ubah kata kunci atau filter pencarianmu.' : 'Belum ada produk yang tersedia untuk customer saat ini.' }}</p>
+                        @if ($hasFilter)
+                            <a href="{{ route('customer.products.index') }}" class="mt-4 inline-flex rounded-xl border border-emerald-200 px-5 py-2.5 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50">Reset Filter</a>
+                        @endif
                     </section>
                 @else
                     <section class="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">

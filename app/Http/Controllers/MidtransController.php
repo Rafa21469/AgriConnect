@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CustomerOrder;
 use App\Services\MidtransService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -34,11 +35,49 @@ class MidtransController extends Controller
         ]);
     }
 
-    public function status(CustomerOrder $order): View
+    public function status(CustomerOrder $order, MidtransService $midtrans): View
     {
         abort_unless($order->customer_id === auth()->id(), 403);
 
-        return view('customer.order-status', ['order' => $order]);
+        // Auto-sync from Midtrans on load so the status can settle to "paid"
+        // without depending on the webhook (which needs a public URL/ngrok).
+        if ($order->payment_status === CustomerOrder::PAYMENT_STATUS_PENDING && filled($order->snap_token)) {
+            try {
+                $midtrans->syncStatusFromMidtrans($order);
+            } catch (Throwable $exception) {
+                if ((int) $exception->getCode() !== 404) {
+                    report($exception);
+                }
+            }
+        }
+
+        return view('customer.order-status', ['order' => $order->refresh()]);
+    }
+
+    /**
+     * Lightweight JSON endpoint for the status page to poll without reloading.
+     * Re-syncs with Midtrans, then reports whether the payment has settled.
+     */
+    public function statusJson(CustomerOrder $order, MidtransService $midtrans): JsonResponse
+    {
+        abort_unless($order->customer_id === auth()->id(), 403);
+
+        if ($order->payment_status === CustomerOrder::PAYMENT_STATUS_PENDING && filled($order->snap_token)) {
+            try {
+                $midtrans->syncStatusFromMidtrans($order);
+            } catch (Throwable $exception) {
+                if ((int) $exception->getCode() !== 404) {
+                    report($exception);
+                }
+            }
+        }
+
+        $order->refresh();
+
+        return response()->json([
+            'payment_status' => $order->payment_status,
+            'settled' => $order->payment_status !== CustomerOrder::PAYMENT_STATUS_PENDING,
+        ]);
     }
 
     public function checkStatus(CustomerOrder $order, MidtransService $midtrans): RedirectResponse
