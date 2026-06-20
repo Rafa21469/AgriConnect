@@ -15,6 +15,8 @@ class AppNotification extends Model
 
     public const TYPE_GAPOKTAN_SALE = 'gapoktan_sale';
 
+    public const TYPE_SUPPORT_REPLY = 'support_reply';
+
     protected $fillable = [
         'user_id',
         'type',
@@ -54,6 +56,7 @@ class AppNotification extends Model
             self::TYPE_ORDER_SHIPPED => '🚚',
             self::TYPE_ORDER_COMPLETED => '✅',
             self::TYPE_GAPOKTAN_SALE => '🤝',
+            self::TYPE_SUPPORT_REPLY => '💬',
             default => '🔔',
         };
     }

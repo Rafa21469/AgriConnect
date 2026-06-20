@@ -1,0 +1,167 @@
+<x-app-layout>
+    <div class="min-h-screen bg-white text-slate-900 dark:bg-white dark:text-slate-900">
+        <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-4 py-5 sm:px-6 lg:flex-row lg:px-8">
+            @if (auth()->user()->isPetani())
+                @include('petani.gapoktan._sidebar')
+            @else
+                @include('customer._sidebar')
+            @endif
+
+            <main class="min-w-0 flex-1">
+                <section class="rounded-2xl bg-gradient-to-r from-emerald-700 via-green-600 to-emerald-500 p-6 text-white shadow-xl shadow-emerald-900/15">
+                    <p class="text-sm font-bold uppercase text-emerald-100">Bantuan</p>
+                    <h1 class="mt-2 text-3xl font-bold text-white">Customer Service</h1>
+                    <p class="mt-2 max-w-2xl text-sm leading-6 text-emerald-50">
+                        Sampaikan laporan, kendala, atau pertanyaan Anda. Tim admin AgriConnect akan membalas di sini.
+                    </p>
+                </section>
+
+                <section class="mt-6 overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-xl shadow-emerald-900/10">
+                    <div id="cs-messages" class="flex h-[520px] flex-col gap-4 overflow-y-auto bg-gradient-to-b from-emerald-50/80 to-white p-5">
+                        <div class="flex items-start gap-3" data-cs-intro>
+                            <div class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-emerald-600 text-xs font-bold text-white">CS</div>
+                            <div class="max-w-[80%] rounded-2xl rounded-tl-sm border border-emerald-100 bg-white px-4 py-3 text-sm leading-6 text-slate-700 shadow-sm shadow-emerald-900/5">
+                                Halo {{ auth()->user()->name }}, ada yang bisa kami bantu? Tulis pesan Anda di bawah ini.
+                            </div>
+                        </div>
+
+                        @foreach ($messages as $message)
+                            @include('support._message', [
+                                'mine' => $message->sender_id === auth()->id(),
+                                'body' => $message->body,
+                                'name' => $message->sender->name,
+                                'time' => $message->created_at->format('d M, H:i'),
+                            ])
+                        @endforeach
+                    </div>
+
+                    <form id="cs-form" class="border-t border-emerald-100 bg-white p-4" data-last-id="{{ $messages->last()->id ?? 0 }}">
+                        @csrf
+                        <div class="flex flex-col gap-3 sm:flex-row">
+                            <input
+                                id="cs-input"
+                                type="text"
+                                class="min-h-12 flex-1 rounded-xl border-emerald-100 bg-white px-4 py-3 text-sm text-slate-950 shadow-sm shadow-emerald-900/5 transition placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                                placeholder="Tulis pesan untuk Customer Service..."
+                                autocomplete="off"
+                            >
+                            <button type="submit" class="inline-flex min-h-12 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 disabled:opacity-60">
+                                Kirim
+                            </button>
+                        </div>
+                    </form>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        (() => {
+            const form = document.getElementById('cs-form');
+            const input = document.getElementById('cs-input');
+            const messages = document.getElementById('cs-messages');
+            const submitButton = form ? form.querySelector('button[type="submit"]') : null;
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+
+            if (!form || !input || !messages) {
+                return;
+            }
+
+            let lastId = parseInt(form.dataset.lastId || '0', 10);
+
+            function appendMessage(msg) {
+                const row = document.createElement('div');
+                row.className = msg.is_mine ? 'flex items-start justify-end gap-3' : 'flex items-start gap-3';
+
+                const bubble = document.createElement('div');
+                bubble.className = msg.is_mine
+                    ? 'max-w-[80%] rounded-2xl rounded-tr-sm bg-emerald-600 px-4 py-3 text-sm leading-6 text-white shadow-sm shadow-emerald-900/20'
+                    : 'max-w-[80%] rounded-2xl rounded-tl-sm border border-emerald-100 bg-white px-4 py-3 text-sm leading-6 text-slate-700 shadow-sm shadow-emerald-900/5';
+
+                const text = document.createElement('p');
+                text.className = 'm-0 whitespace-pre-line';
+                text.textContent = msg.body;
+
+                const meta = document.createElement('p');
+                meta.className = msg.is_mine ? 'mt-1 text-right text-xs text-emerald-100' : 'mt-1 text-xs text-slate-400';
+                meta.textContent = msg.created_at;
+
+                bubble.appendChild(text);
+                bubble.appendChild(meta);
+
+                const avatar = document.createElement('div');
+                avatar.className = msg.is_mine
+                    ? 'grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-slate-900 text-xs font-bold text-white'
+                    : 'grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-emerald-600 text-xs font-bold text-white';
+                avatar.textContent = msg.is_mine ? 'U' : 'CS';
+
+                if (msg.is_mine) {
+                    row.appendChild(bubble);
+                    row.appendChild(avatar);
+                } else {
+                    row.appendChild(avatar);
+                    row.appendChild(bubble);
+                }
+
+                messages.appendChild(row);
+                messages.scrollTop = messages.scrollHeight;
+
+                if (msg.id && msg.id > lastId) {
+                    lastId = msg.id;
+                }
+            }
+
+            async function send(value) {
+                const body = value.trim();
+                if (!body) return;
+
+                input.value = '';
+                input.disabled = true;
+                if (submitButton) submitButton.disabled = true;
+
+                try {
+                    const response = await fetch('{{ route('support.messages.store') }}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken ?? '',
+                        },
+                        body: JSON.stringify({ body }),
+                    });
+
+                    const data = await response.json();
+                    if (response.ok && data.message) {
+                        appendMessage(data.message);
+                    }
+                } catch (error) {
+                    // Diamkan; pesan tetap di kolom input gagal terkirim.
+                } finally {
+                    input.disabled = false;
+                    if (submitButton) submitButton.disabled = false;
+                    input.focus();
+                }
+            }
+
+            async function poll() {
+                try {
+                    const response = await fetch(`{{ route('support.poll') }}?after_id=${lastId}`, {
+                        headers: { 'Accept': 'application/json' },
+                    });
+                    const data = await response.json();
+                    (data.messages || []).forEach(appendMessage);
+                } catch (error) {
+                    // abaikan error polling sementara
+                }
+            }
+
+            form.addEventListener('submit', (event) => {
+                event.preventDefault();
+                send(input.value);
+            });
+
+            messages.scrollTop = messages.scrollHeight;
+            setInterval(poll, 5000);
+        })();
+    </script>
+</x-app-layout>

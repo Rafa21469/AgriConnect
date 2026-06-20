@@ -12,10 +12,14 @@ use App\Http\Controllers\GapoktanController;
 use App\Http\Controllers\GapoktanProductController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\SupportController;
+use App\Models\Product;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    $featuredProducts = Product::landingFeatured(3);
+
+    return view('welcome', compact('featuredProducts'));
 });
 
 Route::get('/dashboard', function () {
@@ -106,6 +110,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::get('/notifications/{notification}/read', [NotificationController::class, 'read'])->name('notifications.read');
 });
+
+// Customer Service (petani & customer chat ke admin)
+Route::middleware(['auth', 'verified'])
+    ->prefix('support')
+    ->name('support.')
+    ->group(function () {
+        Route::get('/', [SupportController::class, 'index'])->name('index');
+        Route::post('/messages', [SupportController::class, 'send'])->name('messages.store');
+        Route::get('/messages', [SupportController::class, 'poll'])->name('poll');
+    });
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

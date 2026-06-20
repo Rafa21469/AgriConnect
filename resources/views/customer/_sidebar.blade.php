@@ -7,6 +7,7 @@
         ['label' => 'Chat', 'icon' => 'chat.svg', 'href' => route('chat.index'), 'active' => request()->routeIs('chat.*')],
         ['label' => 'Favorit', 'icon' => '💚', 'href' => '#favorit', 'active' => false],
         ['label' => 'Agrivo AI', 'icon' => 'bot.svg', 'href' => route('customer.agrivo-ai'), 'active' => request()->routeIs('customer.agrivo-ai')],
+        ['label' => 'Customer Service', 'icon' => 'chat.svg', 'href' => route('support.index'), 'active' => request()->routeIs('support.*')],
         ['label' => 'Pengaturan', 'icon' => 'settings.svg', 'href' => route('profile.edit'), 'active' => request()->routeIs('profile.edit')],
     ];
 @endphp

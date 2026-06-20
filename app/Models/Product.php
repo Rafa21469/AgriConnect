@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\CustomerOrder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -28,6 +29,7 @@ class Product extends Model
         'gambar',
         'sales_channel',
         'status',
+        'is_featured',
     ];
 
     protected function casts(): array
@@ -35,7 +37,63 @@ class Product extends Model
         return [
             'harga' => 'decimal:2',
             'stok' => 'integer',
+            'is_featured' => 'boolean',
         ];
+    }
+
+    /**
+     * Produk untuk landing page (hybrid): produk yang di-pin admin lebih dulu,
+     * sisa slot diisi otomatis oleh produk terlaris berdasarkan data penjualan.
+     */
+    public static function landingFeatured(int $limit = 3): \Illuminate\Support\Collection
+    {
+        $base = fn () => static::query()
+            ->where('status', self::STATUS_PUBLISHED)
+            ->where('stok', '>', 0)
+            ->with('user:id,name');
+
+        // 1) Produk yang di-pin admin.
+        $result = $base()
+            ->where('is_featured', true)
+            ->latest('updated_at')
+            ->take($limit)
+            ->get();
+
+        // 2) Isi sisa slot dengan produk terlaris (qty pesanan terbayar).
+        $remaining = $limit - $result->count();
+        if ($remaining > 0) {
+            $bestSellerIds = CustomerOrder::query()
+                ->where('payment_status', CustomerOrder::PAYMENT_STATUS_PAID)
+                ->whereNotIn('product_id', $result->pluck('id'))
+                ->selectRaw('product_id, SUM(quantity) as sold')
+                ->groupBy('product_id')
+                ->orderByDesc('sold')
+                ->pluck('product_id');
+
+            if ($bestSellerIds->isNotEmpty()) {
+                $sellers = $base()
+                    ->whereIn('id', $bestSellerIds)
+                    ->get()
+                    ->sortBy(fn ($product) => $bestSellerIds->search($product->id))
+                    ->take($remaining);
+
+                $result = $result->concat($sellers);
+            }
+        }
+
+        // 3) Jika belum cukup (belum ada penjualan), lengkapi dengan produk terbaru.
+        $remaining = $limit - $result->count();
+        if ($remaining > 0) {
+            $fillers = $base()
+                ->whereNotIn('id', $result->pluck('id'))
+                ->latest()
+                ->take($remaining)
+                ->get();
+
+            $result = $result->concat($fillers);
+        }
+
+        return $result->values();
     }
 
     public function user(): BelongsTo

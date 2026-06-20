@@ -7,6 +7,7 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
 
 class ProductForm
@@ -53,6 +54,10 @@ class ProductForm
                 TextInput::make('stok')
                     ->numeric()
                     ->required(),
+                Toggle::make('is_featured')
+                    ->label('Tampilkan di Landing Page')
+                    ->helperText('Produk yang di-pin tampil lebih dulu. Maksimal 3 produk di landing page; sisa slot diisi otomatis dari produk terlaris.')
+                    ->inline(false),
                 Textarea::make('deskripsi')
                     ->columnSpanFull(),
                 FileUpload::make('gambar')

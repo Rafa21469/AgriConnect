@@ -8,6 +8,7 @@
         ['label' => 'Produk Gapoktan', 'icon' => 'package-plus.svg', 'href' => route('petani.gapoktan-products.index'), 'active' => request()->routeIs('petani.gapoktan-products.*')],
         ['label' => 'Chat', 'icon' => 'chat.svg', 'href' => route('chat.index'), 'active' => request()->routeIs('chat.*')],
         ['label' => 'Agrivo AI', 'icon' => 'bot.svg', 'href' => route('petani.agrivo-ai'), 'active' => request()->routeIs('petani.agrivo-ai')],
+        ['label' => 'Customer Service', 'icon' => 'chat.svg', 'href' => route('support.index'), 'active' => request()->routeIs('support.*')],
         ['label' => 'Pengaturan', 'icon' => 'settings.svg', 'href' => route('profile.edit'), 'active' => request()->routeIs('profile.edit')],
     ];
 @endphp

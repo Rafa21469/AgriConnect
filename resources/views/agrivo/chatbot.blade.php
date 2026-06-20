@@ -68,10 +68,6 @@
                 @endforeach
             </div>
         </div>
-
-        <div id="agrivo-status" class="rounded-2xl border border-amber-100 bg-amber-50 p-5 text-sm leading-6 text-amber-800 shadow-sm shadow-amber-900/5 dark:border-amber-100 dark:bg-amber-50 dark:text-amber-800">
-            Agrivo AI ditenagai OpenRouter. Pastikan <code>OPENROUTER_API_KEY</code> sudah diisi di server agar bisa menjawab.
-        </div>
     </aside>
 </section>
 
@@ -80,7 +76,6 @@
         const form = document.getElementById('agrivo-form');
         const input = document.getElementById('agrivo-input');
         const messages = document.getElementById('agrivo-messages');
-        const statusBox = document.getElementById('agrivo-status');
         const submitButton = form ? form.querySelector('button[type="submit"]') : null;
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
 
