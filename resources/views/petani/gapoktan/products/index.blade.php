@@ -1,6 +1,6 @@
 <x-app-layout>
-    <div class="min-h-screen bg-white px-4 py-8 text-slate-900 dark:bg-white dark:text-slate-900 sm:px-6 lg:px-8">
-        <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 lg:flex-row">
+    <div class="min-h-screen bg-white text-slate-900 dark:bg-white dark:text-slate-900">
+        <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-4 py-5 sm:px-6 lg:flex-row lg:px-8">
             @include('petani.gapoktan._sidebar')
 
             <main class="min-w-0 flex-1">

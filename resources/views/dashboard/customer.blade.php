@@ -14,7 +14,7 @@
         ];
     @endphp
 
-    <div class="min-h-screen bg-white text-slate-900 dark:bg-white dark:text-slate-900">
+    <div class="dash-home min-h-screen bg-white text-slate-900 dark:bg-white dark:text-slate-900">
         <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-4 py-5 sm:px-6 lg:flex-row lg:px-8">
             @include('customer._sidebar')
 
@@ -32,11 +32,11 @@
                         </div>
 
                         <div class="flex items-center gap-3">
-                            <x-notification-bell aria-label="Notifikasi" class="border border-emerald-100 bg-emerald-50 text-emerald-700 shadow-sm shadow-emerald-900/5 hover:bg-emerald-100 focus:ring-emerald-500/30" />
+                            <x-notification-bell aria-label="Notifikasi" class="acct-panel border border-emerald-100 bg-emerald-50 text-emerald-700 shadow-sm shadow-emerald-900/5 hover:bg-emerald-100 focus:ring-emerald-500/30" />
 
                             <details class="relative">
                                 <summary class="list-none [&::-webkit-details-marker]:hidden">
-                                    <span class="flex cursor-pointer items-center gap-3 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-left shadow-sm shadow-emerald-900/5 transition hover:bg-emerald-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-emerald-100 dark:bg-emerald-50 dark:hover:bg-emerald-100">
+                                    <span class="acct-panel flex cursor-pointer items-center gap-3 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-left shadow-sm shadow-emerald-900/5 transition hover:bg-emerald-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-emerald-100 dark:bg-emerald-50 dark:hover:bg-emerald-100">
                                         <div class="grid h-10 w-10 place-items-center rounded-full bg-emerald-600 text-sm font-bold text-white">
                                             {{ strtoupper(substr($user->name, 0, 1)) }}
                                         </div>
@@ -62,6 +62,8 @@
                                             Log Out
                                         </button>
                                     </form>
+
+                                    <x-theme-toggle />
                                 </div>
                             </details>
                         </div>
@@ -136,7 +138,7 @@
                                 </div>
                                 <div class="shrink-0 text-right">
                                     <p class="font-bold text-slate-950 dark:text-slate-950">Rp {{ number_format($order->total_price, 0, ',', '.') }}</p>
-                                    <span class="mt-1 inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold {{ $order->payment_status === \App\Models\CustomerOrder::PAYMENT_STATUS_PAID ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }}">
+                                    <span class="mt-1 inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold {{ $order->payment_status === \App\Models\CustomerOrder::PAYMENT_STATUS_PAID ? 'paid-badge bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }}">
                                         {{ $order->payment_status === \App\Models\CustomerOrder::PAYMENT_STATUS_PAID ? 'Lunas' : 'Menunggu' }}
                                     </span>
                                 </div>

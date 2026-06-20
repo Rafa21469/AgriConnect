@@ -19,12 +19,27 @@ class Product extends Model
     public const STATUS_PUBLISHED = 'published';
     public const STATUS_REJECTED = 'ditolak';
 
+    /**
+     * Daftar kategori produk: key disimpan di database, value untuk ditampilkan.
+     */
+    public const CATEGORIES = [
+        'sayuran' => 'Sayuran',
+        'buah_buahan' => 'Buah-buahan',
+        'biji_serealia' => 'Biji-bijian & serealia',
+        'rempah' => 'Rempah-rempah',
+        'peternakan' => 'Produk peternakan',
+        'perikanan' => 'Produk perikanan',
+        'olahan' => 'Produk olahan pertanian',
+        'lainnya' => 'Lainnya',
+    ];
+
     protected $fillable = [
         'user_id',
         'gapoktan_id',
         'nama_produk',
         'harga',
         'stok',
+        'kategori',
         'deskripsi',
         'gambar',
         'sales_channel',
@@ -104,6 +119,11 @@ class Product extends Model
     public function gapoktan(): BelongsTo
     {
         return $this->belongsTo(Gapoktan::class);
+    }
+
+    public function kategoriLabel(): string
+    {
+        return self::CATEGORIES[$this->kategori ?? ''] ?? 'Lainnya';
     }
 
     public function salesChannelLabel(): string

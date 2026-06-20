@@ -2,10 +2,12 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Widgets\FarmerDistributionByProvinceChart;
 use App\Filament\Widgets\FarmerProductRegionDistributionChart;
 use App\Filament\Widgets\HarvestByCommodityChart;
 use App\Filament\Widgets\MonthlySalesTransactionsChart;
 use App\Filament\Widgets\ProductStockByCategoryChart;
+use App\Filament\Widgets\SoldProductsByCategoryChart;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -49,7 +51,9 @@ class AdminPanelProvider extends PanelProvider
                 MonthlySalesTransactionsChart::class,
                 HarvestByCommodityChart::class,
                 FarmerProductRegionDistributionChart::class,
+                FarmerDistributionByProvinceChart::class,
                 ProductStockByCategoryChart::class,
+                SoldProductsByCategoryChart::class,
                 FilamentInfoWidget::class,
             ])
             ->middleware([

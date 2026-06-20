@@ -3,6 +3,7 @@
     $gapoktans = $gapoktans ?? collect();
     $selectedSalesChannel = old('sales_channel', $product->sales_channel ?? \App\Models\Product::SALES_CHANNEL_MANDIRI);
     $selectedGapoktanId = old('gapoktan_id', $product->gapoktan_id ?? '');
+    $selectedKategori = old('kategori', $product->kategori ?? '');
 @endphp
 
 <div class="grid gap-5 md:grid-cols-2">
@@ -54,6 +55,25 @@
             required
         >
         @error('stok')
+            <p class="mt-2 text-sm font-semibold text-red-600">{{ $message }}</p>
+        @enderror
+    </div>
+
+    <div class="md:col-span-2">
+        <label for="kategori" class="text-sm font-bold text-slate-700 dark:text-slate-700">Kategori Produk</label>
+        <select
+            id="kategori"
+            name="kategori"
+            class="mt-2 w-full rounded-xl border-emerald-100 bg-white px-4 py-3 text-slate-900 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 dark:border-emerald-100 dark:bg-white dark:text-slate-900"
+            required
+        >
+            <option value="" disabled @selected($selectedKategori === '')>Pilih kategori produk</option>
+            @foreach (\App\Models\Product::CATEGORIES as $value => $label)
+                <option value="{{ $value }}" @selected($selectedKategori === $value)>{{ $label }}</option>
+            @endforeach
+        </select>
+        <p class="mt-2 text-sm text-slate-500 dark:text-slate-500">Pilih kategori yang paling sesuai dengan produk panen Anda.</p>
+        @error('kategori')
             <p class="mt-2 text-sm font-semibold text-red-600">{{ $message }}</p>
         @enderror
     </div>

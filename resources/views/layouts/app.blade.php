@@ -7,6 +7,18 @@
 
         <title>{{ config('app.name', 'AgriConnect') }}</title>
 
+        <!-- Tema: terapkan sebelum render untuk mencegah flash -->
+        <script>
+            (function () {
+                try {
+                    var stored = localStorage.getItem('theme') || 'system';
+                    var sysDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                    var isDark = stored === 'dark' || (stored === 'system' && sysDark);
+                    document.documentElement.classList.toggle('dark', isDark);
+                } catch (e) {}
+            })();
+        </script>
+
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
@@ -38,5 +50,23 @@
                 {{ $slot }}
             </main>
         </div>
+
+        <!-- Tutup dropdown <details> saat klik di luar atau tekan Escape -->
+        <script>
+            document.addEventListener('click', function (e) {
+                document.querySelectorAll('details[open]').forEach(function (d) {
+                    if (!d.contains(e.target)) {
+                        d.removeAttribute('open');
+                    }
+                });
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    document.querySelectorAll('details[open]').forEach(function (d) {
+                        d.removeAttribute('open');
+                    });
+                }
+            });
+        </script>
     </body>
 </html>

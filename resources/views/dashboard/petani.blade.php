@@ -31,7 +31,7 @@
         ];
     @endphp
 
-    <div class="min-h-screen bg-white text-slate-900 dark:bg-white dark:text-slate-900">
+    <div class="dash-home min-h-screen bg-white text-slate-900 dark:bg-white dark:text-slate-900">
         <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-4 py-5 sm:px-6 lg:flex-row lg:px-8">
             @include('petani.gapoktan._sidebar')
 
@@ -80,6 +80,8 @@
                                                 Log Out
                                             </button>
                                         </form>
+
+                                        <x-theme-toggle />
                                     </div>
                                 </details>
                             </div>
@@ -260,7 +262,7 @@
                                 <p class="mt-1 font-bold text-slate-950 dark:text-slate-950">{{ auth()->user()->created_at->format('d M Y') }}</p>
                             </div>
                         </div>
-                        <a href="{{ route('profile.edit') }}" class="mt-4 inline-flex w-full justify-center rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500">
+                        <a href="{{ route('profile.edit') }}" class="mt-4 inline-flex w-full justify-center rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500 dark:bg-gradient-to-r dark:from-slate-700 dark:to-slate-800 dark:hover:from-slate-600 dark:hover:to-slate-700">
                             Edit Profil
                         </a>
                     </div>

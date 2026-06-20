@@ -41,13 +41,5 @@
                 </a>
             @endforeach
         </nav>
-
-        <div class="hidden border-t border-white/10 p-4 lg:block">
-            <div class="rounded-2xl bg-white/12 p-4">
-                <p class="text-xs font-semibold uppercase text-emerald-100">Akun Petani</p>
-                <p class="mt-2 truncate font-bold text-white">{{ auth()->user()->name }}</p>
-                <p class="truncate text-sm text-emerald-100">{{ auth()->user()->email }}</p>
-            </div>
-        </div>
     </div>
 </aside>

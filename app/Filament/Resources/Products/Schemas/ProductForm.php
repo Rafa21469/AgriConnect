@@ -54,6 +54,11 @@ class ProductForm
                 TextInput::make('stok')
                     ->numeric()
                     ->required(),
+                Select::make('kategori')
+                    ->label('Kategori Produk')
+                    ->options(Product::CATEGORIES)
+                    ->required()
+                    ->native(false),
                 Toggle::make('is_featured')
                     ->label('Tampilkan di Landing Page')
                     ->helperText('Produk yang di-pin tampil lebih dulu. Maksimal 3 produk di landing page; sisa slot diisi otomatis dari produk terlaris.')

@@ -17,6 +17,7 @@ class CustomerProductController extends Controller
     {
         $filters = [
             'q' => trim((string) $request->query('q', '')),
+            'kategori' => $request->query('kategori'),
             'min_price' => $request->query('min_price'),
             'max_price' => $request->query('max_price'),
             'channel' => $request->query('channel'),
@@ -26,12 +27,15 @@ class CustomerProductController extends Controller
         $products = Product::query()
             ->with(['user', 'gapoktan'])
             ->where('status', Product::STATUS_PUBLISHED)
+            ->where('stok', '>', 0)
             ->when($filters['q'] !== '', function ($query) use ($filters) {
                 $query->where(function ($q) use ($filters) {
                     $q->where('nama_produk', 'like', '%' . $filters['q'] . '%')
                         ->orWhere('deskripsi', 'like', '%' . $filters['q'] . '%');
                 });
             })
+            ->when(array_key_exists($filters['kategori'] ?? '', Product::CATEGORIES),
+                fn ($query) => $query->where('kategori', $filters['kategori']))
             ->when(is_numeric($filters['min_price']), fn ($query) => $query->where('harga', '>=', (float) $filters['min_price']))
             ->when(is_numeric($filters['max_price']), fn ($query) => $query->where('harga', '<=', (float) $filters['max_price']))
             ->when(in_array($filters['channel'], [Product::SALES_CHANNEL_MANDIRI, Product::SALES_CHANNEL_GAPOKTAN], true),
@@ -43,6 +47,32 @@ class CustomerProductController extends Controller
             ->withQueryString();
 
         return view('customer.products', compact('products', 'filters'));
+    }
+
+    public function orders(Request $request): View
+    {
+        $filter = $request->query('status');
+
+        $orders = CustomerOrder::query()
+            ->where('customer_id', auth()->id())
+            ->when($filter === 'pending', fn ($q) => $q->where('payment_status', CustomerOrder::PAYMENT_STATUS_PENDING))
+            ->when($filter === 'paid', fn ($q) => $q->where('payment_status', CustomerOrder::PAYMENT_STATUS_PAID))
+            ->when($filter === 'failed', fn ($q) => $q->whereIn('payment_status', [
+                CustomerOrder::PAYMENT_STATUS_FAILED,
+                CustomerOrder::PAYMENT_STATUS_EXPIRED,
+            ]))
+            ->with(['product', 'seller'])
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        $counts = CustomerOrder::query()
+            ->where('customer_id', auth()->id())
+            ->selectRaw('payment_status, count(*) as total')
+            ->groupBy('payment_status')
+            ->pluck('total', 'payment_status');
+
+        return view('customer.orders', compact('orders', 'filter', 'counts'));
     }
 
     public function checkout(Request $request, Product $product): View
@@ -121,7 +151,19 @@ class CustomerProductController extends Controller
             $order->midtrans_order_id = 'ORDER-' . $order->id . '-' . now()->timestamp;
             $order->save();
 
+            $remainingStock = $lockedProduct->stok - $quantity;
             $lockedProduct->decrement('stok', $quantity);
+
+            // Beri tahu petani pemilik produk jika stok habis terjual.
+            if ($remainingStock <= 0) {
+                AppNotification::record(
+                    $lockedProduct->user_id,
+                    AppNotification::TYPE_PRODUCT_OUT_OF_STOCK,
+                    'Stok habis: ' . $lockedProduct->nama_produk,
+                    'Produk Anda telah terjual habis oleh pembeli. Perbarui stok agar bisa kembali tampil di marketplace.',
+                    route('petani.products.edit', $lockedProduct),
+                );
+            }
 
             return $order;
         });

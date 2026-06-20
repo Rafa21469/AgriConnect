@@ -24,6 +24,12 @@ class ProductsTable
                     ->label('Petani')
                     ->searchable()
                     ->sortable(),
+                TextColumn::make('kategori')
+                    ->label('Kategori')
+                    ->badge()
+                    ->formatStateUsing(fn (?string $state): string => \App\Models\Product::CATEGORIES[$state] ?? 'Lainnya')
+                    ->sortable()
+                    ->toggleable(),
                 TextColumn::make('sales_channel')
                     ->label('Metode')
                     ->formatStateUsing(fn (string $state): string => $state === 'gapoktan' ? 'Gapoktan' : 'Mandiri')

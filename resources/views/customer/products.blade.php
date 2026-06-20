@@ -3,19 +3,36 @@
         <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-4 py-5 sm:px-6 lg:flex-row lg:px-8">
             @include('customer._sidebar')
 
-            <main class="min-w-0 flex-1">
+            <main class="min-w-0 flex-1" x-data="{ open: false, action: null }">
                 <section class="rounded-2xl bg-gradient-to-r from-emerald-700 via-green-600 to-emerald-500 p-6 text-white shadow-xl shadow-emerald-900/15">
                     <a href="{{ route('customer.dashboard') }}" class="text-sm font-bold text-emerald-50 hover:text-white">← Kembali ke Beranda</a>
                     <h1 class="mt-3 text-3xl font-bold text-white">Produk</h1>
                     <p class="mt-2 text-sm text-emerald-50">Produk mandiri petani dan produk Gapoktan yang sudah diterbitkan tampil di sini.</p>
                 </section>
 
+                @if (session('success'))
+                    <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 3000)" x-show="show" x-transition.opacity.duration.300ms
+                         class="mt-5 flex items-center justify-between gap-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-bold text-emerald-800">
+                        {{ session('success') }}
+                        <button type="button" @click="show = false" class="rounded-lg px-2 py-1 text-emerald-700 transition hover:bg-emerald-100">✕</button>
+                    </div>
+                @endif
+
                 <section class="mt-6 rounded-2xl border border-emerald-100 bg-white p-4 shadow-xl shadow-emerald-900/10 sm:p-5 dark:border-emerald-100 dark:bg-white">
                     <form method="GET" action="{{ route('customer.products.index') }}" class="grid gap-3 md:grid-cols-12">
-                        <div class="md:col-span-4">
+                        <div class="md:col-span-3">
                             <label class="text-xs font-bold uppercase text-slate-500">Cari Produk</label>
                             <input type="text" name="q" value="{{ $filters['q'] }}" placeholder="Nama produk / deskripsi…"
                                    class="mt-1 w-full rounded-xl border-slate-200 text-sm text-slate-900 focus:border-emerald-500 focus:ring-emerald-500">
+                        </div>
+                        <div class="md:col-span-3">
+                            <label class="text-xs font-bold uppercase text-slate-500">Kategori</label>
+                            <select name="kategori" class="mt-1 w-full rounded-xl border-slate-200 text-sm text-slate-900 focus:border-emerald-500 focus:ring-emerald-500">
+                                <option value="">Semua kategori</option>
+                                @foreach (\App\Models\Product::CATEGORIES as $value => $label)
+                                    <option value="{{ $value }}" @selected(($filters['kategori'] ?? '') === $value)>{{ $label }}</option>
+                                @endforeach
+                            </select>
                         </div>
                         <div class="md:col-span-2">
                             <label class="text-xs font-bold uppercase text-slate-500">Harga Min</label>
@@ -56,7 +73,7 @@
 
                 @if ($products->isEmpty())
                     <section class="mt-6 rounded-2xl border border-emerald-100 bg-white p-8 text-center shadow-xl shadow-emerald-900/10 dark:border-emerald-100 dark:bg-white">
-                        @php $hasFilter = $filters['q'] !== '' || filled($filters['min_price']) || filled($filters['max_price']) || filled($filters['channel']); @endphp
+                        @php $hasFilter = $filters['q'] !== '' || filled($filters['kategori']) || filled($filters['min_price']) || filled($filters['max_price']) || filled($filters['channel']); @endphp
                         <div class="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-emerald-50 text-3xl dark:bg-emerald-50">🥬</div>
                         <h2 class="mt-4 text-xl font-bold text-slate-950 dark:text-slate-950">{{ $hasFilter ? 'Tidak ada produk yang cocok' : 'Produk masih kosong' }}</h2>
                         <p class="mt-2 text-sm text-slate-500 dark:text-slate-500">{{ $hasFilter ? 'Coba ubah kata kunci atau filter pencarianmu.' : 'Belum ada produk yang tersedia untuk customer saat ini.' }}</p>
@@ -101,9 +118,20 @@
                                         @endif
                                     </div>
 
-                                    <a href="{{ route('customer.products.checkout', $product) }}" class="flex w-full items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500">
-                                        Checkout Sekarang
-                                    </a>
+                                    <div class="flex gap-2">
+                                        <button type="button"
+                                                @click="action = '{{ route('customer.cart.add', $product) }}'; open = true"
+                                                title="Masukkan ke keranjang"
+                                                aria-label="Masukkan ke keranjang"
+                                                class="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-emerald-200 text-emerald-700 transition hover:bg-emerald-50">
+                                            <span class="h-5 w-5 [&>svg]:h-5 [&>svg]:w-5">
+                                                {!! file_get_contents(resource_path('icons/shopping-cart.svg')) !!}
+                                            </span>
+                                        </button>
+                                        <a href="{{ route('customer.products.checkout', $product) }}" class="flex flex-1 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500">
+                                            Checkout Sekarang
+                                        </a>
+                                    </div>
 
                                     @if ($product->user)
                                         <form method="POST" action="{{ route('chat.start') }}">
@@ -126,6 +154,22 @@
                         {{ $products->links() }}
                     </div>
                 @endif
+
+                <div x-show="open" x-cloak x-transition.opacity
+                     @keydown.escape.window="open = false"
+                     @click.self="open = false"
+                     class="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" style="display: none;">
+                    <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl">
+                        <div class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-emerald-50 text-3xl">🛒</div>
+                        <h3 class="mt-4 text-center text-lg font-bold text-slate-950">Masukkan ke Keranjang</h3>
+                        <p class="mt-2 text-center text-sm text-slate-500">Apakah Anda ingin memasukkan produk ke dalam keranjang?</p>
+                        <form method="POST" :action="action" class="mt-6 flex gap-3">
+                            @csrf
+                            <button type="button" @click="open = false" class="flex-1 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-50">Batal</button>
+                            <button type="submit" class="flex-1 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500">Ya, masukkan</button>
+                        </form>
+                    </div>
+                </div>
             </main>
         </div>
     </div>
