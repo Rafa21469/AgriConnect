@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Http\Controllers\Auth\Concerns\RedirectsByRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use Illuminate\Http\RedirectResponse;
@@ -11,6 +12,8 @@ use Illuminate\View\View;
 
 class AuthenticatedSessionController extends Controller
 {
+    use RedirectsByRole;
+
     /**
      * Display the login view.
      */
@@ -28,18 +31,7 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        $user = Auth::user();
-
-        // Redirect berdasarkan role
-        if ($user->isAdmin()) {
-            return redirect('/admin');
-        }
-
-        if ($user->isPetani()) {
-            return redirect()->route('petani.dashboard');
-        }
-
-        return redirect()->route('customer.dashboard');
+        return $this->redirectByRole(Auth::user());
     }
 
     /**

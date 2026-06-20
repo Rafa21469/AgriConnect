@@ -1,4 +1,5 @@
 <x-guest-layout>
+    @php($isGoogle = ! empty($google))
     <div>
         <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
@@ -14,19 +15,49 @@
             </a>
         </div>
 
+        @unless ($isGoogle)
+            <div class="mt-6">
+                <a href="{{ route('auth.google.redirect') }}" class="inline-flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.4-1.65 4.1-5.5 4.1-3.31 0-6.01-2.74-6.01-6.12S8.69 5.96 12 5.96c1.88 0 3.14.8 3.86 1.49l2.63-2.53C16.86 3.36 14.65 2.4 12 2.4 6.98 2.4 2.9 6.48 2.9 11.5S6.98 20.6 12 20.6c5.4 0 8.97-3.8 8.97-9.15 0-.62-.07-1.09-.16-1.56H12z"/></svg>
+                    Daftar dengan Google
+                </a>
+
+                <div class="my-6 flex items-center gap-4">
+                    <span class="h-px flex-1 bg-slate-200"></span>
+                    <span class="text-xs font-bold uppercase tracking-wide text-slate-400">atau isi data manual</span>
+                    <span class="h-px flex-1 bg-slate-200"></span>
+                </div>
+            </div>
+        @else
+            <div class="mt-6 flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3">
+                @if (! empty($google['avatar']))
+                    <img src="{{ $google['avatar'] }}" alt="Foto profil" class="h-10 w-10 rounded-full">
+                @endif
+                <div class="text-sm">
+                    <p class="font-bold text-emerald-800">Terhubung dengan Google</p>
+                    <p class="text-emerald-700">{{ $google['email'] }} — lengkapi data di bawah untuk menyelesaikan pendaftaran.</p>
+                </div>
+            </div>
+        @endunless
+
         <form method="POST" action="{{ route('register') }}" class="mt-6">
             @csrf
 
             <div class="grid gap-5 md:grid-cols-2">
                 <div>
                     <label for="name" class="block text-sm font-bold text-slate-700">Nama</label>
-                    <input id="name" class="mt-2 block w-full rounded-xl border-emerald-100 bg-white px-4 py-3 text-sm text-slate-950 shadow-sm shadow-emerald-900/5 transition placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20" type="text" name="name" value="{{ old('name') }}" required autofocus autocomplete="name" placeholder="Nama lengkap">
+                    <input id="name" class="mt-2 block w-full rounded-xl border-emerald-100 bg-white px-4 py-3 text-sm text-slate-950 shadow-sm shadow-emerald-900/5 transition placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20" type="text" name="name" value="{{ old('name', $google['name'] ?? '') }}" required autofocus autocomplete="name" placeholder="Nama lengkap">
                     <x-input-error :messages="$errors->get('name')" class="mt-2" />
                 </div>
 
                 <div>
                     <label for="email" class="block text-sm font-bold text-slate-700">Email</label>
-                    <input id="email" class="mt-2 block w-full rounded-xl border-emerald-100 bg-white px-4 py-3 text-sm text-slate-950 shadow-sm shadow-emerald-900/5 transition placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20" type="email" name="email" value="{{ old('email') }}" required autocomplete="username" placeholder="nama@email.com">
+                    @if ($isGoogle)
+                        <input id="email" class="mt-2 block w-full cursor-not-allowed rounded-xl border-slate-200 bg-slate-100 px-4 py-3 text-sm text-slate-500 shadow-sm" type="email" value="{{ $google['email'] }}" disabled>
+                        <p class="mt-1 text-xs font-semibold text-slate-400">Email diambil dari akun Google dan tidak bisa diubah.</p>
+                    @else
+                        <input id="email" class="mt-2 block w-full rounded-xl border-emerald-100 bg-white px-4 py-3 text-sm text-slate-950 shadow-sm shadow-emerald-900/5 transition placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20" type="email" name="email" value="{{ old('email') }}" required autocomplete="username" placeholder="nama@email.com">
+                    @endif
                     <x-input-error :messages="$errors->get('email')" class="mt-2" />
                 </div>
 
@@ -95,17 +126,25 @@
                     <x-input-error :messages="$errors->get('kode_pos')" class="mt-2" />
                 </div>
 
-                <div>
-                    <label for="password" class="block text-sm font-bold text-slate-700">Password</label>
-                    <input id="password" class="mt-2 block w-full rounded-xl border-emerald-100 bg-white px-4 py-3 text-sm text-slate-950 shadow-sm shadow-emerald-900/5 transition placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20" type="password" name="password" required autocomplete="new-password" placeholder="Minimal 8 karakter">
-                    <x-input-error :messages="$errors->get('password')" class="mt-2" />
-                </div>
+                @if ($isGoogle)
+                    <div class="md:col-span-2">
+                        <label for="password" class="block text-sm font-bold text-slate-700">Password</label>
+                        <input id="password" class="mt-2 block w-full cursor-not-allowed rounded-xl border-slate-200 bg-slate-100 px-4 py-3 text-sm text-slate-400 shadow-sm" type="password" value="dummy-password" disabled>
+                        <p class="mt-1 text-xs font-semibold text-slate-400">Tidak perlu password — Anda masuk lewat Google.</p>
+                    </div>
+                @else
+                    <div>
+                        <label for="password" class="block text-sm font-bold text-slate-700">Password</label>
+                        <input id="password" class="mt-2 block w-full rounded-xl border-emerald-100 bg-white px-4 py-3 text-sm text-slate-950 shadow-sm shadow-emerald-900/5 transition placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20" type="password" name="password" required autocomplete="new-password" placeholder="Minimal 8 karakter">
+                        <x-input-error :messages="$errors->get('password')" class="mt-2" />
+                    </div>
 
-                <div>
-                    <label for="password_confirmation" class="block text-sm font-bold text-slate-700">Konfirmasi Password</label>
-                    <input id="password_confirmation" class="mt-2 block w-full rounded-xl border-emerald-100 bg-white px-4 py-3 text-sm text-slate-950 shadow-sm shadow-emerald-900/5 transition placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20" type="password" name="password_confirmation" required autocomplete="new-password" placeholder="Ulangi password">
-                    <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-                </div>
+                    <div>
+                        <label for="password_confirmation" class="block text-sm font-bold text-slate-700">Konfirmasi Password</label>
+                        <input id="password_confirmation" class="mt-2 block w-full rounded-xl border-emerald-100 bg-white px-4 py-3 text-sm text-slate-950 shadow-sm shadow-emerald-900/5 transition placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20" type="password" name="password_confirmation" required autocomplete="new-password" placeholder="Ulangi password">
+                        <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
+                    </div>
+                @endif
             </div>
 
             <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -114,7 +153,7 @@
                 </p>
 
                 <button type="submit" class="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
-                    Daftar
+                    {{ $isGoogle ? 'Selesaikan Pendaftaran' : 'Daftar' }}
                 </button>
             </div>
         </form>

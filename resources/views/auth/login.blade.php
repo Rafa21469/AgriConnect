@@ -70,5 +70,16 @@
                 <a href="{{ route('register') }}" class="font-bold text-emerald-700 transition hover:text-emerald-600">Daftar sekarang</a>
             </p>
         </form>
+
+        <div class="my-6 flex items-center gap-4">
+            <span class="h-px flex-1 bg-slate-200"></span>
+            <span class="text-xs font-bold uppercase tracking-wide text-slate-400">atau</span>
+            <span class="h-px flex-1 bg-slate-200"></span>
+        </div>
+
+        <a href="{{ route('auth.google.redirect') }}" class="inline-flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.4-1.65 4.1-5.5 4.1-3.31 0-6.01-2.74-6.01-6.12S8.69 5.96 12 5.96c1.88 0 3.14.8 3.86 1.49l2.63-2.53C16.86 3.36 14.65 2.4 12 2.4 6.98 2.4 2.9 6.48 2.9 11.5S6.98 20.6 12 20.6c5.4 0 8.97-3.8 8.97-9.15 0-.62-.07-1.09-.16-1.56H12z"/></svg>
+            Masuk dengan Google
+        </a>
     </div>
 </x-guest-layout>
