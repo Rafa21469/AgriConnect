@@ -18,13 +18,15 @@ class Settings extends Page
 {
     protected static string | BackedEnum | null $navigationIcon = 'lucide-settings';
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Lainnya';
+
     protected static ?string $navigationLabel = 'Pengaturan';
 
     protected static ?string $title = 'Pengaturan Akun';
 
     protected static ?string $slug = 'pengaturan';
 
-    protected static ?int $navigationSort = 99;
+    protected static ?int $navigationSort = 91;
 
     protected string $view = 'filament.pages.settings';
 

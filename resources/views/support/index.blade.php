@@ -30,6 +30,7 @@
                                 'mine' => $message->sender_id === auth()->id(),
                                 'body' => $message->body,
                                 'name' => $message->sender->name,
+                                'avatarUrl' => $message->is_admin ? null : $message->sender->avatarUrl(),
                                 'time' => $message->created_at->format('d M, H:i'),
                             ])
                         @endforeach
@@ -89,11 +90,7 @@
                 bubble.appendChild(text);
                 bubble.appendChild(meta);
 
-                const avatar = document.createElement('div');
-                avatar.className = msg.is_mine
-                    ? 'grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-slate-900 text-xs font-bold text-white'
-                    : 'grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-emerald-600 text-xs font-bold text-white';
-                avatar.textContent = msg.is_mine ? 'U' : 'CS';
+                const avatar = buildAvatar(msg);
 
                 if (msg.is_mine) {
                     row.appendChild(bubble);
@@ -109,6 +106,31 @@
                 if (msg.id && msg.id > lastId) {
                     lastId = msg.id;
                 }
+            }
+
+            function buildAvatar(msg) {
+                if (!msg.is_mine) {
+                    const avatar = document.createElement('div');
+                    avatar.className = 'grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-emerald-600 text-xs font-bold text-white';
+                    avatar.textContent = 'CS';
+
+                    return avatar;
+                }
+
+                if (msg.sender_avatar_url) {
+                    const avatar = document.createElement('img');
+                    avatar.src = msg.sender_avatar_url;
+                    avatar.alt = `Foto profil ${msg.sender_name}`;
+                    avatar.className = 'h-10 w-10 shrink-0 rounded-2xl object-cover';
+
+                    return avatar;
+                }
+
+                const avatar = document.createElement('div');
+                avatar.className = 'grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-slate-900 text-xs font-bold text-white';
+                avatar.textContent = (msg.sender_name || '?').charAt(0).toUpperCase();
+
+                return avatar;
             }
 
             async function send(value) {

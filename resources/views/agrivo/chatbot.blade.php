@@ -2,6 +2,9 @@
     $panelLabel = $panelLabel ?? 'AgriConnect';
     $backRoute = $backRoute ?? null;
     $backLabel = $backLabel ?? 'Kembali';
+    $user = auth()->user();
+    $userAvatarUrl = $user?->avatarUrl();
+    $userName = $user?->name ?? 'Pengguna';
 
     $quickPrompts = [
         'Rekomendasikan komoditas yang stoknya perlu dipantau hari ini.',
@@ -78,6 +81,8 @@
         const messages = document.getElementById('agrivo-messages');
         const submitButton = form ? form.querySelector('button[type="submit"]') : null;
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+        const userAvatarUrl = @js($userAvatarUrl);
+        const userName = @js($userName);
 
         if (!form || !input || !messages || form.dataset.ready === 'true') {
             return;
@@ -95,11 +100,7 @@
                 : 'max-w-[80%] rounded-2xl rounded-tl-sm border border-emerald-100 bg-white px-4 py-3 text-sm leading-6 text-slate-700 shadow-sm shadow-emerald-900/5';
             bubble.textContent = text;
 
-            const avatar = document.createElement('div');
-            avatar.className = author === 'user'
-                ? 'grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-slate-900 text-sm font-bold text-white'
-                : 'grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-emerald-600 text-lg text-white';
-            avatar.textContent = author === 'user' ? 'U' : 'AI';
+            const avatar = buildAvatar(author);
 
             if (author === 'user') {
                 row.appendChild(bubble);
@@ -113,6 +114,25 @@
             messages.scrollTop = messages.scrollHeight;
 
             return bubble;
+        }
+
+        function buildAvatar(author) {
+            if (author === 'user' && userAvatarUrl) {
+                const avatar = document.createElement('img');
+                avatar.src = userAvatarUrl;
+                avatar.alt = `Foto profil ${userName}`;
+                avatar.className = 'h-10 w-10 shrink-0 rounded-2xl object-cover';
+
+                return avatar;
+            }
+
+            const avatar = document.createElement('div');
+            avatar.className = author === 'user'
+                ? 'grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-slate-900 text-sm font-bold text-white'
+                : 'grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-emerald-600 text-lg text-white';
+            avatar.textContent = author === 'user' ? (userName || '?').charAt(0).toUpperCase() : 'AI';
+
+            return avatar;
         }
 
         async function submitQuestion(question) {

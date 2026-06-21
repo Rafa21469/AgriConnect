@@ -26,7 +26,10 @@
                         class="flex h-[520px] flex-col gap-4 overflow-y-auto bg-gradient-to-b from-emerald-50/80 to-white p-5"
                     >
                         @foreach ($messages as $message)
-                            @php $isMine = $message->sender_id === auth()->id(); @endphp
+                            @php
+                                $isMine = $message->sender_id === auth()->id();
+                                $senderAvatarUrl = $message->sender->avatarUrl();
+                            @endphp
                             <div
                                 class="flex items-start {{ $isMine ? 'justify-end' : '' }} gap-3"
                                 data-message-id="{{ $message->id }}"
@@ -34,11 +37,16 @@
                                 data-edited-at="{{ $message->edited_at?->toIso8601String() }}"
                                 data-attachment-url="{{ $message->attachmentUrl() }}"
                                 data-sender-name="{{ $message->sender->name }}"
+                                data-sender-avatar-url="{{ $senderAvatarUrl }}"
                             >
                                 @unless ($isMine)
-                                    <div class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-emerald-600 text-sm font-bold text-white">
-                                        {{ strtoupper(substr($message->sender->name, 0, 1)) }}
-                                    </div>
+                                    @if ($senderAvatarUrl)
+                                        <img src="{{ $senderAvatarUrl }}" alt="Foto profil {{ $message->sender->name }}" class="h-10 w-10 shrink-0 rounded-2xl object-cover">
+                                    @else
+                                        <div class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-emerald-600 text-sm font-bold text-white">
+                                            {{ strtoupper(mb_substr($message->sender->name, 0, 1)) }}
+                                        </div>
+                                    @endif
                                 @endunless
 
                                 <div class="group relative max-w-[80%]">
@@ -66,9 +74,13 @@
                                 </div>
 
                                 @if ($isMine)
-                                    <div class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-slate-900 text-sm font-bold text-white">
-                                        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                                    </div>
+                                    @if ($senderAvatarUrl)
+                                        <img src="{{ $senderAvatarUrl }}" alt="Foto profil {{ $message->sender->name }}" class="h-10 w-10 shrink-0 rounded-2xl object-cover">
+                                    @else
+                                        <div class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-slate-900 text-sm font-bold text-white">
+                                            {{ strtoupper(mb_substr($message->sender->name, 0, 1)) }}
+                                        </div>
+                                    @endif
                                 @endif
                             </div>
                         @endforeach
@@ -267,10 +279,7 @@
                 row.dataset.messageId = message.id;
 
                 if (!message.is_mine) {
-                    const avatar = document.createElement('div');
-                    avatar.className = 'grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-emerald-600 text-sm font-bold text-white';
-                    avatar.textContent = message.sender_name.charAt(0).toUpperCase();
-                    row.appendChild(avatar);
+                    row.appendChild(buildAvatar(message, false));
                 }
 
                 const wrapper = document.createElement('div');
@@ -299,13 +308,29 @@
                 row.appendChild(wrapper);
 
                 if (message.is_mine) {
-                    const avatar = document.createElement('div');
-                    avatar.className = 'grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-slate-900 text-sm font-bold text-white';
-                    avatar.textContent = message.sender_name.charAt(0).toUpperCase();
-                    row.appendChild(avatar);
+                    row.appendChild(buildAvatar(message, true));
                 }
 
                 return row;
+            }
+
+            function buildAvatar(message, isMine) {
+                if (message.sender_avatar_url) {
+                    const avatar = document.createElement('img');
+                    avatar.src = message.sender_avatar_url;
+                    avatar.alt = `Foto profil ${message.sender_name}`;
+                    avatar.className = 'h-10 w-10 shrink-0 rounded-2xl object-cover';
+
+                    return avatar;
+                }
+
+                const avatar = document.createElement('div');
+                avatar.className = isMine
+                    ? 'grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-slate-900 text-sm font-bold text-white'
+                    : 'grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-emerald-600 text-sm font-bold text-white';
+                avatar.textContent = (message.sender_name || '?').charAt(0).toUpperCase();
+
+                return avatar;
             }
 
             function applyMessageState(row, message) {
@@ -313,6 +338,7 @@
                 row.dataset.editedAt = message.edited_at || '';
                 row.dataset.attachmentUrl = message.attachment_url || '';
                 row.dataset.senderName = message.sender_name || row.dataset.senderName || '';
+                row.dataset.senderAvatarUrl = message.sender_avatar_url || row.dataset.senderAvatarUrl || '';
 
                 const bubble = row.querySelector('.message-bubble');
                 bubble.classList.remove('rounded-tr-sm', 'bg-emerald-600', 'text-white', 'rounded-tl-sm', 'border', 'border-emerald-100', 'bg-white', 'text-slate-700');

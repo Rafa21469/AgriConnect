@@ -9,6 +9,12 @@
     </div>
 
     @if ($mine)
-        <div class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-slate-900 text-xs font-bold text-white">U</div>
+        @if ($avatarUrl ?? null)
+            <img src="{{ $avatarUrl }}" alt="Foto profil {{ $name }}" class="h-10 w-10 shrink-0 rounded-2xl object-cover">
+        @else
+            <div class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-slate-900 text-xs font-bold text-white">
+                {{ strtoupper(mb_substr($name, 0, 1)) }}
+            </div>
+        @endif
     @endif
 </div>

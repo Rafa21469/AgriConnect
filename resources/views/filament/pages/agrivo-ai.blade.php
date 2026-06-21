@@ -1,9 +1,17 @@
 <x-filament-panels::page>
+    @php
+        $user = \Filament\Facades\Filament::auth()->user();
+        $userAvatarUrl = $user?->avatarUrl();
+        $userName = $user?->name ?? 'Admin';
+    @endphp
+
     <div
         x-data="{
             messages: [{ role: 'assistant', text: 'Halo, saya Agrivo AI. Tanyakan ringkasan stok, penjualan, produk terlaris, atau aktivitas marketplace AgriConnect.' }],
             prompt: '',
             loading: false,
+            userAvatarUrl: @js($userAvatarUrl),
+            userName: @js($userName),
             quickPrompts: [
                 'Rangkum total produk dan stok yang perlu dipantau.',
                 'Bagaimana tren penjualan platform bulan ini?',
@@ -72,8 +80,11 @@
                             x-text="m.text"
                             :class="m.role === 'user' ? 'agrivo-msg agrivo-msg--user' : 'agrivo-msg agrivo-msg--ai'"
                         ></div>
-                        <template x-if="m.role === 'user'">
-                            <div class="agrivo-avatar agrivo-avatar--user">U</div>
+                        <template x-if="m.role === 'user' && userAvatarUrl">
+                            <img :src="userAvatarUrl" :alt="`Foto profil ${userName}`" class="agrivo-avatar agrivo-avatar--image">
+                        </template>
+                        <template x-if="m.role === 'user' && ! userAvatarUrl">
+                            <div class="agrivo-avatar agrivo-avatar--user" x-text="(userName || '?').charAt(0).toUpperCase()"></div>
                         </template>
                     </div>
                 </template>
@@ -214,6 +225,10 @@
 
         .agrivo-avatar--user {
             background: #0f172a;
+        }
+
+        .agrivo-avatar--image {
+            object-fit: cover;
         }
 
         .dark .agrivo-avatar--user {

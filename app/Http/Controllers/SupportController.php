@@ -119,6 +119,7 @@ class SupportController extends Controller
             'body' => $message->body,
             'is_mine' => $message->sender_id === $viewerId,
             'sender_name' => $message->sender->name,
+            'sender_avatar_url' => $message->is_admin ? null : $message->sender->avatarUrl(),
             'created_at' => $message->created_at->format('d M, H:i'),
         ];
     }

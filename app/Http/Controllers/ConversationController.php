@@ -191,6 +191,7 @@ class ConversationController extends Controller
             'id' => $message->id,
             'sender_id' => $message->sender_id,
             'sender_name' => $message->sender->name,
+            'sender_avatar_url' => $message->sender->avatarUrl(),
             'body' => $message->body,
             'attachment_url' => $message->attachmentUrl(),
             'edited_at' => $message->edited_at?->toIso8601String(),
