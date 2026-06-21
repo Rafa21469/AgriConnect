@@ -5,6 +5,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
+use Filament\Models\Contracts\HasAvatar;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -14,10 +15,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 #[Fillable(['name', 'email', 'google_id', 'avatar', 'no_hp', 'role', 'provinsi', 'kabupaten_kota', 'kecamatan', 'desa_kelurahan', 'alamat_lengkap', 'kode_pos', 'password'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable implements FilamentUser
+class User extends Authenticatable implements FilamentUser, HasAvatar
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
@@ -70,6 +73,46 @@ class User extends Authenticatable implements FilamentUser
     public function canAccessPanel(Panel $panel): bool
     {
         return $panel->getId() === 'admin' && $this->isAdmin();
+    }
+
+    /**
+     * URL foto profil yang bisa langsung dipakai di <img>.
+     * - Kosong  -> null (fallback inisial)
+     * - URL http (mis. avatar Google) -> dipakai apa adanya
+     * - Selain itu dianggap path di disk "public" (hasil unggahan)
+     */
+    public function avatarUrl(): ?string
+    {
+        if (blank($this->avatar)) {
+            return null;
+        }
+
+        if (Str::startsWith($this->avatar, ['http://', 'https://'])) {
+            return $this->avatar;
+        }
+
+        // Kembalikan path root-relative (mis. "/storage/avatars/xxx.jpg") agar
+        // gambar selalu mengikuti host yang sedang diakses (127.0.0.1:8000,
+        // localhost, atau domain produksi) dan tidak tergantung APP_URL.
+        $url = Storage::disk('public')->url($this->avatar);
+
+        return parse_url($url, PHP_URL_PATH) ?: $url;
+    }
+
+    /**
+     * Dipakai Filament untuk menampilkan foto profil di panel admin.
+     */
+    public function getFilamentAvatarUrl(): ?string
+    {
+        return $this->avatarUrl();
+    }
+
+    /**
+     * True jika avatar saat ini adalah file unggahan (bukan URL Google).
+     */
+    public function hasUploadedAvatar(): bool
+    {
+        return filled($this->avatar) && ! Str::startsWith($this->avatar, ['http://', 'https://']);
     }
 
     public function products(): HasMany

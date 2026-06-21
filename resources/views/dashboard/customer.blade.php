@@ -12,6 +12,8 @@
             ['name' => 'Gandum', 'icon' => 'wheat.svg', 'kategori' => 'biji_serealia'],
             ['name' => 'Rempah', 'icon' => 'seasoning.svg', 'kategori' => 'rempah'],
         ];
+
+        $avatarUrl = $user->avatarUrl();
     @endphp
 
     <div class="dash-home min-h-screen bg-white text-slate-900 dark:bg-white dark:text-slate-900">
@@ -37,9 +39,13 @@
                             <details class="relative">
                                 <summary class="list-none [&::-webkit-details-marker]:hidden">
                                     <span class="acct-panel flex cursor-pointer items-center gap-3 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-left shadow-sm shadow-emerald-900/5 transition hover:bg-emerald-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-emerald-100 dark:bg-emerald-50 dark:hover:bg-emerald-100">
-                                        <div class="grid h-10 w-10 place-items-center rounded-full bg-emerald-600 text-sm font-bold text-white">
-                                            {{ strtoupper(substr($user->name, 0, 1)) }}
-                                        </div>
+                                        @if ($avatarUrl)
+                                            <img src="{{ $avatarUrl }}" alt="Foto profil {{ $user->name }}" class="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-white/80">
+                                        @else
+                                            <div class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-emerald-600 text-sm font-bold text-white">
+                                                {{ strtoupper(substr($user->name, 0, 1)) }}
+                                            </div>
+                                        @endif
                                         <div class="min-w-0">
                                             <p class="truncate text-sm font-bold text-slate-950 dark:text-slate-950">{{ $user->name }}</p>
                                             <p class="text-xs font-semibold capitalize text-emerald-700 dark:text-emerald-700">{{ $user->role }}</p>

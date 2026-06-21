@@ -51,72 +51,314 @@
                 });
             }
         }"
-        style="display:flex; flex-wrap:wrap; gap:20px; align-items:flex-start;"
+        class="agrivo-wrap"
     >
-        <div style="flex:1 1 520px; min-width:0; overflow:hidden; border:1px solid #a7f3d0; border-radius:16px; background:#fff; box-shadow:0 18px 45px rgba(6,78,59,0.12);">
-            <div style="background:linear-gradient(90deg,#047857,#10b981); padding:20px 22px; color:#fff;">
-                <p style="margin:0; font-size:12px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; color:#d1fae5;">Panel Admin</p>
-                <h2 style="margin:6px 0 0; font-size:22px; font-weight:800;">Agrivo AI</h2>
-                <p style="margin:8px 0 0; font-size:13px; line-height:1.6; color:#ecfdf5; max-width:640px;">
+        <div class="agrivo-card">
+            <div class="agrivo-header">
+                <p class="agrivo-header__eyebrow">Panel Admin</p>
+                <h2 class="agrivo-header__title">Agrivo AI</h2>
+                <p class="agrivo-header__desc">
                     Asisten percakapan untuk membaca data platform: produk, stok, penjualan, dan aktivitas marketplace AgriConnect.
                 </p>
             </div>
 
-            <div x-ref="messages" style="height:480px; overflow-y:auto; background:linear-gradient(#ecfdf5,#fff); padding:20px; display:flex; flex-direction:column; gap:16px;">
+            <div x-ref="messages" class="agrivo-messages">
                 <template x-for="(m, i) in messages" :key="i">
-                    <div :style="m.role === 'user' ? 'display:flex; gap:12px; justify-content:flex-end; align-items:flex-start;' : 'display:flex; gap:12px; align-items:flex-start;'">
+                    <div :class="m.role === 'user' ? 'agrivo-row agrivo-row--user' : 'agrivo-row'">
                         <template x-if="m.role !== 'user'">
-                            <div style="display:grid; place-items:center; width:40px; height:40px; flex-shrink:0; border-radius:12px; background:#059669; color:#fff; font-weight:800; font-size:13px;">AI</div>
+                            <div class="agrivo-avatar agrivo-avatar--ai">AI</div>
                         </template>
                         <div
                             x-text="m.text"
-                            :style="m.role === 'user'
-                                ? 'max-width:80%; padding:11px 15px; border-radius:14px; border-top-right-radius:4px; background:#059669; color:#fff; font-size:14px; line-height:1.55; box-shadow:0 4px 10px rgba(5,150,105,0.2);'
-                                : 'max-width:80%; padding:11px 15px; border-radius:14px; border-top-left-radius:4px; background:#fff; border:1px solid #d1fae5; color:#334155; font-size:14px; line-height:1.55; box-shadow:0 4px 10px rgba(6,78,59,0.05);'"
+                            :class="m.role === 'user' ? 'agrivo-msg agrivo-msg--user' : 'agrivo-msg agrivo-msg--ai'"
                         ></div>
                         <template x-if="m.role === 'user'">
-                            <div style="display:grid; place-items:center; width:40px; height:40px; flex-shrink:0; border-radius:12px; background:#0f172a; color:#fff; font-weight:800; font-size:13px;">U</div>
+                            <div class="agrivo-avatar agrivo-avatar--user">U</div>
                         </template>
                     </div>
                 </template>
             </div>
 
-            <form @submit.prevent="ask()" style="border-top:1px solid #d1fae5; background:#fff; padding:16px; display:flex; gap:12px; flex-wrap:wrap;">
+            <form @submit.prevent="ask()" class="agrivo-form">
                 <input
                     x-model="prompt"
                     :disabled="loading"
                     type="text"
                     autocomplete="off"
                     placeholder="Tulis pertanyaan untuk Agrivo AI..."
-                    style="flex:1 1 220px; min-height:48px; border:1px solid #a7f3d0; border-radius:12px; padding:0 16px; font-size:14px; color:#0f172a; outline:none;"
+                    class="agrivo-input"
                 >
                 <button
                     type="submit"
                     :disabled="loading"
-                    :style="loading
-                        ? 'min-height:48px; padding:0 22px; border:0; border-radius:12px; background:#6ee7b7; color:#065f46; font-size:14px; font-weight:800; cursor:not-allowed;'
-                        : 'min-height:48px; padding:0 22px; border:0; border-radius:12px; background:#059669; color:#fff; font-size:14px; font-weight:800; cursor:pointer; box-shadow:0 6px 16px rgba(5,150,105,0.25);'"
+                    :class="loading ? 'agrivo-send agrivo-send--loading' : 'agrivo-send'"
                 >
                     <span x-text="loading ? 'Mengirim...' : 'Kirim'"></span>
                 </button>
             </form>
         </div>
 
-        <aside style="flex:1 1 280px; display:flex; flex-direction:column; gap:16px;">
-            <div style="border:1px solid #a7f3d0; border-radius:16px; background:#fff; padding:18px; box-shadow:0 18px 45px rgba(6,78,59,0.08);">
-                <h3 style="margin:0; font-size:16px; font-weight:800; color:#0f172a;">Topik cepat</h3>
-                <div style="margin-top:14px; display:flex; flex-direction:column; gap:10px;">
+        <aside class="agrivo-aside">
+            <div class="agrivo-panel">
+                <h3 class="agrivo-panel__title">Topik cepat</h3>
+                <div class="agrivo-panel__list">
                     <template x-for="(p, i) in quickPrompts" :key="i">
                         <button
                             type="button"
                             @click="ask(p)"
                             :disabled="loading"
                             x-text="p"
-                            style="width:100%; text-align:left; border:1px solid #d1fae5; border-radius:12px; background:#ecfdf5; padding:11px 14px; font-size:13px; font-weight:700; color:#047857; cursor:pointer;"
+                            class="agrivo-quick"
                         ></button>
                     </template>
                 </div>
             </div>
         </aside>
     </div>
+
+    <style>
+        .agrivo-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        /* Kartu chat utama */
+        .agrivo-card {
+            flex: 1 1 520px;
+            min-width: 0;
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            background: #ffffff;
+            box-shadow: 0 18px 45px rgba(6, 78, 59, 0.12);
+        }
+
+        .dark .agrivo-card {
+            border-color: rgba(255, 255, 255, 0.1);
+            background: #1f2937;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Header hijau (sama di kedua mode) */
+        .agrivo-header {
+            background: linear-gradient(90deg, #047857, #10b981);
+            padding: 20px 22px;
+            color: #fff;
+        }
+
+        .agrivo-header__eyebrow {
+            margin: 0;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #d1fae5;
+        }
+
+        .agrivo-header__title {
+            margin: 6px 0 0;
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .agrivo-header__desc {
+            margin: 8px 0 0;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #ecfdf5;
+            max-width: 640px;
+        }
+
+        /* Area pesan */
+        .agrivo-messages {
+            height: 480px;
+            overflow-y: auto;
+            background: #ffffff;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .dark .agrivo-messages {
+            background: #111827;
+        }
+
+        .agrivo-row {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .agrivo-row--user {
+            justify-content: flex-end;
+        }
+
+        .agrivo-avatar {
+            display: grid;
+            place-items: center;
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            color: #fff;
+            font-weight: 800;
+            font-size: 13px;
+        }
+
+        .agrivo-avatar--ai {
+            background: #059669;
+        }
+
+        .agrivo-avatar--user {
+            background: #0f172a;
+        }
+
+        .dark .agrivo-avatar--user {
+            background: #475569;
+        }
+
+        .agrivo-msg {
+            max-width: 80%;
+            padding: 11px 15px;
+            border-radius: 14px;
+            font-size: 14px;
+            line-height: 1.55;
+        }
+
+        .agrivo-msg--user {
+            border-top-right-radius: 4px;
+            background: #059669;
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(5, 150, 105, 0.2);
+        }
+
+        .agrivo-msg--ai {
+            border-top-left-radius: 4px;
+            background: #fff;
+            border: 1px solid #d1fae5;
+            color: #334155;
+            box-shadow: 0 4px 10px rgba(6, 78, 59, 0.05);
+        }
+
+        .dark .agrivo-msg--ai {
+            background: #374151;
+            border-color: rgba(255, 255, 255, 0.08);
+            color: #e5e7eb;
+        }
+
+        /* Form input */
+        .agrivo-form {
+            border-top: 1px solid #d1fae5;
+            background: #fff;
+            padding: 16px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .dark .agrivo-form {
+            border-top-color: rgba(255, 255, 255, 0.08);
+            background: #1f2937;
+        }
+
+        .agrivo-input {
+            flex: 1 1 220px;
+            min-height: 48px;
+            border: 1px solid #a7f3d0;
+            border-radius: 12px;
+            padding: 0 16px;
+            font-size: 14px;
+            color: #0f172a;
+            background: #fff;
+            outline: none;
+        }
+
+        .dark .agrivo-input {
+            border-color: rgba(255, 255, 255, 0.12);
+            background: #111827;
+            color: #f3f4f6;
+        }
+
+        .agrivo-send {
+            min-height: 48px;
+            padding: 0 22px;
+            border: 0;
+            border-radius: 12px;
+            background: #059669;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(5, 150, 105, 0.25);
+        }
+
+        .agrivo-send--loading {
+            background: #6ee7b7;
+            color: #065f46;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Panel samping */
+        .agrivo-aside {
+            flex: 1 1 280px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .agrivo-panel {
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            background: #ffffff;
+            padding: 18px;
+            box-shadow: 0 18px 45px rgba(6, 78, 59, 0.08);
+        }
+
+        .dark .agrivo-panel {
+            border-color: rgba(255, 255, 255, 0.1);
+            background: #1f2937;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.3);
+        }
+
+        .agrivo-panel__title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .dark .agrivo-panel__title {
+            color: #f3f4f6;
+        }
+
+        .agrivo-panel__list {
+            margin-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .agrivo-quick {
+            width: 100%;
+            text-align: left;
+            border: 1px solid #d1fae5;
+            border-radius: 12px;
+            background: #ecfdf5;
+            padding: 11px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #047857;
+            cursor: pointer;
+        }
+
+        .dark .agrivo-quick {
+            border-color: rgba(16, 185, 129, 0.2);
+            background: rgba(16, 185, 129, 0.1);
+            color: #34d399;
+        }
+    </style>
 </x-filament-panels::page>

@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role.petani' => \App\Http\Middleware\RolePetani::class,
             'role.customer' => \App\Http\Middleware\RoleCustomer::class,
+            'role.admin' => \App\Http\Middleware\RoleAdmin::class,
         ]);
 
         $middleware->validateCsrfTokens(except: [

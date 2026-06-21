@@ -18,7 +18,17 @@ class GapoktanMemberResource extends Resource
 {
     protected static ?string $model = GapoktanMember::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Gapoktan';
+
+    protected static ?string $navigationLabel = 'Anggota Gapoktan';
+
+    protected static ?int $navigationSort = 4;
+
+    protected static ?string $modelLabel = 'Anggota Gapoktan';
+
+    protected static ?string $pluralModelLabel = 'Anggota Gapoktan';
 
     protected static ?string $recordTitleAttribute = 'id';
 

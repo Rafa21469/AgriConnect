@@ -29,6 +29,8 @@
             ['label' => 'Kelola Pesanan', 'icon' => 'package-check.svg', 'href' => route('petani.orders.index')],
             ['label' => 'Lihat Statistik', 'icon' => 'chart-column-big.svg', 'href' => '#statistik'],
         ];
+
+        $avatarUrl = $user->avatarUrl();
     @endphp
 
     <div class="dash-home min-h-screen bg-white text-slate-900 dark:bg-white dark:text-slate-900">
@@ -55,11 +57,15 @@
                                 <details class="relative">
                                     <summary class="list-none [&::-webkit-details-marker]:hidden">
                                         <span class="flex cursor-pointer items-center gap-3 rounded-2xl bg-white/15 px-4 py-3 text-left backdrop-blur transition hover:bg-white/25 focus:outline-none focus:ring-2 focus:ring-white/60">
-                                            <div class="grid h-11 w-11 place-items-center rounded-full bg-white text-sm font-bold text-emerald-700">
-                                                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                                            </div>
+                                            @if ($avatarUrl)
+                                                <img src="{{ $avatarUrl }}" alt="Foto profil {{ $user->name }}" class="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-white/60">
+                                            @else
+                                                <div class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-sm font-bold text-emerald-700">
+                                                    {{ strtoupper(substr($user->name, 0, 1)) }}
+                                                </div>
+                                            @endif
                                             <div class="min-w-0">
-                                                <p class="truncate text-sm font-bold">{{ auth()->user()->name }}</p>
+                                                <p class="truncate text-sm font-bold">{{ $user->name }}</p>
                                                 <p class="text-xs font-semibold text-emerald-50">Petani Terverifikasi</p>
                                             </div>
                                             <svg class="h-4 w-4 shrink-0 text-emerald-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">

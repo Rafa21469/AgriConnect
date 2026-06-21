@@ -21,6 +21,8 @@ class SupportTicketResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'lucide-message-circle-more';
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Lainnya';
+
     protected static ?string $navigationLabel = 'Customer Service';
 
     protected static ?string $modelLabel = 'Tiket Customer Service';

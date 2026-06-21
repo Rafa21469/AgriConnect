@@ -13,9 +13,47 @@
         @csrf
     </form>
 
-    <form method="post" action="{{ route('profile.update') }}" class="mt-6 space-y-6">
+    <form method="post" action="{{ route('profile.update') }}" class="mt-6 space-y-6" enctype="multipart/form-data">
         @csrf
         @method('patch')
+
+        @php
+            $cameraIconPath = resource_path('icons/camera.svg');
+        @endphp
+        <div x-data="{ preview: @js($user->avatarUrl()) }">
+            <x-input-label value="Foto Profil" class="text-slate-700 dark:text-slate-700" />
+            <div class="mt-2 flex items-center gap-4">
+                <div class="relative h-24 w-24 shrink-0">
+                    <template x-if="preview">
+                        <img :src="preview" alt="Foto profil" class="h-24 w-24 rounded-full object-cover ring-2 ring-emerald-100">
+                    </template>
+                    <template x-if="! preview">
+                        <div class="grid h-24 w-24 place-items-center rounded-full bg-emerald-100 text-2xl font-bold text-emerald-700">
+                            {{ strtoupper(mb_substr($user->name, 0, 1)) }}
+                        </div>
+                    </template>
+
+                    <label for="avatar" title="Ubah foto profil"
+                           class="absolute -bottom-1 -right-1 grid h-9 w-9 cursor-pointer place-items-center rounded-full bg-emerald-600 text-white shadow-lg ring-2 ring-white transition hover:bg-emerald-500">
+                        <span class="h-4 w-4 [&>svg]:h-4 [&>svg]:w-4">
+                            @if (file_exists($cameraIconPath))
+                                {!! file_get_contents($cameraIconPath) !!}
+                            @else
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                            @endif
+                        </span>
+                    </label>
+                </div>
+
+                <div class="min-w-0">
+                    <p class="text-sm text-slate-600 dark:text-slate-600">Klik ikon kamera untuk mengganti foto.</p>
+                    <p class="mt-1 text-xs text-slate-400 dark:text-slate-400">Format JPG, JPEG, atau PNG. Maksimal 2 MB.</p>
+                    <input id="avatar" name="avatar" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" class="hidden"
+                           @change="const f = $event.target.files[0]; if (f) { preview = URL.createObjectURL(f); }">
+                </div>
+            </div>
+            <x-input-error class="mt-2" :messages="$errors->get('avatar')" />
+        </div>
 
         <div>
             <x-input-label for="name" value="Nama" class="text-slate-700 dark:text-slate-700" />

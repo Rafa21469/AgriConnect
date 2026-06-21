@@ -4,11 +4,10 @@ namespace App\Filament\Pages;
 
 use BackedEnum;
 use Filament\Pages\Page;
-use Filament\Support\Icons\Heroicon;
 
 class AgrivoAi extends Page
 {
-    protected static string | BackedEnum | null $navigationIcon = Heroicon::OutlinedChatBubbleLeftRight;
+    protected static string | BackedEnum | null $navigationIcon = 'lucide-bot';
 
     protected static ?string $navigationLabel = 'Agrivo AI';
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminRevenueExportController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\ConversationController;
@@ -44,6 +45,15 @@ Route::get('/dashboard', function () {
 Route::post('/agrivo-ai/chat', [ChatController::class, 'ask'])
     ->middleware(['auth', 'verified', 'throttle:20,1'])
     ->name('agrivo-ai.chat');
+
+// Export laporan pendapatan admin (CSV & PDF)
+Route::middleware(['auth', 'verified', 'role.admin'])
+    ->prefix('admin/laporan')
+    ->name('admin.revenue.')
+    ->group(function () {
+        Route::get('/export/csv', [AdminRevenueExportController::class, 'exportCsv'])->name('export.csv');
+        Route::get('/export/pdf', [AdminRevenueExportController::class, 'exportPdf'])->name('export.pdf');
+    });
 
 // Dashboard Petani
 Route::get('/petani/dashboard', [PetaniDashboardController::class, 'index'])

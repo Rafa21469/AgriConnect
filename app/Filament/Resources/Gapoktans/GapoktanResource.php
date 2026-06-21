@@ -11,14 +11,23 @@ use App\Models\Gapoktan;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
-use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 
 class GapoktanResource extends Resource
 {
     protected static ?string $model = Gapoktan::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = 'lucide-blocks';
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Gapoktan';
+
+    protected static ?string $navigationLabel = 'Data Gapoktan';
+
+    protected static ?int $navigationSort = 3;
+
+    protected static ?string $modelLabel = 'Gapoktan';
+
+    protected static ?string $pluralModelLabel = 'Gapoktan';
 
     protected static ?string $recordTitleAttribute = 'nama_gapoktan';
 
