@@ -35,7 +35,7 @@ class ProductController extends Controller
         $validated = $this->applySalesChannelRules($validated);
 
         if ($request->hasFile('gambar')) {
-            $validated['gambar'] = $request->file('gambar')->store('products', 'public');
+            $validated['gambar'] = $request->file('gambar')->store('products', 's3');
         }
 
         Product::create($validated);
@@ -72,10 +72,10 @@ class ProductController extends Controller
 
         if ($request->hasFile('gambar')) {
             if ($product->gambar) {
-                Storage::disk('public')->delete($product->gambar);
+                Storage::disk('s3')->delete($product->gambar);
             }
 
-            $validated['gambar'] = $request->file('gambar')->store('products', 'public');
+            $validated['gambar'] = $request->file('gambar')->store('products', 's3');
         }
 
         $product->update($validated);

@@ -954,7 +954,7 @@
                                 <article class="product-card">
                                     <div class="product-media">
                                         @if ($product->gambar)
-                                            <img src="{{ asset('storage/' . $product->gambar) }}" alt="{{ $product->nama_produk }}" loading="lazy">
+                                            <img src="{{ $product->gambar_url }}" alt="{{ $product->nama_produk }}" loading="lazy">
                                         @else
                                             <div class="placeholder">🌾</div>
                                         @endif

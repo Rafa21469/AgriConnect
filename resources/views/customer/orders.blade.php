@@ -60,7 +60,7 @@
                                 <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
                                     <div class="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-emerald-50">
                                         @if ($order->product && $order->product->gambar)
-                                            <img src="{{ asset('storage/' . $order->product->gambar) }}" alt="{{ $order->product->nama_produk }}" class="h-full w-full object-cover">
+                                            <img src="{{ $order->product->gambar_url }}" alt="{{ $order->product->nama_produk }}" class="h-full w-full object-cover">
                                         @else
                                             <div class="grid h-full w-full place-items-center text-3xl">🥬</div>
                                         @endif

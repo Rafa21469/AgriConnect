@@ -99,7 +99,7 @@
                                 </form>
                                 <a href="{{ route('customer.products.checkout', $product) }}" class="block transition duration-200 hover:opacity-95">
                                     @if ($product->gambar)
-                                        <img src="{{ asset('storage/' . $product->gambar) }}" alt="{{ $product->nama_produk }}" class="h-48 w-full object-cover">
+                                        <img src="{{ $product->gambar_url }}" alt="{{ $product->nama_produk }}" class="h-48 w-full object-cover">
                                     @else
                                         <div class="grid h-48 w-full place-items-center bg-emerald-50 text-5xl dark:bg-emerald-50">🥬</div>
                                     @endif

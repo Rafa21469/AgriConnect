@@ -148,7 +148,7 @@
 
         @isset($product)
             @if ($product->gambar)
-                <img src="{{ asset('storage/' . $product->gambar) }}" alt="{{ $product->nama_produk }}" class="mt-4 h-28 w-28 rounded-2xl object-cover shadow-md">
+                <img src="{{ $product->gambar_url }}" alt="{{ $product->nama_produk }}" class="mt-4 h-28 w-28 rounded-2xl object-cover shadow-md">
             @endif
         @endisset
     </div>

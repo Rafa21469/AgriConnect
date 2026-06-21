@@ -44,7 +44,7 @@
                                         <td class="px-5 py-4">
                                             <div class="flex items-center gap-3">
                                                 @if ($product->gambar)
-                                                    <img src="{{ asset('storage/' . $product->gambar) }}" alt="{{ $product->nama_produk }}" class="h-14 w-14 rounded-xl object-cover">
+                                                    <img src="{{ $product->gambar_url }}" alt="{{ $product->nama_produk }}" class="h-14 w-14 rounded-xl object-cover">
                                                 @else
                                                     <div class="grid h-14 w-14 place-items-center rounded-xl bg-emerald-50 text-2xl dark:bg-emerald-50">🥬</div>
                                                 @endif

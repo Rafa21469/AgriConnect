@@ -34,7 +34,7 @@
                             <article class="flex flex-col gap-4 rounded-2xl border border-emerald-100 bg-white p-5 shadow-xl shadow-emerald-900/10 sm:flex-row sm:items-center dark:border-emerald-100 dark:bg-white">
                                 <div class="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-emerald-50">
                                     @if ($product->gambar)
-                                        <img src="{{ asset('storage/' . $product->gambar) }}" alt="{{ $product->nama_produk }}" class="h-full w-full object-cover">
+                                        <img src="{{ $product->gambar_url }}" alt="{{ $product->nama_produk }}" class="h-full w-full object-cover">
                                     @else
                                         <div class="grid h-full w-full place-items-center text-3xl">🥬</div>
                                     @endif

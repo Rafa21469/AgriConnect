@@ -79,7 +79,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
      * URL foto profil yang bisa langsung dipakai di <img>.
      * - Kosong  -> null (fallback inisial)
      * - URL http (mis. avatar Google) -> dipakai apa adanya
-     * - Selain itu dianggap path di disk "public" (hasil unggahan)
+     * - Selain itu dianggap path file unggahan di disk "s3" (MinIO)
      */
     public function avatarUrl(): ?string
     {
@@ -91,12 +91,8 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
             return $this->avatar;
         }
 
-        // Kembalikan path root-relative (mis. "/storage/avatars/xxx.jpg") agar
-        // gambar selalu mengikuti host yang sedang diakses (127.0.0.1:8000,
-        // localhost, atau domain produksi) dan tidak tergantung APP_URL.
-        $url = Storage::disk('public')->url($this->avatar);
-
-        return parse_url($url, PHP_URL_PATH) ?: $url;
+        // File unggahan disimpan privat di MinIO -> beri presigned URL sementara.
+        return Storage::disk('s3')->temporaryUrl($this->avatar, now()->addMinutes(30));
     }
 
     /**

@@ -67,7 +67,7 @@ class ProductForm
                     ->columnSpanFull(),
                 FileUpload::make('gambar')
                     ->image()
-                    ->disk('public')
+                    ->disk('s3')
                     ->directory('products')
                     ->columnSpanFull(),
             ]);

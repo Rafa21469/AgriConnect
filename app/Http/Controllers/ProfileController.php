@@ -41,10 +41,10 @@ class ProfileController extends Controller
         if ($request->hasFile('avatar')) {
             // Hapus foto unggahan lama (URL Google tidak dihapus).
             if ($user->hasUploadedAvatar()) {
-                Storage::disk('public')->delete($user->avatar);
+                Storage::disk('s3')->delete($user->avatar);
             }
 
-            $user->avatar = $request->file('avatar')->store('avatars', 'public');
+            $user->avatar = $request->file('avatar')->store('avatars', 's3');
         }
 
         $user->save();

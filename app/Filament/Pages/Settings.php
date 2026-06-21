@@ -64,7 +64,7 @@ class Settings extends Page
                     ->label('Foto Profil')
                     ->avatar()
                     ->image()
-                    ->disk('public')
+                    ->disk('s3')
                     ->directory('avatars')
                     ->maxSize(2048)
                     ->acceptedFileTypes(['image/jpeg', 'image/png'])
@@ -76,7 +76,7 @@ class Settings extends Page
 
                 // Hapus foto unggahan lama bila diganti dengan yang baru.
                 if ($user->hasUploadedAvatar() && $user->avatar !== $newAvatar) {
-                    Storage::disk('public')->delete($user->avatar);
+                    Storage::disk('s3')->delete($user->avatar);
                 }
 
                 $user->update(['avatar' => $newAvatar]);

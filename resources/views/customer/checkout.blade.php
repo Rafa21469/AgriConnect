@@ -40,7 +40,7 @@
                                 <div class="aspect-square w-28 overflow-hidden rounded-xl bg-emerald-50 dark:bg-emerald-50 sm:w-32">
                                     @if ($product->gambar)
                                         <button type="button" x-on:click="showProductImage = true" class="group relative block h-full w-full focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2">
-                                            <img src="{{ asset('storage/' . $product->gambar) }}" alt="{{ $product->nama_produk }}" class="h-full w-full object-cover transition duration-200 group-hover:scale-105">
+                                            <img src="{{ $product->gambar_url }}" alt="{{ $product->nama_produk }}" class="h-full w-full object-cover transition duration-200 group-hover:scale-105">
                                             <span class="absolute inset-0 bg-black/0 transition group-hover:bg-black/10"></span>
                                         </button>
                                     @else
@@ -223,7 +223,7 @@
                         </button>
                     </div>
                     <div class="bg-slate-50 p-4 dark:bg-slate-50">
-                        <img src="{{ asset('storage/' . $product->gambar) }}" alt="{{ $product->nama_produk }}" class="mx-auto max-h-[75vh] w-auto max-w-full rounded-xl object-contain">
+                        <img src="{{ $product->gambar_url }}" alt="{{ $product->nama_produk }}" class="mx-auto max-h-[75vh] w-auto max-w-full rounded-xl object-contain">
                     </div>
                 </div>
             </div>

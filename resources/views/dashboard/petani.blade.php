@@ -203,7 +203,7 @@
                             <a href="{{ route('petani.orders.show', $order) }}" class="mt-4 flex items-center gap-4 rounded-2xl border border-emerald-100 bg-white p-4 transition hover:border-emerald-300 hover:bg-emerald-50/60 dark:border-emerald-100 dark:bg-white">
                                 <div class="h-12 w-12 shrink-0 overflow-hidden rounded-2xl bg-emerald-50 shadow-sm dark:bg-emerald-50">
                                     @if ($order->product?->gambar)
-                                        <img src="{{ asset('storage/' . $order->product->gambar) }}" alt="{{ $order->product->nama_produk }}" class="h-full w-full object-cover">
+                                        <img src="{{ $order->product->gambar_url }}" alt="{{ $order->product->nama_produk }}" class="h-full w-full object-cover">
                                     @else
                                         <div class="grid h-full w-full place-items-center text-xl">📦</div>
                                     @endif

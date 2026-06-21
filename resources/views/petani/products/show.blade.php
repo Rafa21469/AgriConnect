@@ -17,7 +17,7 @@
             <div class="grid gap-6 lg:grid-cols-[360px_1fr]">
                 <div class="overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-xl shadow-emerald-900/10 dark:border-emerald-100 dark:bg-white">
                     @if ($product->gambar)
-                        <img src="{{ asset('storage/' . $product->gambar) }}" alt="{{ $product->nama_produk }}" class="h-80 w-full object-cover">
+                        <img src="{{ $product->gambar_url }}" alt="{{ $product->nama_produk }}" class="h-80 w-full object-cover">
                     @else
                         <div class="grid h-80 w-full place-items-center bg-emerald-50 text-6xl dark:bg-emerald-50">🥬</div>
                     @endif

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 class Product extends Model
 {
@@ -54,6 +55,21 @@ class Product extends Model
             'stok' => 'integer',
             'is_featured' => 'boolean',
         ];
+    }
+
+    /**
+     * URL gambar produk dari MinIO berupa presigned URL yang berlaku sementara.
+     * Logika penampilan gambar dipusatkan di sini (DRY) — semua view cukup
+     * memanggil $product->gambar_url. Mengembalikan null bila belum ada gambar,
+     * sehingga view bisa menampilkan placeholder.
+     */
+    public function getGambarUrlAttribute(): ?string
+    {
+        if (! $this->gambar) {
+            return null;
+        }
+
+        return Storage::disk('s3')->temporaryUrl($this->gambar, now()->addMinutes(30));
     }
 
     /**

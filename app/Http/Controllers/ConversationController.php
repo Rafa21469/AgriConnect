@@ -111,7 +111,7 @@ class ConversationController extends Controller
         $user = auth()->user();
 
         $attachmentPath = $request->hasFile('attachment')
-            ? $request->file('attachment')->store('chat-attachments', 'local')
+            ? $request->file('attachment')->store('chat-attachments', 's3')
             : null;
 
         $message = $conversation->messages()->create([
@@ -162,7 +162,7 @@ class ConversationController extends Controller
         $messageId = $message->id;
 
         if ($message->attachment_path) {
-            Storage::disk('local')->delete($message->attachment_path);
+            Storage::disk('s3')->delete($message->attachment_path);
         }
 
         $message->delete();
@@ -178,11 +178,11 @@ class ConversationController extends Controller
 
         abort_unless($message->conversation_id === $conversation->id, 404);
         abort_if(
-            blank($message->attachment_path) || ! Storage::disk('local')->exists($message->attachment_path),
+            blank($message->attachment_path) || ! Storage::disk('s3')->exists($message->attachment_path),
             404
         );
 
-        return Storage::disk('local')->response($message->attachment_path);
+        return Storage::disk('s3')->response($message->attachment_path);
     }
 
     private function formatMessage(Message $message, User $viewer): array
