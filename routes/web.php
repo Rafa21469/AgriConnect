@@ -10,6 +10,7 @@ use App\Http\Controllers\PetaniSalesController;
 use App\Http\Controllers\CustomerDashboardController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CustomerProductController;
+use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\GapoktanController;
 use App\Http\Controllers\GapoktanProductController;
 use App\Http\Controllers\NotificationController;
@@ -85,6 +86,8 @@ Route::middleware(['auth', 'verified', 'role.customer'])
         Route::get('/products', [CustomerProductController::class, 'index'])->name('products.index');
         Route::get('/products/{product}/checkout', [CustomerProductController::class, 'checkout'])->name('products.checkout');
         Route::post('/products/{product}/checkout', [CustomerProductController::class, 'confirmCheckout'])->name('products.checkout.confirm');
+        Route::get('/favorites', [FavoriteController::class, 'index'])->name('favorites.index');
+        Route::post('/products/{product}/favorite', [FavoriteController::class, 'toggle'])->name('favorites.toggle');
         Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
         Route::post('/cart/{product}', [CartController::class, 'add'])->name('cart.add');
         Route::delete('/cart/{product}', [CartController::class, 'remove'])->name('cart.remove');

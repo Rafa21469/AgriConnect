@@ -22,6 +22,32 @@ class Gapoktan extends Model
         'desa',
     ];
 
+    protected static function booted(): void
+    {
+        // Lokasi gapoktan selalu mengikuti lokasi profil ketua. Berlaku di mana
+        // pun gapoktan disimpan (form petani, admin Filament, pergantian ketua).
+        static::saving(function (Gapoktan $gapoktan): void {
+            if (blank($gapoktan->ketua_id)) {
+                return;
+            }
+
+            $ketua = User::find($gapoktan->ketua_id);
+
+            if (! $ketua
+                || blank($ketua->provinsi)
+                || blank($ketua->kabupaten_kota)
+                || blank($ketua->kecamatan)
+                || blank($ketua->desa_kelurahan)) {
+                return;
+            }
+
+            $gapoktan->provinsi = $ketua->provinsi;
+            $gapoktan->kabupaten_kota = $ketua->kabupaten_kota;
+            $gapoktan->kecamatan = $ketua->kecamatan;
+            $gapoktan->desa = $ketua->desa_kelurahan;
+        });
+    }
+
     public function ketua(): BelongsTo
     {
         return $this->belongsTo(User::class, 'ketua_id');

@@ -19,7 +19,7 @@ class SupportTicketResource extends Resource
 {
     protected static ?string $model = SupportTicket::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChatBubbleLeftRight;
+    protected static string|BackedEnum|null $navigationIcon = 'lucide-message-circle-more';
 
     protected static ?string $navigationLabel = 'Customer Service';
 

@@ -32,6 +32,13 @@ class CustomerOrder extends Model
 
     public const FULFILLMENT_COMPLETED = 'completed';
 
+    /**
+     * Platform admin fee charged to the customer, on top of the product
+     * subtotal (3%). The fee is the platform's revenue; the seller still
+     * receives the full product subtotal stored in `total_price`.
+     */
+    public const ADMIN_FEE_RATE = 0.03;
+
     protected $fillable = [
         'customer_id',
         'product_id',
@@ -41,6 +48,8 @@ class CustomerOrder extends Model
         'quantity',
         'unit_price',
         'total_price',
+        'admin_fee',
+        'grand_total',
         'recipient_name',
         'recipient_phone',
         'shipping_address',
@@ -64,11 +73,22 @@ class CustomerOrder extends Model
             'quantity' => 'integer',
             'unit_price' => 'decimal:2',
             'total_price' => 'decimal:2',
+            'admin_fee' => 'decimal:2',
+            'grand_total' => 'decimal:2',
             'paid_at' => 'datetime',
             'processed_at' => 'datetime',
             'shipped_at' => 'datetime',
             'completed_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Admin fee (platform revenue) for a given product subtotal, rounded to
+     * whole rupiah so it reconciles with the integer amount sent to Midtrans.
+     */
+    public static function calculateAdminFee(float $subtotal): float
+    {
+        return round($subtotal * self::ADMIN_FEE_RATE);
     }
 
     public function customer(): BelongsTo

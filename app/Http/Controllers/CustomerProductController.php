@@ -46,7 +46,13 @@ class CustomerProductController extends Controller
             ->paginate(12)
             ->withQueryString();
 
-        return view('customer.products', compact('products', 'filters'));
+        $favoritedIds = $request->user()
+            ->favoriteProducts()
+            ->whereIn('products.id', $products->pluck('id'))
+            ->pluck('products.id')
+            ->all();
+
+        return view('customer.products', compact('products', 'filters', 'favoritedIds'));
     }
 
     public function orders(Request $request): View
@@ -84,7 +90,7 @@ class CustomerProductController extends Controller
         $quantity = (int) $request->integer('jumlah', 1);
         $quantity = max(1, min($quantity, $product->stok));
         $subtotal = (float) $product->harga * $quantity;
-        $serviceFee = 0;
+        $serviceFee = CustomerOrder::calculateAdminFee($subtotal);
         $total = $subtotal + $serviceFee;
 
         return view('customer.checkout', [
@@ -128,6 +134,8 @@ class CustomerProductController extends Controller
             }
 
             $unitPrice = (float) $lockedProduct->harga;
+            $subtotal = $unitPrice * $quantity;
+            $adminFee = CustomerOrder::calculateAdminFee($subtotal);
 
             $order = CustomerOrder::create([
                 'customer_id' => $request->user()->id,
@@ -137,7 +145,9 @@ class CustomerProductController extends Controller
                 'sales_channel' => $lockedProduct->sales_channel,
                 'quantity' => $quantity,
                 'unit_price' => $unitPrice,
-                'total_price' => $unitPrice * $quantity,
+                'total_price' => $subtotal,
+                'admin_fee' => $adminFee,
+                'grand_total' => $subtotal + $adminFee,
                 'recipient_name' => $validated['nama_penerima'],
                 'recipient_phone' => $validated['no_hp'] ?? null,
                 'shipping_address' => $validated['alamat_pengiriman'],

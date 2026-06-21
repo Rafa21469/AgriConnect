@@ -1,9 +1,9 @@
 <x-app-layout>
     @php
         $stats = [
-            ['label' => 'Produk Aktif', 'value' => $productCount ?? 0, 'icon' => '🥬', 'caption' => 'Produk siap dijual'],
-            ['label' => 'Pesanan Baru', 'value' => '0', 'icon' => '📦', 'caption' => 'Menunggu diproses'],
-            ['label' => 'Total Penjualan', 'value' => 'Rp ' . number_format($totalRevenue ?? 0, 0, ',', '.'), 'icon' => '💰', 'caption' => 'Pendapatan toko'],
+            ['label' => 'Produk Aktif', 'value' => $productCount ?? 0, 'icon' => 'leafy-green.svg', 'caption' => 'Produk siap dijual'],
+            ['label' => 'Pesanan Baru', 'value' => $newOrdersCount ?? 0, 'icon' => 'package-check.svg', 'caption' => 'Menunggu diproses'],
+            ['label' => 'Total Penjualan', 'value' => 'Rp ' . number_format($totalRevenue ?? 0, 0, ',', '.'), 'icon' => 'credit-card.svg', 'caption' => 'Pendapatan toko'],
             ['label' => 'Rating Toko', 'value' => '4.8', 'icon' => '⭐', 'caption' => 'Kepuasan pembeli'],
         ];
 
@@ -25,9 +25,9 @@
         ];
 
         $quickActions = [
-            ['label' => 'Tambah Produk Baru', 'icon' => '➕', 'href' => route('petani.products.create')],
-            ['label' => 'Kelola Pesanan', 'icon' => '📦', 'href' => '#pesanan'],
-            ['label' => 'Lihat Statistik', 'icon' => '📊', 'href' => '#statistik'],
+            ['label' => 'Tambah Produk Baru', 'icon' => 'plus.svg', 'href' => route('petani.products.create')],
+            ['label' => 'Kelola Pesanan', 'icon' => 'package-check.svg', 'href' => route('petani.orders.index')],
+            ['label' => 'Lihat Statistik', 'icon' => 'chart-column-big.svg', 'href' => '#statistik'],
         ];
     @endphp
 
@@ -97,8 +97,8 @@
                                     <p class="text-sm font-medium text-slate-500 dark:text-slate-500">{{ $stat['label'] }}</p>
                                     <p class="mt-2 text-3xl font-bold text-slate-950 dark:text-slate-950">{{ $stat['value'] }}</p>
                                 </div>
-                                <div class="grid h-12 w-12 place-items-center rounded-2xl bg-emerald-50 text-2xl transition duration-200 group-hover:scale-110 dark:bg-emerald-50">
-                                    {{ $stat['icon'] }}
+                                <div class="grid h-12 w-12 place-items-center rounded-2xl bg-emerald-50 text-2xl text-emerald-700 transition duration-200 group-hover:scale-110 dark:bg-emerald-50">
+                                    <x-app-icon :name="$stat['icon']" class="grid place-items-center [&>svg]:h-6 [&>svg]:w-6" />
                                 </div>
                             </div>
                             <p class="mt-4 text-sm text-slate-500 dark:text-slate-500">{{ $stat['caption'] }}</p>
@@ -144,6 +144,43 @@
                     </div>
                 </section>
 
+                <section class="mt-5 rounded-2xl border border-emerald-100 bg-white p-5 shadow-md shadow-emerald-900/5 dark:border-emerald-100 dark:bg-white">
+                    <div class="flex items-center gap-3">
+                        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-emerald-700 [&>svg]:h-5 [&>svg]:w-5">
+                            {!! file_get_contents(resource_path('icons/chart-column-big.svg')) !!}
+                        </span>
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-950 dark:text-slate-950">Penjualan per Kategori Produk</h2>
+                            <p class="mt-1 text-sm text-slate-500 dark:text-slate-500">Pendapatan dari pesanan terbayar, dikelompokkan berdasarkan kategori produk Anda.</p>
+                        </div>
+                    </div>
+
+                    @if (($categorySales ?? collect())->isEmpty())
+                        <div class="mt-6 rounded-2xl border border-dashed border-emerald-200 bg-emerald-50/70 p-6 text-center dark:border-emerald-200 dark:bg-emerald-50/70">
+                            <p class="font-bold text-slate-950 dark:text-slate-950">Belum ada data kategori</p>
+                            <p class="mt-1 text-sm text-slate-500 dark:text-slate-500">Tambahkan produk untuk melihat statistik penjualan per kategori.</p>
+                        </div>
+                    @else
+                        <div class="mt-6 space-y-5">
+                            @foreach ($categorySales as $cat)
+                                @php
+                                    $width = ($maxCategoryRevenue ?? 1) > 0 ? ($cat['revenue'] / $maxCategoryRevenue) * 100 : 0;
+                                    $width = $cat['revenue'] > 0 ? max($width, 4) : 0;
+                                @endphp
+                                <div>
+                                    <div class="flex items-end justify-between gap-3">
+                                        <span class="text-sm font-bold text-slate-950 dark:text-slate-950">{{ $cat['label'] }}</span>
+                                        <span class="text-sm text-slate-500 dark:text-slate-500">{{ $cat['qty'] }} terjual · <span class="font-bold text-emerald-700 dark:text-emerald-700">Rp {{ number_format($cat['revenue'], 0, ',', '.') }}</span></span>
+                                    </div>
+                                    <div class="mt-2 h-3 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-100">
+                                        <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-emerald-700 transition-all duration-500" style="width: {{ $width }}%"></div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                </section>
+
                 <section class="mt-5 grid gap-5 xl:grid-cols-[1fr_360px]">
                     <div id="pesanan" class="rounded-2xl border border-emerald-100 bg-white p-5 shadow-md shadow-emerald-900/5 dark:border-emerald-100 dark:bg-white">
                         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -151,22 +188,44 @@
                                 <h2 class="text-lg font-bold text-slate-950 dark:text-slate-950">Pesanan Terbaru</h2>
                                 <p class="text-sm text-slate-500 dark:text-slate-500">Pantau pembelian yang masuk dari customer.</p>
                             </div>
-                            <a href="#pesanan" class="inline-flex items-center justify-center rounded-xl border border-emerald-200 px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50 dark:border-emerald-200 dark:text-emerald-700 dark:hover:bg-emerald-50">
+                            <a href="{{ route('petani.orders.index') }}" class="inline-flex items-center justify-center rounded-xl border border-emerald-200 px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50 dark:border-emerald-200 dark:text-emerald-700 dark:hover:bg-emerald-50">
                                 Lihat Semua
                             </a>
                         </div>
 
-                        <div class="mt-5 rounded-2xl border border-dashed border-emerald-200 bg-emerald-50/70 p-6 dark:border-emerald-200 dark:bg-emerald-50/70">
-                            <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
-                                <div class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white text-2xl shadow-sm dark:bg-white">📭</div>
-                                <div>
-                                    <p class="font-bold text-slate-950 dark:text-slate-950">Belum ada pesanan masuk</p>
+                        @forelse ($recentOrders ?? [] as $order)
+                            <a href="{{ route('petani.orders.show', $order) }}" class="mt-4 flex items-center gap-4 rounded-2xl border border-emerald-100 bg-white p-4 transition hover:border-emerald-300 hover:bg-emerald-50/60 dark:border-emerald-100 dark:bg-white">
+                                <div class="h-12 w-12 shrink-0 overflow-hidden rounded-2xl bg-emerald-50 shadow-sm dark:bg-emerald-50">
+                                    @if ($order->product?->gambar)
+                                        <img src="{{ asset('storage/' . $order->product->gambar) }}" alt="{{ $order->product->nama_produk }}" class="h-full w-full object-cover">
+                                    @else
+                                        <div class="grid h-full w-full place-items-center text-xl">📦</div>
+                                    @endif
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <p class="truncate font-bold text-slate-950 dark:text-slate-950">{{ $order->product->nama_produk ?? 'Produk dihapus' }}</p>
                                     <p class="mt-1 text-sm text-slate-500 dark:text-slate-500">
-                                        Pesanan pembeli akan muncul di sini lengkap dengan status pembayaran dan pengiriman.
+                                        {{ $order->quantity }} item · {{ $order->customer->name ?? 'Pembeli' }} · {{ optional($order->paid_at)->format('d M Y, H:i') }}
                                     </p>
                                 </div>
+                                <div class="shrink-0 text-right">
+                                    <p class="font-bold text-slate-950 dark:text-slate-950">Rp {{ number_format($order->total_price, 0, ',', '.') }}</p>
+                                    <span class="mt-1 inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold {{ $order->fulfillmentBadgeClasses() }}">{{ $order->fulfillmentLabel() }}</span>
+                                </div>
+                            </a>
+                        @empty
+                            <div class="mt-5 rounded-2xl border border-dashed border-emerald-200 bg-emerald-50/70 p-6 dark:border-emerald-200 dark:bg-emerald-50/70">
+                                <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+                                    <div class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white text-2xl shadow-sm dark:bg-white">📭</div>
+                                    <div>
+                                        <p class="font-bold text-slate-950 dark:text-slate-950">Belum ada pesanan masuk</p>
+                                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-500">
+                                            Pesanan pembeli akan muncul di sini lengkap dengan status pembayaran dan pengiriman.
+                                        </p>
+                                    </div>
+                                </div>
                             </div>
-                        </div>
+                        @endforelse
                     </div>
 
                     <div id="tambah-produk" class="rounded-2xl bg-gradient-to-br from-emerald-600 to-green-700 p-5 text-white shadow-xl shadow-emerald-900/20">
@@ -191,22 +250,22 @@
                             <a href="{{ route('petani.products.index') }}" class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 transition hover:bg-emerald-100 dark:bg-emerald-50 dark:text-emerald-700 dark:hover:bg-emerald-100">{{ $productCount ?? 0 }} Produk</a>
                         </div>
 
-                        <div class="mt-5 grid gap-3 sm:grid-cols-3">
-                            <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-50">
-                                <p class="text-2xl">🥬</p>
-                                <p class="mt-3 font-bold text-slate-950 dark:text-slate-950">Sayuran</p>
-                                <p class="mt-1 text-sm text-slate-500 dark:text-slate-500">0 aktif</p>
-                            </div>
-                            <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-50">
-                                <p class="text-2xl">🍊</p>
-                                <p class="mt-3 font-bold text-slate-950 dark:text-slate-950">Buah</p>
-                                <p class="mt-1 text-sm text-slate-500 dark:text-slate-500">0 aktif</p>
-                            </div>
-                            <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-50">
-                                <p class="text-2xl">🌾</p>
-                                <p class="mt-3 font-bold text-slate-950 dark:text-slate-950">Beras</p>
-                                <p class="mt-1 text-sm text-slate-500 dark:text-slate-500">0 aktif</p>
-                            </div>
+                        @php
+                            $etalaseCategories = [
+                                ['name' => 'Sayuran', 'icon' => 'leafy-green.svg', 'kategori' => 'sayuran'],
+                                ['name' => 'Buah', 'icon' => 'apple.svg', 'kategori' => 'buah_buahan'],
+                                ['name' => 'Gandum', 'icon' => 'wheat.svg', 'kategori' => 'biji_serealia'],
+                                ['name' => 'Rempah', 'icon' => 'seasoning.svg', 'kategori' => 'rempah'],
+                            ];
+                        @endphp
+                        <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                            @foreach ($etalaseCategories as $category)
+                                <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-50">
+                                    <p class="text-2xl text-emerald-700"><x-app-icon :name="$category['icon']" class="grid place-items-center [&>svg]:h-6 [&>svg]:w-6" /></p>
+                                    <p class="mt-3 font-bold text-slate-950 dark:text-slate-950">{{ $category['name'] }}</p>
+                                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-500">{{ $categoryCounts[$category['kategori']] ?? 0 }} aktif</p>
+                                </div>
+                            @endforeach
                         </div>
                     </div>
 
@@ -216,7 +275,7 @@
                             @foreach ($quickActions as $action)
                                 <a href="{{ $action['href'] }}" class="group flex items-center justify-between rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 font-bold text-emerald-800 transition duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:bg-emerald-100 dark:border-emerald-100 dark:bg-emerald-50 dark:text-emerald-800 dark:hover:bg-emerald-100">
                                     <span class="flex items-center gap-3">
-                                        <span class="text-lg transition duration-200 group-hover:scale-110">{{ $action['icon'] }}</span>
+                                        <span class="text-lg transition duration-200 group-hover:scale-110"><x-app-icon :name="$action['icon']" class="grid place-items-center [&>svg]:h-5 [&>svg]:w-5" /></span>
                                         <span>{{ $action['label'] }}</span>
                                     </span>
                                     <span>→</span>

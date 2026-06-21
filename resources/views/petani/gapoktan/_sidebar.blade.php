@@ -2,13 +2,13 @@
     $menus = [
         ['label' => 'Beranda', 'icon' => 'house.svg', 'href' => route('petani.dashboard'), 'active' => request()->routeIs('petani.dashboard')],
         ['label' => 'Produk', 'icon' => 'package.svg', 'href' => route('petani.products.index'), 'active' => request()->routeIs('petani.products.index', 'petani.products.show', 'petani.products.edit')],
-        ['label' => 'Tambah Produk', 'icon' => 'package.svg', 'href' => route('petani.products.create'), 'active' => request()->routeIs('petani.products.create')],
+        ['label' => 'Tambah Produk', 'icon' => 'package-plus.svg', 'href' => route('petani.products.create'), 'active' => request()->routeIs('petani.products.create')],
         ['label' => 'Pesanan', 'icon' => 'shopping-cart.svg', 'href' => route('petani.orders.index'), 'active' => request()->routeIs('petani.orders.*')],
         ['label' => 'Gapoktan', 'icon' => 'users.svg', 'href' => route('petani.gapoktan.index'), 'active' => request()->routeIs('petani.gapoktan.*')],
-        ['label' => 'Produk Gapoktan', 'icon' => 'package-plus.svg', 'href' => route('petani.gapoktan-products.index'), 'active' => request()->routeIs('petani.gapoktan-products.*')],
+        ['label' => 'Produk Gapoktan', 'icon' => 'blocks.svg', 'href' => route('petani.gapoktan-products.index'), 'active' => request()->routeIs('petani.gapoktan-products.*')],
         ['label' => 'Chat', 'icon' => 'chat.svg', 'href' => route('chat.index'), 'active' => request()->routeIs('chat.*')],
         ['label' => 'Agrivo AI', 'icon' => 'bot.svg', 'href' => route('petani.agrivo-ai'), 'active' => request()->routeIs('petani.agrivo-ai')],
-        ['label' => 'Customer Service', 'icon' => 'chat.svg', 'href' => route('support.index'), 'active' => request()->routeIs('support.*')],
+        ['label' => 'Customer Service', 'icon' => 'message-circle-more.svg', 'href' => route('support.index'), 'active' => request()->routeIs('support.*')],
         ['label' => 'Pengaturan', 'icon' => 'settings.svg', 'href' => route('profile.edit'), 'active' => request()->routeIs('profile.edit')],
     ];
 @endphp

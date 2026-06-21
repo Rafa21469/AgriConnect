@@ -15,8 +15,9 @@ class CustomerDashboardController extends Controller
             ->where('customer_id', $user->id)
             ->where('payment_status', CustomerOrder::PAYMENT_STATUS_PAID);
 
-        $totalSpending = (float) (clone $paidOrders)->sum('total_price');
+        $totalSpending = (float) (clone $paidOrders)->sum('grand_total');
         $paidOrdersCount = (clone $paidOrders)->count();
+        $favoritesCount = $user->favoriteProducts()->count();
 
         $recentOrders = CustomerOrder::query()
             ->where('customer_id', $user->id)
@@ -29,6 +30,7 @@ class CustomerDashboardController extends Controller
             'user' => $user,
             'totalSpending' => $totalSpending,
             'paidOrdersCount' => $paidOrdersCount,
+            'favoritesCount' => $favoritesCount,
             'recentOrders' => $recentOrders,
         ]);
     }

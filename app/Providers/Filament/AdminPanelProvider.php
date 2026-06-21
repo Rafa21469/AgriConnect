@@ -2,9 +2,11 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Widgets\AdminFeeRevenueOverview;
 use App\Filament\Widgets\FarmerDistributionByProvinceChart;
 use App\Filament\Widgets\FarmerProductRegionDistributionChart;
 use App\Filament\Widgets\HarvestByCommodityChart;
+use App\Filament\Widgets\MonthlyAdminFeeChart;
 use App\Filament\Widgets\MonthlySalesTransactionsChart;
 use App\Filament\Widgets\ProductStockByCategoryChart;
 use App\Filament\Widgets\SoldProductsByCategoryChart;
@@ -48,6 +50,8 @@ class AdminPanelProvider extends PanelProvider
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
                 AccountWidget::class,
+                AdminFeeRevenueOverview::class,
+                MonthlyAdminFeeChart::class,
                 MonthlySalesTransactionsChart::class,
                 HarvestByCommodityChart::class,
                 FarmerProductRegionDistributionChart::class,

@@ -125,6 +125,17 @@ html.dark .hover\:bg-emerald-100:hover * {
     color: #0f172a !important;
 }
 
+/* Kartu kategori beranda: latar hover tetap gelap, jadi isi (ikon + teks)
+   harus tetap terang agar tidak hilang. Mengecualikan aturan "teks gelap saat
+   hover bg emerald-50" di atas (spesifisitas lebih tinggi). */
+html.dark .dash-home .home-cat:hover,
+html.dark .dash-home .home-cat:hover * {
+    color: #f1f5f9 !important;
+}
+html.dark .dash-home .home-cat:hover svg {
+    stroke: #f1f5f9 !important;
+}
+
 /* Pengecualian: badge "Lunas" pada aktivitas customer tetap hijau */
 html.dark .dash-home .paid-badge {
     background-color: rgba(16, 185, 129, 0.18) !important;

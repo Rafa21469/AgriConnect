@@ -81,7 +81,8 @@
                                     </div>
 
                                     <div class="flex shrink-0 flex-col items-stretch gap-2 sm:items-end">
-                                        <p class="text-lg font-bold text-emerald-700">Rp {{ number_format($order->total_price, 0, ',', '.') }}</p>
+                                        <p class="text-lg font-bold text-emerald-700">Rp {{ number_format($order->grand_total, 0, ',', '.') }}</p>
+                                        <p class="text-xs text-slate-400">Termasuk biaya layanan Rp {{ number_format($order->admin_fee, 0, ',', '.') }}</p>
                                         <div class="flex gap-2">
                                             @if ($order->payment_status === \App\Models\CustomerOrder::PAYMENT_STATUS_PENDING && $order->status !== \App\Models\CustomerOrder::STATUS_CANCELLED)
                                                 <a href="{{ route('customer.orders.pay', $order) }}" class="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500">Bayar Sekarang</a>

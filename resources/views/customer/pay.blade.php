@@ -10,9 +10,19 @@
                 </section>
 
                 <section class="mt-6 max-w-xl rounded-2xl border border-emerald-100 bg-white p-6 shadow-xl shadow-emerald-900/10 dark:border-emerald-100 dark:bg-white">
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-100">
-                        <span class="font-bold text-slate-950 dark:text-slate-950">{{ $order->product->nama_produk }}</span>
-                        <span class="font-bold text-emerald-700 dark:text-emerald-700">Rp {{ number_format($order->total_price, 0, ',', '.') }}</span>
+                    <div class="border-b border-slate-100 pb-4 dark:border-slate-100">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-slate-950 dark:text-slate-950">{{ $order->product->nama_produk }}</span>
+                            <span class="font-bold text-slate-950 dark:text-slate-950">Rp {{ number_format($order->total_price, 0, ',', '.') }}</span>
+                        </div>
+                        <div class="mt-2 flex items-center justify-between text-sm text-slate-500 dark:text-slate-500">
+                            <span>Biaya layanan ({{ (int) round(\App\Models\CustomerOrder::ADMIN_FEE_RATE * 100) }}%)</span>
+                            <span>Rp {{ number_format($order->admin_fee, 0, ',', '.') }}</span>
+                        </div>
+                        <div class="mt-3 flex items-center justify-between">
+                            <span class="font-bold text-slate-950 dark:text-slate-950">Total Bayar</span>
+                            <span class="text-lg font-bold text-emerald-700 dark:text-emerald-700">Rp {{ number_format($order->grand_total, 0, ',', '.') }}</span>
+                        </div>
                     </div>
                     <p class="mt-4 text-sm text-slate-500 dark:text-slate-500" id="payment-status-text">
                         Klik tombol di bawah untuk membuka pilihan pembayaran (kartu, VA, e-wallet, QRIS).

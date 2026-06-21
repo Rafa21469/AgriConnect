@@ -179,7 +179,7 @@
                                         <span>Rp {{ number_format($subtotal, 0, ',', '.') }}</span>
                                     </div>
                                     <div class="mt-3 flex justify-between text-sm text-slate-500 dark:text-slate-500">
-                                        <span>Biaya layanan</span>
+                                        <span>Biaya layanan ({{ (int) round(\App\Models\CustomerOrder::ADMIN_FEE_RATE * 100) }}%)</span>
                                         <span>Rp {{ number_format($serviceFee, 0, ',', '.') }}</span>
                                     </div>
                                 </div>

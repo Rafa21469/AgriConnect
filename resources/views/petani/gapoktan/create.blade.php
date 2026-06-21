@@ -10,6 +10,15 @@
                     <p class="mt-2 text-sm text-emerald-50">Buat komunitas Gapoktan baru dan undang petani lain sebagai anggota.</p>
                 </section>
 
+                @php $ketua = auth()->user(); @endphp
+
+                @error('lokasi')
+                    <div class="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-800">
+                        {{ $message }}
+                        <a href="{{ route('profile.edit') }}" class="font-bold underline">Lengkapi profil sekarang</a>
+                    </div>
+                @enderror
+
                 <form method="POST" action="{{ route('petani.gapoktan.store') }}" class="mt-6 rounded-2xl border border-emerald-100 bg-white p-6 shadow-xl shadow-emerald-900/10 dark:border-emerald-100 dark:bg-white">
                     @csrf
                     <div class="grid gap-5 md:grid-cols-2">
@@ -25,18 +34,23 @@
                             @error('deskripsi')<p class="mt-2 text-sm font-semibold text-red-600">{{ $message }}</p>@enderror
                         </div>
 
-                        @foreach ([
-                            'provinsi' => 'Provinsi',
-                            'kabupaten_kota' => 'Kabupaten/Kota',
-                            'kecamatan' => 'Kecamatan',
-                            'desa' => 'Desa',
-                        ] as $field => $label)
-                            <div>
-                                <label for="{{ $field }}" class="text-sm font-bold text-slate-700">{{ $label }}</label>
-                                <input id="{{ $field }}" name="{{ $field }}" value="{{ old($field) }}" class="mt-2 w-full rounded-xl border-emerald-100 bg-white px-4 py-3 text-slate-900 shadow-sm focus:border-emerald-500 focus:ring-emerald-500" required>
-                                @error($field)<p class="mt-2 text-sm font-semibold text-red-600">{{ $message }}</p>@enderror
+                        <div class="md:col-span-2">
+                            <p class="text-sm font-bold text-slate-700">Lokasi Gapoktan</p>
+                            <p class="mt-1 text-xs text-slate-500">Otomatis mengikuti lokasi pada profil Anda sebagai ketua. Untuk mengubahnya, perbarui <a href="{{ route('profile.edit') }}" class="font-bold text-emerald-700 underline">profil</a> Anda.</p>
+                            <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                                @foreach ([
+                                    'Provinsi' => $ketua->provinsi,
+                                    'Kabupaten/Kota' => $ketua->kabupaten_kota,
+                                    'Kecamatan' => $ketua->kecamatan,
+                                    'Desa' => $ketua->desa_kelurahan,
+                                ] as $label => $value)
+                                    <div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+                                        <p class="text-xs font-bold uppercase text-slate-500">{{ $label }}</p>
+                                        <p class="mt-1 font-semibold {{ $value ? 'text-slate-900' : 'text-amber-600' }}">{{ $value ?: 'Belum diisi' }}</p>
+                                    </div>
+                                @endforeach
                             </div>
-                        @endforeach
+                        </div>
                     </div>
 
                     <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">

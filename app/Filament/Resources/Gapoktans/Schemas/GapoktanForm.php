@@ -21,22 +21,29 @@ class GapoktanForm
                     ->label('Ketua')
                     ->relationship('ketua', 'name')
                     ->searchable()
-                    ->preload(),
+                    ->preload()
+                    ->required()
+                    ->helperText('Lokasi gapoktan otomatis mengikuti lokasi profil ketua yang dipilih.'),
                 Textarea::make('deskripsi')
                     ->columnSpanFull(),
+                // Lokasi dikunci: diisi otomatis dari profil ketua saat disimpan (lihat Gapoktan::booted()).
                 TextInput::make('provinsi')
-                    ->required()
-                    ->maxLength(255),
+                    ->disabled()
+                    ->dehydrated(false)
+                    ->placeholder('Mengikuti lokasi ketua'),
                 TextInput::make('kabupaten_kota')
                     ->label('Kabupaten/Kota')
-                    ->required()
-                    ->maxLength(255),
+                    ->disabled()
+                    ->dehydrated(false)
+                    ->placeholder('Mengikuti lokasi ketua'),
                 TextInput::make('kecamatan')
-                    ->required()
-                    ->maxLength(255),
+                    ->disabled()
+                    ->dehydrated(false)
+                    ->placeholder('Mengikuti lokasi ketua'),
                 TextInput::make('desa')
-                    ->required()
-                    ->maxLength(255),
+                    ->disabled()
+                    ->dehydrated(false)
+                    ->placeholder('Mengikuti lokasi ketua'),
             ]);
     }
 }

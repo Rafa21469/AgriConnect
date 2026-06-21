@@ -3,11 +3,11 @@
         ['label' => 'Beranda', 'icon' => 'house.svg', 'href' => route('customer.dashboard'), 'active' => request()->routeIs('customer.dashboard')],
         ['label' => 'Produk', 'icon' => 'package.svg', 'href' => route('customer.products.index'), 'active' => request()->routeIs('customer.products.*')],
         ['label' => 'Keranjang', 'icon' => 'shopping-cart.svg', 'href' => route('customer.cart.index'), 'active' => request()->routeIs('customer.cart.*')],
-        ['label' => 'Aktivitas', 'icon' => 'package.svg', 'href' => route('customer.orders.index'), 'active' => request()->routeIs('customer.orders.*')],
+        ['label' => 'Aktivitas', 'icon' => 'package-check.svg', 'href' => route('customer.orders.index'), 'active' => request()->routeIs('customer.orders.*')],
         ['label' => 'Chat', 'icon' => 'chat.svg', 'href' => route('chat.index'), 'active' => request()->routeIs('chat.*')],
-        ['label' => 'Favorit', 'icon' => '💚', 'href' => '#favorit', 'active' => false],
+        ['label' => 'Favorit', 'icon' => 'bookmark.svg', 'href' => route('customer.favorites.index'), 'active' => request()->routeIs('customer.favorites.*')],
         ['label' => 'Agrivo AI', 'icon' => 'bot.svg', 'href' => route('customer.agrivo-ai'), 'active' => request()->routeIs('customer.agrivo-ai')],
-        ['label' => 'Customer Service', 'icon' => 'chat.svg', 'href' => route('support.index'), 'active' => request()->routeIs('support.*')],
+        ['label' => 'Customer Service', 'icon' => 'message-circle-more.svg', 'href' => route('support.index'), 'active' => request()->routeIs('support.*')],
         ['label' => 'Pengaturan', 'icon' => 'settings.svg', 'href' => route('profile.edit'), 'active' => request()->routeIs('profile.edit')],
     ];
 @endphp

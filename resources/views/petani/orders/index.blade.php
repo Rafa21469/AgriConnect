@@ -26,12 +26,14 @@
                             <button type="button"
                                     @click="action = '{{ route('petani.sales.export.csv') }}'; label = 'CSV'; open = true"
                                     class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-emerald-700 shadow-lg shadow-emerald-900/20 transition hover:bg-emerald-50">
-                                ⬇ Ekspor CSV
+                                <span class="h-4 w-4 [&>svg]:h-4 [&>svg]:w-4">{!! file_get_contents(resource_path('icons/sheet.svg')) !!}</span>
+                                Ekspor CSV
                             </button>
                             <button type="button"
                                     @click="action = '{{ route('petani.sales.export.pdf') }}'; label = 'PDF'; open = true"
                                     class="inline-flex items-center gap-2 rounded-xl border border-white/60 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/10">
-                                🧾 Ekspor PDF
+                                <span class="h-4 w-4 [&>svg]:h-4 [&>svg]:w-4">{!! file_get_contents(resource_path('icons/file-text.svg')) !!}</span>
+                                Ekspor PDF
                             </button>
                         </div>
                     </div>

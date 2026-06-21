@@ -24,22 +24,37 @@ class MidtransService
 
     public function createSnapToken(CustomerOrder $order): string
     {
+        $adminFee = (int) round((float) $order->admin_fee);
+
+        // Midtrans requires sum(item_details.price * quantity) == gross_amount,
+        // so the admin fee is sent as its own line item alongside the product.
+        $itemDetails = [[
+            'id' => (string) $order->product_id,
+            'price' => (int) round((float) $order->unit_price),
+            'quantity' => $order->quantity,
+            'name' => substr($order->product->nama_produk, 0, 50),
+        ]];
+
+        if ($adminFee > 0) {
+            $itemDetails[] = [
+                'id' => 'ADMIN-FEE',
+                'price' => $adminFee,
+                'quantity' => 1,
+                'name' => 'Biaya Layanan (' . (int) round(CustomerOrder::ADMIN_FEE_RATE * 100) . '%)',
+            ];
+        }
+
         $params = [
             'transaction_details' => [
                 'order_id' => $order->midtrans_order_id,
-                'gross_amount' => (int) round((float) $order->total_price),
+                'gross_amount' => (int) round((float) $order->grand_total),
             ],
             'customer_details' => [
                 'first_name' => $order->recipient_name,
                 'phone' => $order->recipient_phone,
                 'email' => $order->customer->email,
             ],
-            'item_details' => [[
-                'id' => (string) $order->product_id,
-                'price' => (int) round((float) $order->unit_price),
-                'quantity' => $order->quantity,
-                'name' => substr($order->product->nama_produk, 0, 50),
-            ]],
+            'item_details' => $itemDetails,
             'callbacks' => [
                 'finish' => route('customer.orders.status', $order),
             ],

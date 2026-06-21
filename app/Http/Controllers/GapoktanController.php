@@ -16,21 +16,39 @@ class GapoktanController extends Controller
     {
         Gapoktan::ensureKetuaForAll();
 
+        $user = auth()->user();
+
         $memberships = GapoktanMember::with('gapoktan.ketua')
             ->whereHas('gapoktan')
-            ->where('user_id', auth()->id())
+            ->where('user_id', $user->id)
             ->latest()
             ->paginate(15);
 
-        $availableGapoktans = Gapoktan::with('ketua')
+        // Hanya tampilkan gapoktan yang lokasinya sesuai dengan lokasi petani
+        // (provinsi, kabupaten/kota, & kecamatan yang sama). Jika profil petani
+        // belum melengkapi lokasi, tidak ada gapoktan yang bisa dicari.
+        $locationIncomplete = blank($user->provinsi)
+            || blank($user->kabupaten_kota)
+            || blank($user->kecamatan);
+
+        $availableQuery = Gapoktan::with('ketua')
             ->withCount('members')
-            ->whereDoesntHave('members', function ($query) {
-                $query->where('user_id', auth()->id());
-            })
-            ->latest()
-            ->paginate(15);
+            ->whereDoesntHave('members', function ($query) use ($user) {
+                $query->where('user_id', $user->id);
+            });
 
-        return view('petani.gapoktan.index', compact('memberships', 'availableGapoktans'));
+        if ($locationIncomplete) {
+            $availableQuery->whereRaw('1 = 0');
+        } else {
+            $availableQuery
+                ->where('provinsi', $user->provinsi)
+                ->where('kabupaten_kota', $user->kabupaten_kota)
+                ->where('kecamatan', $user->kecamatan);
+        }
+
+        $availableGapoktans = $availableQuery->latest()->paginate(15);
+
+        return view('petani.gapoktan.index', compact('memberships', 'availableGapoktans', 'locationIncomplete'));
     }
 
     public function create(): View
@@ -43,14 +61,28 @@ class GapoktanController extends Controller
         $validated = $request->validate([
             'nama_gapoktan' => ['required', 'string', 'max:255'],
             'deskripsi' => ['nullable', 'string'],
-            'provinsi' => ['required', 'string', 'max:255'],
-            'kabupaten_kota' => ['required', 'string', 'max:255'],
-            'kecamatan' => ['required', 'string', 'max:255'],
-            'desa' => ['required', 'string', 'max:255'],
         ]);
 
-        $gapoktan = DB::transaction(function () use ($validated) {
-            $gapoktan = Gapoktan::create($validated + [
+        $user = $request->user();
+
+        // Lokasi gapoktan mengikuti lokasi profil ketua (pembuat) agar selalu sesuai.
+        $location = [
+            'provinsi' => $user->provinsi,
+            'kabupaten_kota' => $user->kabupaten_kota,
+            'kecamatan' => $user->kecamatan,
+            'desa' => $user->desa_kelurahan,
+        ];
+
+        foreach ($location as $value) {
+            if (blank($value)) {
+                return back()->withInput()->withErrors([
+                    'lokasi' => 'Lengkapi informasi lokasi (provinsi, kabupaten/kota, kecamatan, desa) di profil Anda terlebih dahulu sebelum membuat gapoktan.',
+                ]);
+            }
+        }
+
+        $gapoktan = DB::transaction(function () use ($validated, $location) {
+            $gapoktan = Gapoktan::create($validated + $location + [
                 'ketua_id' => auth()->id(),
             ]);
 
@@ -103,7 +135,19 @@ class GapoktanController extends Controller
 
     public function join(Gapoktan $gapoktan): RedirectResponse
     {
-        abort_unless(auth()->user()->isPetani(), 403);
+        $user = auth()->user();
+
+        abort_unless($user->isPetani(), 403);
+
+        // Hanya boleh bergabung dengan gapoktan yang lokasinya sesuai (provinsi, kabupaten/kota, & kecamatan).
+        abort_if(
+            blank($user->provinsi) || blank($user->kabupaten_kota) || blank($user->kecamatan)
+                || $gapoktan->provinsi !== $user->provinsi
+                || $gapoktan->kabupaten_kota !== $user->kabupaten_kota
+                || $gapoktan->kecamatan !== $user->kecamatan,
+            403,
+            'Anda hanya dapat bergabung dengan gapoktan di wilayah Anda.'
+        );
 
         $gapoktan->ensureKetua();
 

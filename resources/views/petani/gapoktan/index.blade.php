@@ -46,7 +46,14 @@
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                         <div>
                             <h2 class="text-xl font-bold text-slate-950">Gapoktan Tersedia</h2>
-                            <p class="mt-1 text-sm text-slate-500">Daftar komunitas tani yang bisa Anda ikuti sebagai anggota biasa.</p>
+                            <p class="mt-1 text-sm text-slate-500">
+                                Hanya menampilkan gapoktan yang lokasinya sesuai dengan lokasi Anda
+                                @if (! $locationIncomplete)
+                                    (<span class="font-semibold text-emerald-700">Kec. {{ auth()->user()->kecamatan }}, {{ auth()->user()->kabupaten_kota }}, {{ auth()->user()->provinsi }}</span>).
+                                @else
+                                    .
+                                @endif
+                            </p>
                         </div>
                         <a href="{{ route('petani.gapoktan.create') }}" class="inline-flex justify-center rounded-xl border border-emerald-200 px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50">
                             Buat Gapoktan Baru
@@ -56,8 +63,14 @@
                     @if ($availableGapoktans->isEmpty())
                         <div class="mt-5 rounded-2xl border border-dashed border-emerald-200 bg-emerald-50/70 p-6 text-center">
                             <div class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-white text-2xl shadow-sm">🌿</div>
-                            <h3 class="mt-4 font-bold text-slate-950">Belum ada Gapoktan saat ini</h3>
-                            <p class="mt-1 text-sm text-slate-500">Belum ada grup atau komunitas tani lain yang bisa diikuti.</p>
+                            @if ($locationIncomplete)
+                                <h3 class="mt-4 font-bold text-slate-950">Lengkapi lokasi profil Anda</h3>
+                                <p class="mt-1 text-sm text-slate-500">Isi provinsi dan kabupaten/kota di profil agar kami bisa menampilkan gapoktan di wilayah Anda.</p>
+                                <a href="{{ route('profile.edit') }}" class="mt-4 inline-flex justify-center rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-500">Lengkapi Profil</a>
+                            @else
+                                <h3 class="mt-4 font-bold text-slate-950">Belum ada Gapoktan di wilayah Anda</h3>
+                                <p class="mt-1 text-sm text-slate-500">Belum ada gapoktan di Kec. {{ auth()->user()->kecamatan }}, {{ auth()->user()->kabupaten_kota }}, {{ auth()->user()->provinsi }} yang bisa diikuti. Anda bisa membuat gapoktan baru.</p>
+                            @endif
                         </div>
                     @else
                         <div class="mt-5 grid gap-4 lg:grid-cols-2">

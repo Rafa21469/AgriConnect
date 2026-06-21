@@ -84,7 +84,19 @@
                 @else
                     <section class="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                         @foreach ($products as $product)
-                            <article class="overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-xl shadow-emerald-900/10 dark:border-emerald-100 dark:bg-white">
+                            @php $isFavorited = in_array($product->id, $favoritedIds ?? [], true); @endphp
+                            <article class="relative overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-xl shadow-emerald-900/10 dark:border-emerald-100 dark:bg-white">
+                                <form method="POST" action="{{ route('customer.favorites.toggle', $product) }}" class="absolute right-3 top-3 z-10">
+                                    @csrf
+                                    <button type="submit"
+                                            title="{{ $isFavorited ? 'Hapus dari favorit' : 'Tambah ke favorit' }}"
+                                            aria-label="{{ $isFavorited ? 'Hapus dari favorit' : 'Tambah ke favorit' }}"
+                                            class="grid h-10 w-10 place-items-center rounded-full shadow-md backdrop-blur transition {{ $isFavorited ? 'bg-emerald-600 text-white [&>span>svg]:fill-current' : 'bg-white/90 text-slate-600 hover:bg-white hover:text-emerald-700' }}">
+                                        <span class="h-5 w-5 [&>svg]:h-5 [&>svg]:w-5">
+                                            {!! file_get_contents(resource_path('icons/bookmark.svg')) !!}
+                                        </span>
+                                    </button>
+                                </form>
                                 <a href="{{ route('customer.products.checkout', $product) }}" class="block transition duration-200 hover:opacity-95">
                                     @if ($product->gambar)
                                         <img src="{{ asset('storage/' . $product->gambar) }}" alt="{{ $product->nama_produk }}" class="h-48 w-full object-cover">

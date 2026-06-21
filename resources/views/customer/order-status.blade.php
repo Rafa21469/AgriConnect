@@ -30,7 +30,9 @@
 
                     <div class="mt-5 space-y-3 text-sm text-slate-600 dark:text-slate-600">
                         <div class="flex justify-between"><span>Jumlah</span><span class="font-bold text-slate-950 dark:text-slate-950">{{ $order->quantity }}</span></div>
-                        <div class="flex justify-between"><span>Total</span><span class="font-bold text-slate-950 dark:text-slate-950">Rp {{ number_format($order->total_price, 0, ',', '.') }}</span></div>
+                        <div class="flex justify-between"><span>Subtotal produk</span><span class="font-bold text-slate-950 dark:text-slate-950">Rp {{ number_format($order->total_price, 0, ',', '.') }}</span></div>
+                        <div class="flex justify-between"><span>Biaya layanan ({{ (int) round(\App\Models\CustomerOrder::ADMIN_FEE_RATE * 100) }}%)</span><span class="font-bold text-slate-950 dark:text-slate-950">Rp {{ number_format($order->admin_fee, 0, ',', '.') }}</span></div>
+                        <div class="flex justify-between border-t border-slate-100 pt-3 dark:border-slate-100"><span>Total Bayar</span><span class="font-bold text-emerald-700 dark:text-emerald-700">Rp {{ number_format($order->grand_total, 0, ',', '.') }}</span></div>
                         <div class="flex justify-between"><span>Status pesanan</span><span class="font-bold text-slate-950 dark:text-slate-950">{{ $order->statusLabel() }}</span></div>
                         @if ($order->isPaid())
                             <div class="flex justify-between"><span>Status pengiriman</span><span class="inline-flex rounded-full px-3 py-1 text-xs font-bold {{ $order->fulfillmentBadgeClasses() }}">{{ $order->fulfillmentLabel() }}</span></div>
