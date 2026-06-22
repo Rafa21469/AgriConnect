@@ -2,49 +2,86 @@
 @tailwind components;
 @tailwind utilities;
 
-/* =========================================================
-   Dark mode untuk panel petani & customer.
-   Meng-override permukaan/teks netral saat <html class="dark">,
-   termasuk kelas dark:bg-white dll. yang sebelumnya memaksa terang.
-   ========================================================= */
 [x-cloak] { display: none !important; }
 
 /* Cadangkan ruang scrollbar agar lebar layout tidak berubah antar halaman */
 html { scrollbar-gutter: stable; }
 
-html.dark body { background-color: #0f172a; color: #e2e8f0; }
-html.dark .bg-\[\#edf7f1\] { background-color: #0f172a !important; }
+/* =========================================================
+   DESIGN TOKENS — DARK MODE
+   Satu sumber kebenaran untuk palet gelap. Ubah nilai di sini,
+   seluruh aturan dark mode di bawah ikut berubah. Aturan hanya aktif
+   saat <html class="dark"> sehingga light mode = Tailwind murni (0 risiko).
+   ========================================================= */
+html.dark {
+    /* Permukaan */
+    --surface-bg: #0f172a;       /* latar halaman & area "sunken" (slate-50) */
+    --surface: #1e293b;          /* kartu/panel (bg-white) */
+    --surface-raised: #334155;   /* elemen menonjol (slate-100) */
+    --surface-deep: #0b1220;     /* gradasi header paling gelap */
+
+    /* Teks */
+    --text-body: #e2e8f0;        /* teks body default */
+    --text-strong: #f1f5f9;      /* judul / teks tegas */
+    --text-muted: #cbd5e1;       /* teks sekunder */
+    --text-faint: #94a3b8;       /* teks tersier / hint */
+    --text-placeholder: #64748b; /* placeholder input */
+    --text-on-dark: #ffffff;     /* teks hijau yang dipaksa putih */
+    --text-invert: #0f172a;      /* teks gelap di atas hover terang */
+
+    /* Garis */
+    --border: #334155;
+
+    /* Aksen lembut (chip / badge) */
+    --accent-soft: rgba(16, 185, 129, 0.16);
+    --amber-soft: rgba(245, 158, 11, 0.16);
+    --amber-text: #fcd34d;
+    --paid-soft: rgba(16, 185, 129, 0.18);
+    --paid-text: #6ee7b7;
+
+    /* Panel translucent (notifikasi/profil di beranda) */
+    --panel-translucent: rgba(255, 255, 255, 0.13);
+    --panel-translucent-hover: rgba(255, 255, 255, 0.22);
+    --panel-translucent-border: rgba(255, 255, 255, 0.2);
+}
+
+/* =========================================================
+   Penerapan token: meng-override permukaan/teks netral saat dark,
+   termasuk kelas dark:bg-white dll. yang sebelumnya memaksa terang.
+   ========================================================= */
+html.dark body { background-color: var(--surface-bg); color: var(--text-body); }
+html.dark .bg-\[\#edf7f1\] { background-color: var(--surface-bg) !important; }
 
 /* Permukaan */
-html.dark .bg-white { background-color: #1e293b !important; }
-html.dark .bg-slate-50 { background-color: #0f172a !important; }
-html.dark .bg-slate-100 { background-color: #334155 !important; }
+html.dark .bg-white { background-color: var(--surface) !important; }
+html.dark .bg-slate-50 { background-color: var(--surface-bg) !important; }
+html.dark .bg-slate-100 { background-color: var(--surface-raised) !important; }
 
 /* Teks */
 html.dark .text-slate-950,
 html.dark .text-slate-900,
-html.dark .text-slate-800 { color: #f1f5f9 !important; }
+html.dark .text-slate-800 { color: var(--text-strong) !important; }
 html.dark .text-slate-700,
-html.dark .text-slate-600 { color: #cbd5e1 !important; }
+html.dark .text-slate-600 { color: var(--text-muted) !important; }
 html.dark .text-slate-500,
-html.dark .text-slate-400 { color: #94a3b8 !important; }
+html.dark .text-slate-400 { color: var(--text-faint) !important; }
 
 /* Border */
 html.dark .border-slate-200,
 html.dark .border-emerald-100,
-html.dark .border-emerald-200 { border-color: #334155 !important; }
+html.dark .border-emerald-200 { border-color: var(--border) !important; }
 
 /* Chip / aksen lembut */
-html.dark .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.16) !important; }
+html.dark .bg-emerald-50 { background-color: var(--accent-soft) !important; }
 
 /* Kotak/empty-state bg-emerald-50 dengan opacity -> gradasi abu gelap */
 html.dark .bg-emerald-50\/60,
 html.dark .bg-emerald-50\/70 {
     background-color: transparent !important;
-    background-image: linear-gradient(to bottom right, #1e293b, #0f172a) !important;
+    background-image: linear-gradient(to bottom right, var(--surface), var(--surface-bg)) !important;
 }
-html.dark .bg-amber-50 { background-color: rgba(245, 158, 11, 0.16) !important; }
-html.dark .text-amber-700 { color: #fcd34d !important; }
+html.dark .bg-amber-50 { background-color: var(--amber-soft) !important; }
+html.dark .text-amber-700 { color: var(--amber-text) !important; }
 
 /* Semua teks hijau menjadi putih saat dark mode */
 html.dark .text-emerald-600,
@@ -54,43 +91,43 @@ html.dark .text-emerald-900,
 html.dark .text-green-600,
 html.dark .text-green-700,
 html.dark .text-green-800,
-html.dark .text-green-900 { color: #ffffff !important; }
+html.dark .text-green-900 { color: var(--text-on-dark) !important; }
 
 /* Input */
 html.dark input,
 html.dark select,
 html.dark textarea {
-    background-color: #1e293b !important;
-    border-color: #334155 !important;
-    color: #f1f5f9 !important;
+    background-color: var(--surface) !important;
+    border-color: var(--border) !important;
+    color: var(--text-strong) !important;
 }
 html.dark input::placeholder,
-html.dark textarea::placeholder { color: #64748b !important; }
+html.dark textarea::placeholder { color: var(--text-placeholder) !important; }
 
 /* Header & sidebar hijau -> gradasi abu gelap saat dark mode */
 html.dark .bg-gradient-to-r.from-emerald-700 {
-    background-image: linear-gradient(to right, #0f172a, #1e293b 50%, #334155) !important;
+    background-image: linear-gradient(to right, var(--surface-bg), var(--surface) 50%, var(--surface-raised)) !important;
 }
 html.dark .bg-gradient-to-b.from-emerald-700 {
-    background-image: linear-gradient(to bottom, #0f172a, #1e293b 55%, #334155) !important;
+    background-image: linear-gradient(to bottom, var(--surface-bg), var(--surface) 55%, var(--surface-raised)) !important;
 }
 html.dark .from-green-900 {
-    background-image: linear-gradient(to right, #0b1220, #1f2937) !important;
+    background-image: linear-gradient(to right, var(--surface-deep), #1f2937) !important;
 }
 
 /* Kartu "Aksi Utama" pada dashboard (petani & customer) */
 html.dark .bg-gradient-to-br.from-emerald-600 {
-    background-image: linear-gradient(to bottom right, #1e293b, #0f172a) !important;
+    background-image: linear-gradient(to bottom right, var(--surface), var(--surface-bg)) !important;
 }
 
 /* Latar kartu chart statistik (putih -> slate) */
 html.dark .bg-gradient-to-b.from-white {
-    background-image: linear-gradient(to bottom, #1e293b, #0f172a) !important;
+    background-image: linear-gradient(to bottom, var(--surface), var(--surface-bg)) !important;
 }
 
 /* Area pesan chatbot Agrivo & Customer Service (emerald-50 -> putih) */
 html.dark .bg-gradient-to-b.from-emerald-50\/80 {
-    background-image: linear-gradient(to bottom, #0f172a, #1e293b) !important;
+    background-image: linear-gradient(to bottom, var(--surface-bg), var(--surface)) !important;
 }
 
 /* Beranda (dash-home): aksen hijau -> gradasi abu gelap saat dark mode */
@@ -98,23 +135,23 @@ html.dark .dash-home .bg-emerald-50:not(.paid-badge):not(.acct-panel),
 html.dark .dash-home .rounded-full.bg-emerald-600,
 html.dark .dash-home .rounded-full.bg-white {
     background-color: transparent !important;
-    background-image: linear-gradient(to bottom right, #334155, #1e293b) !important;
+    background-image: linear-gradient(to bottom right, var(--surface-raised), var(--surface)) !important;
 }
 
 /* Notifikasi & profil customer: panel terang translucent (mirip petani) agar terlihat */
 html.dark .dash-home .acct-panel {
-    background-color: rgba(255, 255, 255, 0.13) !important;
+    background-color: var(--panel-translucent) !important;
     background-image: none !important;
-    border-color: rgba(255, 255, 255, 0.2) !important;
+    border-color: var(--panel-translucent-border) !important;
 }
 html.dark .dash-home .acct-panel:hover {
-    background-color: rgba(255, 255, 255, 0.22) !important;
+    background-color: var(--panel-translucent-hover) !important;
 }
 
 /* Hover baris tabel (dark): teks jadi gelap agar terbaca di latar hover yang terang */
 html.dark tbody tr:hover td,
 html.dark tbody tr:hover td *:not(a):not(button) {
-    color: #0f172a !important;
+    color: var(--text-invert) !important;
 }
 
 /* Tombol/tab dengan hover latar emerald terang: teks jadi gelap saat hover */
@@ -122,7 +159,7 @@ html.dark .hover\:bg-emerald-50:hover,
 html.dark .hover\:bg-emerald-50:hover *,
 html.dark .hover\:bg-emerald-100:hover,
 html.dark .hover\:bg-emerald-100:hover * {
-    color: #0f172a !important;
+    color: var(--text-invert) !important;
 }
 
 /* Kartu kategori beranda: latar hover tetap gelap, jadi isi (ikon + teks)
@@ -130,15 +167,15 @@ html.dark .hover\:bg-emerald-100:hover * {
    hover bg emerald-50" di atas (spesifisitas lebih tinggi). */
 html.dark .dash-home .home-cat:hover,
 html.dark .dash-home .home-cat:hover * {
-    color: #f1f5f9 !important;
+    color: var(--text-strong) !important;
 }
 html.dark .dash-home .home-cat:hover svg {
-    stroke: #f1f5f9 !important;
+    stroke: var(--text-strong) !important;
 }
 
 /* Pengecualian: badge "Lunas" pada aktivitas customer tetap hijau */
 html.dark .dash-home .paid-badge {
-    background-color: rgba(16, 185, 129, 0.18) !important;
+    background-color: var(--paid-soft) !important;
     background-image: none !important;
-    color: #6ee7b7 !important;
+    color: var(--paid-text) !important;
 }

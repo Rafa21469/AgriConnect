@@ -108,6 +108,7 @@ Route::middleware(['auth', 'verified', 'role.customer'])
         Route::view('/agrivo-ai', 'customer.agrivo-ai')->name('agrivo-ai');
         Route::get('/orders', [CustomerProductController::class, 'orders'])->name('orders.index');
         Route::patch('/orders/{order}/complete', [CustomerProductController::class, 'completeOrder'])->name('orders.complete');
+        Route::post('/orders/{order}/review', [CustomerProductController::class, 'storeReview'])->name('orders.review');
         Route::get('/orders/{order}/pay', [MidtransController::class, 'pay'])->name('orders.pay');
         Route::get('/orders/{order}/status', [MidtransController::class, 'status'])->name('orders.status');
         Route::get('/orders/{order}/status-json', [MidtransController::class, 'statusJson'])->name('orders.status-json');

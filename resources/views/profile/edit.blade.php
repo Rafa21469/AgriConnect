@@ -11,19 +11,19 @@
             : ($user->isPetani() ? 'Petani Aktif' : 'Pembeli Aktif');
     @endphp
 
-    <div class="dash-home min-h-screen bg-white text-slate-900 dark:bg-white dark:text-slate-900">
-        <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-4 py-5 sm:px-6 lg:flex-row lg:px-8">
+    <div class="dash-home min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-50 dark:text-slate-900">
+        <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-4 py-5 sm:px-6 lg:flex-row lg:gap-0 lg:px-0 lg:py-0">
             @if ($user->isPetani())
                 @include('petani.gapoktan._sidebar')
             @elseif ($user->isCustomer())
                 @include('customer._sidebar')
             @endif
 
-            <main class="min-w-0 flex-1 space-y-6">
-            <div class="rounded-2xl bg-gradient-to-r from-emerald-700 via-green-600 to-emerald-500 p-6 text-white shadow-xl shadow-emerald-900/15">
-                <a href="{{ $dashboardRoute }}" class="text-sm font-bold text-emerald-50 hover:text-white">← Kembali ke Beranda</a>
-                <h1 class="mt-3 text-3xl font-bold text-white">Profil Akun</h1>
-                <p class="mt-2 text-sm text-emerald-50">Kelola informasi profil, keamanan akun, dan preferensi akun Anda.</p>
+            <main class="min-w-0 flex-1 space-y-6 lg:px-8 lg:py-5">
+            <div class="border-b border-slate-100 pb-5 dark:border-slate-100">
+                <a href="{{ $dashboardRoute }}" class="text-sm font-semibold text-slate-500 transition hover:text-emerald-600 dark:text-slate-500">← Kembali ke Beranda</a>
+                <h1 class="mt-3 text-2xl font-bold text-slate-900 dark:text-slate-900">Profil Akun</h1>
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-500">Kelola informasi profil, keamanan akun, dan preferensi akun Anda.</p>
             </div>
 
             <div class="grid gap-6 xl:grid-cols-[1fr_360px]">

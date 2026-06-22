@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CustomerOrder;
 use App\Models\Product;
+use App\Models\ProductReview;
 use Illuminate\View\View;
 
 class PetaniDashboardController extends Controller
@@ -89,6 +90,16 @@ class PetaniDashboardController extends Controller
 
         $maxCategoryRevenue = (float) ($categorySales->max('revenue') ?: 1);
 
+        // Rating toko = rata-rata rating dari semua ulasan produk milik petani ini.
+        $storeRatingAvg = ProductReview::query()
+            ->join('products', 'product_reviews.product_id', '=', 'products.id')
+            ->where('products.user_id', $user->id)
+            ->avg('product_reviews.rating');
+        $storeRatingCount = ProductReview::query()
+            ->join('products', 'product_reviews.product_id', '=', 'products.id')
+            ->where('products.user_id', $user->id)
+            ->count();
+
         return view('dashboard.petani', [
             'user' => $user,
             'productCount' => $productCount,
@@ -100,6 +111,8 @@ class PetaniDashboardController extends Controller
             'recentOrders' => $recentOrders,
             'categorySales' => $categorySales,
             'maxCategoryRevenue' => $maxCategoryRevenue,
+            'storeRatingAvg' => $storeRatingAvg,
+            'storeRatingCount' => $storeRatingCount,
         ]);
     }
 }

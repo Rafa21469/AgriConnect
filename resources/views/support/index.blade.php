@@ -1,17 +1,17 @@
 <x-app-layout>
-    <div class="min-h-screen bg-white text-slate-900 dark:bg-white dark:text-slate-900">
-        <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-4 py-5 sm:px-6 lg:flex-row lg:px-8">
+    <div class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-50 dark:text-slate-900">
+        <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-4 py-5 sm:px-6 lg:flex-row lg:gap-0 lg:px-0 lg:py-0">
             @if (auth()->user()->isPetani())
                 @include('petani.gapoktan._sidebar')
             @else
                 @include('customer._sidebar')
             @endif
 
-            <main class="min-w-0 flex-1">
-                <section class="rounded-2xl bg-gradient-to-r from-emerald-700 via-green-600 to-emerald-500 p-6 text-white shadow-xl shadow-emerald-900/15">
+            <main class="min-w-0 flex-1 lg:px-8 lg:py-5">
+                <section class="border-b border-slate-100 pb-5 dark:border-slate-100">
                     <p class="text-sm font-bold uppercase text-emerald-100">Bantuan</p>
-                    <h1 class="mt-2 text-3xl font-bold text-white">Customer Service</h1>
-                    <p class="mt-2 max-w-2xl text-sm leading-6 text-emerald-50">
+                    <h1 class="mt-2 text-2xl font-bold text-slate-900 dark:text-slate-900">Customer Service</h1>
+                    <p class="mt-1 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-500">
                         Sampaikan laporan, kendala, atau pertanyaan Anda. Tim admin AgriConnect akan membalas di sini.
                     </p>
                 </section>

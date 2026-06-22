@@ -1,12 +1,12 @@
 <x-app-layout>
-    <div class="min-h-screen bg-white text-slate-900 dark:bg-white dark:text-slate-900">
-        <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-4 py-5 sm:px-6 lg:flex-row lg:px-8">
+    <div class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-50 dark:text-slate-900">
+        <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-4 py-5 sm:px-6 lg:flex-row lg:gap-0 lg:px-0 lg:py-0">
             @include(auth()->user()->isPetani() ? 'petani.gapoktan._sidebar' : 'customer._sidebar')
 
-            <main class="min-w-0 flex-1">
-                <section class="rounded-2xl bg-gradient-to-r from-emerald-700 via-green-600 to-emerald-500 p-6 text-white shadow-xl shadow-emerald-900/15">
-                    <h1 class="text-3xl font-bold text-white">Notifikasi</h1>
-                    <p class="mt-2 text-sm text-emerald-50">Aktivitas pesanan dan pesan chat Anda.</p>
+            <main class="min-w-0 flex-1 lg:px-8 lg:py-5">
+                <section class="border-b border-slate-100 pb-5 dark:border-slate-100">
+                    <h1 class="text-2xl font-bold text-slate-900 dark:text-slate-900">Notifikasi</h1>
+                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-500">Aktivitas pesanan dan pesan chat Anda.</p>
                 </section>
 
                 <section class="mt-6">

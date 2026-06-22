@@ -9,29 +9,29 @@
         ];
     @endphp
 
-    <div class="min-h-screen bg-white text-slate-900 dark:bg-white dark:text-slate-900">
-        <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-4 py-5 sm:px-6 lg:flex-row lg:px-8">
+    <div class="min-h-screen bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100">
+        <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-4 py-5 sm:px-6 lg:flex-row lg:gap-0 lg:px-0 lg:py-0">
             @include('petani.gapoktan._sidebar')
 
-            <main class="min-w-0 flex-1" x-data="{ open: false, action: null, label: '' }">
-                <div class="rounded-2xl bg-gradient-to-r from-emerald-700 via-green-600 to-emerald-500 p-6 text-white shadow-xl shadow-emerald-900/15">
-                    <a href="{{ route('petani.dashboard') }}" class="text-sm font-bold text-emerald-50 hover:text-white">← Kembali ke Beranda</a>
+            <main class="min-w-0 flex-1 lg:px-8 lg:py-5" x-data="{ open: false, action: null, label: '' }">
+                <div class="border-b border-slate-100 pb-5 dark:border-zinc-800">
+                    <a href="{{ route('petani.dashboard') }}" class="text-sm font-semibold text-slate-500 transition hover:text-emerald-600 dark:text-zinc-400">← Kembali ke Beranda</a>
                     <div class="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                         <div>
-                            <p class="text-sm font-bold text-emerald-50">Pesanan Masuk</p>
-                            <h1 class="mt-1 text-3xl font-bold text-white">Kelola Pesanan</h1>
-                            <p class="mt-2 text-sm text-emerald-50">Pesanan yang sudah dibayar pembeli. Proses lalu tandai dikirim.</p>
+                            <p class="text-sm font-semibold text-emerald-600">Pesanan Masuk</p>
+                            <h1 class="mt-1 text-2xl font-bold text-slate-900 dark:text-zinc-100">Kelola Pesanan</h1>
+                            <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">Pesanan yang sudah dibayar pembeli. Proses lalu tandai dikirim.</p>
                         </div>
                         <div class="flex shrink-0 flex-wrap gap-2">
                             <button type="button"
                                     @click="action = '{{ route('petani.sales.export.csv') }}'; label = 'CSV'; open = true"
-                                    class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-emerald-700 shadow-lg shadow-emerald-900/20 transition hover:bg-emerald-50">
+                                    class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500">
                                 <span class="h-4 w-4 [&>svg]:h-4 [&>svg]:w-4">{!! file_get_contents(resource_path('icons/sheet.svg')) !!}</span>
                                 Ekspor CSV
                             </button>
                             <button type="button"
                                     @click="action = '{{ route('petani.sales.export.pdf') }}'; label = 'PDF'; open = true"
-                                    class="inline-flex items-center gap-2 rounded-xl border border-white/60 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/10">
+                                    class="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-50">
                                 <span class="h-4 w-4 [&>svg]:h-4 [&>svg]:w-4">{!! file_get_contents(resource_path('icons/file-text.svg')) !!}</span>
                                 Ekspor PDF
                             </button>

@@ -1,13 +1,13 @@
 <x-app-layout>
-    <div class="min-h-screen bg-white text-slate-900 dark:bg-white dark:text-slate-900">
-        <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-4 py-5 sm:px-6 lg:flex-row lg:px-8">
+    <div class="min-h-screen bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100">
+        <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-4 py-5 sm:px-6 lg:flex-row lg:gap-0 lg:px-0 lg:py-0">
             @include('petani.gapoktan._sidebar')
 
-            <main class="min-w-0 flex-1">
-                <section class="rounded-2xl bg-gradient-to-r from-emerald-700 via-green-600 to-emerald-500 p-6 text-white shadow-xl shadow-emerald-900/15">
-                    <a href="{{ route('petani.gapoktan.index') }}" class="text-sm font-bold text-emerald-50 hover:text-white">← Kembali ke Gapoktan</a>
-                    <h1 class="mt-3 text-3xl font-bold text-white">{{ $gapoktan->nama_gapoktan }}</h1>
-                    <p class="mt-2 text-sm text-emerald-50">{{ $gapoktan->desa }}, {{ $gapoktan->kecamatan }}, {{ $gapoktan->kabupaten_kota }}</p>
+            <main class="min-w-0 flex-1 lg:px-8 lg:py-5">
+                <section class="border-b border-slate-100 pb-5 dark:border-zinc-800">
+                    <a href="{{ route('petani.gapoktan.index') }}" class="text-sm font-semibold text-slate-500 transition hover:text-emerald-600 dark:text-zinc-400">← Kembali ke Gapoktan</a>
+                    <h1 class="mt-3 text-2xl font-bold text-slate-900 dark:text-zinc-100">{{ $gapoktan->nama_gapoktan }}</h1>
+                    <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">{{ $gapoktan->desa }}, {{ $gapoktan->kecamatan }}, {{ $gapoktan->kabupaten_kota }}</p>
                 </section>
 
                 @if (session('success'))
@@ -17,7 +17,7 @@
                 @endif
 
                 <section class="mt-6 grid gap-5 xl:grid-cols-[1fr_360px]">
-                    <div class="rounded-2xl border border-emerald-100 bg-white p-6 shadow-xl shadow-emerald-900/10 dark:border-emerald-100 dark:bg-white">
+                    <div class="rounded-2xl border border-emerald-100 bg-white p-6 shadow-xl shadow-emerald-900/10 dark:border-zinc-800 dark:bg-zinc-900">
                         <h2 class="text-xl font-bold text-slate-950">Detail Gapoktan</h2>
                         <p class="mt-3 text-sm leading-6 text-slate-500">{{ $gapoktan->deskripsi ?: 'Belum ada deskripsi.' }}</p>
 
@@ -43,7 +43,7 @@
 
                     <div class="space-y-5">
                         @if ($currentMember->role === \App\Models\GapoktanMember::ROLE_KETUA)
-                            <div class="rounded-2xl border border-emerald-100 bg-white p-6 shadow-xl shadow-emerald-900/10 dark:border-emerald-100 dark:bg-white">
+                            <div class="rounded-2xl border border-emerald-100 bg-white p-6 shadow-xl shadow-emerald-900/10 dark:border-zinc-800 dark:bg-zinc-900">
                                 <h2 class="text-lg font-bold text-slate-950">Tambah Anggota</h2>
                                 <p class="mt-1 text-sm text-slate-500">Masukkan email user dengan role petani.</p>
                                 <form method="POST" action="{{ route('petani.gapoktan.members.store', $gapoktan) }}" class="mt-4 space-y-4">
@@ -58,7 +58,7 @@
                             </div>
                         @endif
 
-                        <div class="rounded-2xl border border-red-100 bg-white p-6 shadow-xl shadow-red-900/10 dark:border-red-100 dark:bg-white">
+                        <div class="rounded-2xl border border-red-100 bg-white p-6 shadow-xl shadow-red-900/10 dark:border-red-900/40 dark:bg-zinc-900">
                             <h2 class="text-lg font-bold text-slate-950">Keluar dari Gapoktan</h2>
                             <p class="mt-2 text-sm leading-6 text-slate-500">
                                 @if ($currentMember->role === \App\Models\GapoktanMember::ROLE_KETUA)
@@ -78,7 +78,7 @@
                     </div>
                 </section>
 
-                <section class="mt-6 rounded-2xl border border-emerald-100 bg-white p-6 shadow-xl shadow-emerald-900/10 dark:border-emerald-100 dark:bg-white">
+                <section class="mt-6 rounded-2xl border border-emerald-100 bg-white p-6 shadow-xl shadow-emerald-900/10 dark:border-zinc-800 dark:bg-zinc-900">
                     <h2 class="text-xl font-bold text-slate-950">Anggota Gapoktan</h2>
                     <div class="mt-5 overflow-x-auto">
                         <table class="min-w-full divide-y divide-emerald-100">

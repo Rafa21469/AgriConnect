@@ -86,16 +86,14 @@
 
             .brand-mark {
                 display: grid;
-                width: 42px;
-                height: 42px;
+                width: 48px;
+                height: 48px;
                 place-items: center;
-                border-radius: 12px;
-                background: rgba(255, 255, 255, 0.14);
             }
 
             .brand-mark img {
-                width: 30px;
-                height: 30px;
+                width: 48px;
+                height: 48px;
                 object-fit: contain;
             }
 
@@ -946,7 +944,6 @@
                     <div class="container">
                         <div class="section-head">
                             <h2 class="section-title">Produk unggulan yang paling laris.</h2>
-                            <p class="section-text">Tiga produk pilihan &mdash; ditentukan admin dan produk terlaris berdasarkan data penjualan di marketplace AgriConnect.</p>
                         </div>
 
                         <div class="product-grid">

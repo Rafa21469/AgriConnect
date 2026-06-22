@@ -13,16 +13,16 @@
     ];
 @endphp
 
-<section class="rounded-2xl bg-gradient-to-r from-emerald-700 via-green-600 to-emerald-500 p-6 text-white shadow-xl shadow-emerald-900/15">
+<section class="border-b border-slate-100 pb-5 dark:border-slate-100">
     @if ($backRoute)
-        <a href="{{ $backRoute }}" class="text-sm font-bold text-emerald-50 hover:text-white">{{ $backLabel }}</a>
+        <a href="{{ $backRoute }}" class="text-sm font-semibold text-slate-500 transition hover:text-emerald-600 dark:text-slate-500">{{ $backLabel }}</a>
     @endif
 
     <div class="mt-3 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
             <p class="text-sm font-bold uppercase text-emerald-100">{{ $panelLabel }}</p>
-            <h1 class="mt-2 text-3xl font-bold text-white">Agrivo AI</h1>
-            <p class="mt-2 max-w-2xl text-sm leading-6 text-emerald-50">
+            <h1 class="mt-2 text-2xl font-bold text-slate-900 dark:text-slate-900">Agrivo AI</h1>
+            <p class="mt-1 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-500">
                 Asisten percakapan untuk membantu membaca data pertanian, produk, stok, dan aktivitas marketplace AgriConnect.
             </p>
         </div>

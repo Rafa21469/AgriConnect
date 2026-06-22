@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AppNotification;
 use App\Models\CustomerOrder;
 use App\Models\Product;
+use App\Models\ProductReview;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -26,6 +27,8 @@ class CustomerProductController extends Controller
 
         $products = Product::query()
             ->with(['user', 'gapoktan'])
+            ->withAvg('reviews', 'rating')
+            ->withCount('reviews')
             ->where('status', Product::STATUS_PUBLISHED)
             ->where('stok', '>', 0)
             ->when($filters['q'] !== '', function ($query) use ($filters) {
@@ -85,7 +88,8 @@ class CustomerProductController extends Controller
     {
         $this->abortIfUnavailable($product);
 
-        $product->load(['user', 'gapoktan']);
+        $product->load(['user', 'gapoktan', 'reviews.customer']);
+        $product->loadAvg('reviews', 'rating')->loadCount('reviews');
 
         $quantity = (int) $request->integer('jumlah', 1);
         $quantity = max(1, min($quantity, $product->stok));
@@ -202,6 +206,30 @@ class CustomerProductController extends Controller
         return redirect()
             ->route('customer.orders.status', $order)
             ->with('status', 'Terima kasih! Pesanan telah dikonfirmasi diterima.');
+    }
+
+    public function storeReview(Request $request, CustomerOrder $order): RedirectResponse
+    {
+        abort_unless($order->customer_id === auth()->id(), 403);
+        abort_unless($order->fulfillment_status === CustomerOrder::FULFILLMENT_COMPLETED, 422, 'Pesanan belum selesai.');
+        abort_if($order->review()->exists(), 422, 'Pesanan ini sudah diulas.');
+
+        $validated = $request->validate([
+            'rating' => ['required', 'integer', 'min:1', 'max:5'],
+            'comment' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        ProductReview::create([
+            'product_id' => $order->product_id,
+            'customer_id' => $order->customer_id,
+            'customer_order_id' => $order->id,
+            'rating' => $validated['rating'],
+            'comment' => $validated['comment'] ?? null,
+        ]);
+
+        return redirect()
+            ->route('customer.orders.status', $order)
+            ->with('status', 'Terima kasih atas ulasan Anda!');
     }
 
     private function abortIfUnavailable(Product $product): void

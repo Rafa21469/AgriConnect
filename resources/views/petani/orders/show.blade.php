@@ -1,13 +1,13 @@
 <x-app-layout>
-    <div class="min-h-screen bg-white px-4 py-8 text-slate-900 dark:bg-white dark:text-slate-900 sm:px-6 lg:px-8">
+    <div class="min-h-screen bg-slate-50 px-4 py-8 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 sm:px-6 lg:px-0 lg:py-0">
         <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 lg:flex-row">
             @include('petani.gapoktan._sidebar')
 
-            <main class="min-w-0 flex-1">
-                <div class="rounded-2xl bg-gradient-to-r from-emerald-700 via-green-600 to-emerald-500 p-6 text-white shadow-xl shadow-emerald-900/15">
-                    <a href="{{ route('petani.orders.index') }}" class="text-sm font-bold text-emerald-50 hover:text-white">← Kembali ke Daftar Pesanan</a>
-                    <h1 class="mt-4 text-3xl font-bold text-white">Pesanan #{{ $order->id }}</h1>
-                    <p class="mt-2 text-sm text-emerald-50">{{ $order->created_at->format('d M Y H:i') }}</p>
+            <main class="min-w-0 flex-1 lg:px-8 lg:py-8">
+                <div class="border-b border-slate-100 pb-5 dark:border-zinc-800">
+                    <a href="{{ route('petani.orders.index') }}" class="text-sm font-semibold text-slate-500 transition hover:text-emerald-600 dark:text-zinc-400">← Kembali ke Daftar Pesanan</a>
+                    <h1 class="mt-4 text-2xl font-bold text-slate-900 dark:text-zinc-100">Pesanan #{{ $order->id }}</h1>
+                    <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">{{ $order->created_at->format('d M Y H:i') }}</p>
                 </div>
 
                 @if (session('success'))

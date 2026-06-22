@@ -20,13 +20,27 @@
         @php
             $cameraIconPath = resource_path('icons/camera.svg');
         @endphp
-        <div x-data="{ preview: @js($user->avatarUrl()) }">
+        <div x-data="{ preview: @js($user->avatarUrl()), lightboxOpen: false }">
             <x-input-label value="Foto Profil" class="text-slate-700 dark:text-slate-700" />
             <div class="mt-2 flex items-center gap-4">
                 <div class="relative h-24 w-24 shrink-0">
                     <template x-if="preview">
-                        <img :src="preview" alt="Foto profil" class="h-24 w-24 rounded-full object-cover ring-2 ring-emerald-100">
+                        <button type="button" x-on:click="lightboxOpen = true" class="block h-24 w-24 cursor-zoom-in rounded-full focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2">
+                            <img :src="preview" alt="Foto profil" class="h-24 w-24 rounded-full object-cover ring-2 ring-emerald-100">
+                        </button>
                     </template>
+                    <div x-show="lightboxOpen" x-cloak x-transition.opacity
+                         x-on:keydown.escape.window="lightboxOpen = false"
+                         class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4"
+                         role="dialog" aria-modal="true" aria-label="Pratinjau foto profil">
+                        <button type="button" x-on:click="lightboxOpen = false" class="absolute inset-0 h-full w-full cursor-default" aria-label="Tutup pratinjau gambar"></button>
+                        <div class="relative z-10 max-h-full max-w-full">
+                            <img :src="preview" alt="Foto profil" class="h-[800px] w-[800px] max-h-[92vh] max-w-[92vw] rounded-xl object-contain">
+                            <button type="button" x-on:click="lightboxOpen = false" class="absolute -right-3 -top-3 grid h-10 w-10 place-items-center rounded-full bg-white text-slate-700 shadow-lg transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500" aria-label="Tutup">
+                                <span class="h-5 w-5 [&>svg]:h-5 [&>svg]:w-5">{!! file_get_contents(resource_path('icons/x.svg')) !!}</span>
+                            </button>
+                        </div>
+                    </div>
                     <template x-if="! preview">
                         <div class="grid h-24 w-24 place-items-center rounded-full bg-emerald-100 text-2xl font-bold text-emerald-700">
                             {{ strtoupper(mb_substr($user->name, 0, 1)) }}

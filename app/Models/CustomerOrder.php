@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class CustomerOrder extends Model
 {
@@ -110,6 +111,11 @@ class CustomerOrder extends Model
     public function gapoktan(): BelongsTo
     {
         return $this->belongsTo(Gapoktan::class);
+    }
+
+    public function review(): HasOne
+    {
+        return $this->hasOne(ProductReview::class);
     }
 
     public function statusLabel(): string

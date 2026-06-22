@@ -1,4 +1,5 @@
 import defaultTheme from 'tailwindcss/defaultTheme';
+import colors from 'tailwindcss/colors';
 import forms from '@tailwindcss/forms';
 
 /** @type {import('tailwindcss').Config} */
@@ -14,7 +15,14 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['Inter', ...defaultTheme.fontFamily.sans],
+            },
+            // Token warna semantik — sumber tunggal untuk peran warna.
+            // Pakai di kode baru (mis. bg-brand-600, text-price) agar tidak
+            // menyebar hex/hue mentah seperti pada view lama.
+            colors: {
+                brand: colors.emerald, // warna utama / aksi
+                price: colors.amber[600], // aksen harga (nilai barang)
             },
         },
     },

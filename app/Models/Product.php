@@ -6,6 +6,7 @@ use App\Models\CustomerOrder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
 
@@ -135,6 +136,11 @@ class Product extends Model
     public function gapoktan(): BelongsTo
     {
         return $this->belongsTo(Gapoktan::class);
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(ProductReview::class);
     }
 
     public function kategoriLabel(): string
