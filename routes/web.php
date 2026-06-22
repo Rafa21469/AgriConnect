@@ -14,6 +14,7 @@ use App\Http\Controllers\CustomerProductController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\GapoktanController;
 use App\Http\Controllers\GapoktanProductController;
+use App\Http\Controllers\HarvestPlanController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SupportController;
@@ -65,6 +66,9 @@ Route::middleware(['auth', 'verified', 'role.petani'])
     ->name('petani.')
     ->group(function () {
         Route::resource('products', ProductController::class);
+        Route::get('/harvest-plans/estimate', [HarvestPlanController::class, 'estimate'])->name('harvest-plans.estimate');
+        Route::resource('harvest-plans', HarvestPlanController::class);
+        Route::patch('/harvest-plans/{harvestPlan}/mark-harvested', [HarvestPlanController::class, 'markHarvested'])->name('harvest-plans.mark-harvested');
         Route::get('/gapoktan', [GapoktanController::class, 'index'])->name('gapoktan.index');
         Route::get('/gapoktan/create', [GapoktanController::class, 'create'])->name('gapoktan.create');
         Route::post('/gapoktan', [GapoktanController::class, 'store'])->name('gapoktan.store');

@@ -3,6 +3,7 @@
         ['label' => 'Beranda', 'icon' => 'house.svg', 'href' => route('petani.dashboard'), 'active' => request()->routeIs('petani.dashboard')],
         ['label' => 'Produk', 'icon' => 'package.svg', 'href' => route('petani.products.index'), 'active' => request()->routeIs('petani.products.index', 'petani.products.show', 'petani.products.edit')],
         ['label' => 'Tambah Produk', 'icon' => 'package-plus.svg', 'href' => route('petani.products.create'), 'active' => request()->routeIs('petani.products.create')],
+        ['label' => 'Rencana Panen', 'icon' => 'wheat.svg', 'href' => route('petani.harvest-plans.index'), 'active' => request()->routeIs('petani.harvest-plans.*')],
         ['label' => 'Pesanan', 'icon' => 'shopping-cart.svg', 'href' => route('petani.orders.index'), 'active' => request()->routeIs('petani.orders.*')],
         ['label' => 'Gapoktan', 'icon' => 'users.svg', 'href' => route('petani.gapoktan.index'), 'active' => request()->routeIs('petani.gapoktan.*')],
         ['label' => 'Produk Gapoktan', 'icon' => 'blocks.svg', 'href' => route('petani.gapoktan-products.index'), 'active' => request()->routeIs('petani.gapoktan-products.*')],
