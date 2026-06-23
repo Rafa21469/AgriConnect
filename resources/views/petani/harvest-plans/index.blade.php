@@ -3,7 +3,7 @@
         <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-4 py-5 sm:px-6 lg:flex-row lg:gap-0 lg:px-0 lg:py-0">
             @include('petani.gapoktan._sidebar')
 
-            <main class="min-w-0 flex-1 lg:px-8 lg:py-5">
+            <main class="min-w-0 flex-1 lg:px-8 lg:py-5" x-data="{ markOpen: false, markAction: null }">
             <div class="border-b border-slate-100 pb-5 dark:border-zinc-800">
                 <a href="{{ route('petani.dashboard') }}" class="text-sm font-semibold text-slate-500 transition hover:text-emerald-600 dark:text-zinc-400">← Kembali ke Beranda</a>
                 <div class="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -84,12 +84,9 @@
                                             <a href="{{ route('petani.harvest-plans.show', $harvestPlan) }}" class="rounded-lg border border-emerald-200 px-3 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50 dark:border-zinc-700 dark:text-emerald-400 dark:hover:bg-emerald-50">Detail</a>
                                             <a href="{{ route('petani.harvest-plans.edit', $harvestPlan) }}" class="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-bold text-white transition hover:bg-emerald-500">Edit</a>
                                             @if ($harvestPlan->status === \App\Models\HarvestPlan::STATUS_RENCANA)
-                                                <form method="POST" action="{{ route('petani.harvest-plans.mark-harvested', $harvestPlan) }}" class="flex items-center gap-2" onsubmit="return validateMarkHarvested(this)">
-                                                    @csrf
-                                                    @method('PATCH')
-                                                    <input type="number" name="volume_aktual_kg" min="0" step="0.01" placeholder="Volume (Kg)" required class="w-32 rounded-lg border-emerald-100 px-2 py-2 text-sm text-slate-900 shadow-sm focus:border-emerald-500 focus:ring-emerald-500">
-                                                    <button type="submit" class="rounded-lg bg-amber-500 px-3 py-2 text-sm font-bold text-white transition hover:bg-amber-400">Tandai Panen</button>
-                                                </form>
+                                                <button type="button"
+                                                        @click="markAction = '{{ route('petani.harvest-plans.mark-harvested', $harvestPlan) }}'; markOpen = true"
+                                                        class="rounded-lg bg-amber-500 px-3 py-2 text-sm font-bold text-white transition hover:bg-amber-400">Tandai Panen</button>
                                             @endif
                                             <form method="POST" action="{{ route('petani.harvest-plans.destroy', $harvestPlan) }}" onsubmit="return confirm('Hapus rencana panen ini?')">
                                                 @csrf
@@ -116,18 +113,40 @@
             <div class="mt-6">
                 {{ $harvestPlans->links() }}
             </div>
+
+            {{-- Modal: Tandai Hasil Panen --}}
+            <div x-show="markOpen" x-cloak x-transition.opacity
+                 @keydown.escape.window="markOpen = false"
+                 @click.self="markOpen = false"
+                 class="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" style="display: none;">
+                <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl dark:bg-zinc-900"
+                     x-show="markOpen" x-transition>
+                    <div class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-emerald-50 text-2xl dark:bg-emerald-500/10">🌾</div>
+                    <h3 class="mt-4 text-center text-lg font-bold text-slate-950 dark:text-zinc-50">Tandai Hasil Panen</h3>
+                    <p class="mt-1 text-center text-sm text-slate-500 dark:text-zinc-400">Masukkan volume panen yang benar-benar diperoleh.</p>
+
+                    <form method="POST" :action="markAction" class="mt-5">
+                        @csrf
+                        @method('PATCH')
+                        <label for="modal_volume_aktual_kg" class="text-sm font-semibold text-slate-700 dark:text-zinc-300">Volume aktual (Kg)</label>
+                        <input id="modal_volume_aktual_kg" type="number" name="volume_aktual_kg" min="0" step="0.01" required
+                               placeholder="Contoh: 120"
+                               class="mt-1 w-full rounded-lg border-emerald-100 px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-emerald-500 focus:ring-emerald-500">
+
+                        <div class="mt-6 flex gap-3">
+                            <button type="button" @click="markOpen = false"
+                                    class="flex-1 rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-50 dark:border-zinc-700 dark:text-zinc-300">
+                                Batal
+                            </button>
+                            <button type="submit"
+                                    class="flex-1 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500">
+                                Konfirmasi Panen
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
             </main>
         </div>
     </div>
-
-    <script>
-        function validateMarkHarvested(form) {
-            const input = form.querySelector('input[name="volume_aktual_kg"]');
-            if (!input.value || Number(input.value) < 0) {
-                alert('Masukkan volume panen aktual yang valid.');
-                return false;
-            }
-            return confirm('Tandai rencana ini sebagai sudah dipanen?');
-        }
-    </script>
 </x-app-layout>

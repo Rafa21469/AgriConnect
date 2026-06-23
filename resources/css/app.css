@@ -14,35 +14,39 @@ html { scrollbar-gutter: stable; }
    saat <html class="dark"> sehingga light mode = Tailwind murni (0 risiko).
    ========================================================= */
 html.dark {
-    /* Permukaan */
-    --surface-bg: #0f172a;       /* latar halaman & area "sunken" (slate-50) */
-    --surface: #1e293b;          /* kartu/panel (bg-white) */
-    --surface-raised: #334155;   /* elemen menonjol (slate-100) */
-    --surface-deep: #0b1220;     /* gradasi header paling gelap */
+    /* Permukaan — palet dark AgriConnect (eksak) */
+    --surface-bg: #323236;       /* latar halaman & area "sunken" (slate-50) */
+    --surface: #2E2E2E;          /* kartu/panel (bg-white) */
+    --surface-sidebar: #1E1E1E;  /* sidebar */
+    --surface-raised: #383838;   /* elemen menonjol (slate-100 / quick cards) */
+    --surface-deep: #1A1A1A;     /* gradasi header paling gelap */
 
     /* Teks */
-    --text-body: #e2e8f0;        /* teks body default */
-    --text-strong: #f1f5f9;      /* judul / teks tegas */
-    --text-muted: #cbd5e1;       /* teks sekunder */
-    --text-faint: #94a3b8;       /* teks tersier / hint */
-    --text-placeholder: #64748b; /* placeholder input */
+    --text-body: #A0A0A8;        /* teks body default (sekunder) */
+    --text-strong: #F5F5F5;      /* judul / teks tegas (primer) */
+    --text-muted: #C7C7CD;       /* teks sekunder */
+    --text-faint: #9E9E9E;       /* teks tersier / hint */
+    --text-placeholder: #616161; /* placeholder input */
     --text-on-dark: #ffffff;     /* teks hijau yang dipaksa putih */
-    --text-invert: #0f172a;      /* teks gelap di atas hover terang */
+    --text-invert: #1A1A1A;      /* teks gelap di atas hover terang */
 
     /* Garis */
-    --border: #334155;
+    --border: #404040;
 
-    /* Aksen lembut (chip / badge) */
-    --accent-soft: rgba(16, 185, 129, 0.16);
-    --amber-soft: rgba(245, 158, 11, 0.16);
-    --amber-text: #fcd34d;
-    --paid-soft: rgba(16, 185, 129, 0.18);
-    --paid-text: #6ee7b7;
+    /* Aksen — hijau primer #4CAF50, CTA amber #F59E0B */
+    --green: #4CAF50;
+    --green-link: #4CAF50;
+    --green-link-hover: #66BB6A;
+    --accent-soft: rgba(76, 175, 80, 0.12);
+    --amber-soft: rgba(245, 158, 11, 0.15);
+    --amber-text: #F59E0B;
+    --paid-soft: rgba(76, 175, 80, 0.15);
+    --paid-text: #66BB6A;
 
     /* Panel translucent (notifikasi/profil di beranda) */
-    --panel-translucent: rgba(255, 255, 255, 0.13);
-    --panel-translucent-hover: rgba(255, 255, 255, 0.22);
-    --panel-translucent-border: rgba(255, 255, 255, 0.2);
+    --panel-translucent: rgba(255, 255, 255, 0.08);
+    --panel-translucent-hover: rgba(255, 255, 255, 0.14);
+    --panel-translucent-border: rgba(255, 255, 255, 0.14);
 }
 
 /* =========================================================
@@ -50,7 +54,27 @@ html.dark {
    termasuk kelas dark:bg-white dll. yang sebelumnya memaksa terang.
    ========================================================= */
 html.dark body { background-color: var(--surface-bg); color: var(--text-body); }
-html.dark .bg-\[\#edf7f1\] { background-color: var(--surface-bg) !important; }
+html.dark .bg-\[\#edf7f1\],
+html.dark .bg-\[\#f6f4ee\] { background-color: var(--surface-bg) !important; }
+
+/* Tipografi dark: Plus Jakarta Sans (light mode tetap Inter, tak tersentuh) */
+html.dark body,
+html.dark input,
+html.dark select,
+html.dark textarea,
+html.dark button {
+    font-family: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Sidebar sedikit lebih gelap dari kartu (#2A2A2E vs #3D3D42) */
+html.dark aside .bg-white { background-color: var(--surface-sidebar) !important; }
+
+/* Tombol/aksen hijau primer -> #4CAF50 (badge, avatar, CTA bulat, dll.) */
+html.dark .bg-emerald-600 { background-color: var(--green) !important; }
+html.dark .bg-emerald-700 { background-color: #43A047 !important; }
+html.dark .bg-emerald-500 { background-color: #66BB6A !important; }
+html.dark .hover\:bg-emerald-500:hover { background-color: #5CB860 !important; }
+html.dark .hover\:bg-emerald-600:hover { background-color: var(--green) !important; }
 
 /* Permukaan */
 html.dark .bg-white { background-color: var(--surface) !important; }
@@ -179,3 +203,159 @@ html.dark .dash-home .paid-badge {
     background-image: none !important;
     color: var(--paid-text) !important;
 }
+
+/* =========================================================
+   REFINEMENT PALET DARK — customer panel
+   Hanya berlaku saat dark mode (html.dark). Light mode tidak tersentuh.
+   ========================================================= */
+
+/* ---------- SIDEBAR ---------- */
+/* Latar sidebar #1E1E1E (lebih gelap dari kartu) */
+html.dark aside .bg-white { background-color: var(--surface-sidebar) !important; }
+/* Garis bawah header sidebar 1px #2E2E2E */
+html.dark aside .border-slate-100 { border-color: #2E2E2E !important; }
+/* Item nonaktif: teks #9E9E9E (label mewarisi), ikon #616161 */
+html.dark aside nav a:not(.bg-emerald-50) { color: #9E9E9E !important; }
+html.dark aside nav a:not(.bg-emerald-50) .text-slate-400 { color: #616161 !important; }
+/* Hover item nonaktif: label -> #F5F5F5, ikon -> #9E9E9E */
+html.dark aside nav a:not(.bg-emerald-50):hover { background-color: rgba(255, 255, 255, 0.05) !important; color: #F5F5F5 !important; }
+html.dark aside nav a:not(.bg-emerald-50):hover .text-slate-400 { color: #9E9E9E !important; }
+/* Item aktif: bg rgba(76,175,80,0.12), garis kiri 3px #4CAF50, teks+ikon #4CAF50 */
+html.dark aside nav a.bg-emerald-50 {
+    background-color: rgba(76, 175, 80, 0.12) !important;
+    color: #4CAF50 !important;
+    border-left: 3px solid #4CAF50 !important;
+    padding-left: calc(1rem - 3px) !important; /* kompensasi lebar border agar ikon tetap sejajar */
+}
+html.dark aside nav a.bg-emerald-50 span,
+html.dark aside nav a.bg-emerald-50 svg { color: #4CAF50 !important; stroke: #4CAF50 !important; }
+
+/* ---------- BADGES & STATUS (pill rounded-full) ---------- */
+/* Berhasil / Lunas / Selesai (emerald) -> hijau #66BB6A */
+html.dark .rounded-full.bg-emerald-50 { background-color: rgba(76, 175, 80, 0.15) !important; color: #66BB6A !important; }
+/* Menunggu (amber) -> #F59E0B */
+html.dark .rounded-full.bg-amber-50 { background-color: rgba(245, 158, 11, 0.15) !important; color: #F59E0B !important; }
+/* Gagal (red) -> #EF5350 */
+html.dark .rounded-full.bg-red-50 { background-color: rgba(239, 83, 80, 0.15) !important; color: #EF5350 !important; }
+/* Dikirim / status biru (sky) -> #29B6F6 */
+html.dark .rounded-full.bg-sky-50 { background-color: rgba(41, 182, 246, 0.15) !important; color: #29B6F6 !important; }
+
+/* ---------- LINKS & INTERACTIVE TEXT ---------- */
+/* Link bergaya hijau (Lihat Status, Belanja Lagi, dll.) -> #4CAF50, hover #66BB6A */
+html.dark a.text-emerald-700,
+html.dark a.text-emerald-600,
+html.dark a.text-emerald-400 { color: var(--green-link) !important; }
+html.dark a.text-emerald-700:hover,
+html.dark a.text-emerald-600:hover,
+html.dark a.text-emerald-400:hover { color: var(--green-link-hover) !important; }
+/* "Kembali ke Beranda" (link slate) -> #9E9E9E, hover #F5F5F5 */
+html.dark a.text-slate-500 { color: #9E9E9E !important; }
+html.dark a.text-slate-500:hover { color: #F5F5F5 !important; }
+
+/* ---------- FORM INPUTS ---------- */
+/* Default: bg #2E2E2E, border #404040, teks #F5F5F5, placeholder #616161 */
+html.dark input,
+html.dark select,
+html.dark textarea {
+    background-color: #2E2E2E !important;
+    border-color: #404040 !important;
+    color: #F5F5F5 !important;
+}
+html.dark input::placeholder,
+html.dark textarea::placeholder { color: #616161 !important; }
+/* Fokus: border + ring HIJAU (bukan biru) */
+html.dark input:focus,
+html.dark select:focus,
+html.dark textarea:focus {
+    border-color: #4CAF50 !important;
+    box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.15) !important;
+    outline: none !important;
+    --tw-ring-color: rgba(76, 175, 80, 0.15) !important;
+}
+/* Label form -> #9E9E9E */
+html.dark label { color: #9E9E9E !important; }
+/* Tombol submit uppercase (mis. "Simpan") -> normal case + radius 8px */
+html.dark form button.uppercase { text-transform: none !important; border-radius: 8px !important; }
+
+/* ---------- CHAT PAGES (Agrivo AI & Customer Service) ---------- */
+/* Area pesan #262626 */
+html.dark #agrivo-messages,
+html.dark #cs-messages {
+    background-color: #262626 !important;
+    background-image: none !important;
+}
+/* Area input bawah #1E1E1E, border-top #404040 */
+html.dark #agrivo-form,
+html.dark #cs-form {
+    background-color: #1E1E1E !important;
+    border-top-color: #404040 !important;
+}
+/* Bubble AI/CS: bg rgba(76,175,80,0.1), border rgba(76,175,80,0.2), teks #F5F5F5 */
+html.dark #agrivo-messages .max-w-\[80\%\].bg-white,
+html.dark #cs-messages .max-w-\[80\%\].bg-white {
+    background-color: rgba(76, 175, 80, 0.1) !important;
+    border-color: rgba(76, 175, 80, 0.2) !important;
+    color: #F5F5F5 !important;
+}
+/* Bubble user: bg #2E2E2E, teks #F5F5F5 */
+html.dark #agrivo-messages .max-w-\[80\%\].bg-emerald-600,
+html.dark #cs-messages .max-w-\[80\%\].bg-emerald-600 {
+    background-color: #2E2E2E !important;
+    color: #F5F5F5 !important;
+}
+/* Tombol "Kirim" radius 8px (warna hijau sudah dari aturan bg-emerald-600) */
+html.dark #agrivo-form button,
+html.dark #cs-form button { border-radius: 8px !important; }
+/* Quick topic cards: bg #383838, border #4A4A50, teks #F5F5F5, hover border #4CAF50 */
+html.dark [data-agrivo-prompt] {
+    background-color: #383838 !important;
+    border-color: #4A4A50 !important;
+    color: #F5F5F5 !important;
+}
+html.dark [data-agrivo-prompt]:hover { border-color: #4CAF50 !important; background-color: #404040 !important; }
+
+/* ---------- CARD SURFACES (global) ---------- */
+/* Card bg #2E2E2E + border #404040 sudah via --surface/--border.
+   Hover border -> #4CAF50 */
+html.dark .hover\:border-emerald-300:hover { border-color: #4CAF50 !important; }
+html.dark article.group:hover { border-color: #4CAF50 !important; }
+
+/* ---------- DIVIDERS ---------- */
+html.dark hr { border-color: #2E2E2E !important; }
+
+/* ---------- SHADOWS: selalu hitam, tanpa shadow berwarna ---------- */
+html.dark [class*="shadow-emerald"],
+html.dark [class*="shadow-slate"],
+html.dark [class*="shadow-black"] { --tw-shadow-color: rgba(0, 0, 0, 0.4) !important; }
+
+/* ---------- DASHBOARD: ikon stat card (per kartu) ---------- */
+/* Urutan kartu: 1) Pesanan, 2) Favorit, 3) Total Belanja */
+html.dark .dash-home .md\:grid-cols-3 > :nth-child(1) .text-emerald-700 { color: #4CAF50 !important; }
+html.dark .dash-home .md\:grid-cols-3 > :nth-child(2) .text-emerald-700 { color: #F59E0B !important; }
+html.dark .dash-home .md\:grid-cols-3 > :nth-child(3) .text-emerald-700 { color: #29B6F6 !important; }
+
+/* ---------- DASHBOARD: promo card (kanan) ---------- */
+html.dark .dash-home .bg-gradient-to-br.from-emerald-600 {
+    background-image: linear-gradient(135deg, #1B5E35, #2D6A4F) !important;
+}
+html.dark .dash-home .bg-gradient-to-br.from-emerald-600 h2 { color: #FFFFFF !important; }
+html.dark .dash-home .bg-gradient-to-br.from-emerald-600 .text-emerald-50 { color: rgba(255, 255, 255, 0.75) !important; }
+
+/* ---------- DASHBOARD: ikon kartu kategori ---------- */
+html.dark .dash-home .home-cat .text-emerald-700 { color: #4CAF50 !important; }
+
+/* =========================================================
+   PANEL PETANI — samakan dengan beranda customer
+   (sidebar aktif & promo card sudah tercakup aturan generik di atas:
+    `aside nav a.bg-emerald-50` dan `.bg-gradient-to-br.from-emerald-600`)
+   ========================================================= */
+/* Ikon stat card petani (#statistik): 1) Produk Aktif 2) Pesanan Baru
+   3) Total Penjualan 4) Rating Toko */
+html.dark .dash-home #statistik > :nth-child(1) .text-emerald-700 { color: #4CAF50 !important; }
+html.dark .dash-home #statistik > :nth-child(2) .text-emerald-700 { color: #F59E0B !important; }
+html.dark .dash-home #statistik > :nth-child(3) .text-emerald-700 { color: #29B6F6 !important; }
+html.dark .dash-home #statistik > :nth-child(4) .text-emerald-700 { color: #F59E0B !important; }
+
+/* Ikon kartu kategori petani (kartu .bg-slate-50 di "Etalase Produk").
+   Juga mencakup kartu kategori customer secara aman (warna sama). */
+html.dark .dash-home .bg-slate-50 .text-emerald-700 { color: #4CAF50 !important; }

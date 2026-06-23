@@ -9,7 +9,7 @@
 
             <main class="min-w-0 flex-1 lg:px-8 lg:py-5">
                 <section class="border-b border-slate-100 pb-5 dark:border-slate-100">
-                    <p class="text-sm font-bold uppercase text-emerald-100">Bantuan</p>
+                    <p class="text-sm font-bold uppercase text-slate-900 dark:text-slate-100">Bantuan</p>
                     <h1 class="mt-2 text-2xl font-bold text-slate-900 dark:text-slate-900">Customer Service</h1>
                     <p class="mt-1 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-500">
                         Sampaikan laporan, kendala, atau pertanyaan Anda. Tim admin AgriConnect akan membalas di sini.
