@@ -105,6 +105,52 @@
             <x-input-error class="mt-2" :messages="$errors->get('no_hp')" />
         </div>
 
+        <div class="grid gap-5 md:grid-cols-2">
+            <div>
+                <x-input-label for="provinsi" value="Provinsi" class="text-slate-700 dark:text-slate-700" />
+                <select id="provinsi" name="provinsi" class="mt-1 block w-full rounded-xl border-emerald-100 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
+                    <option value="">Pilih provinsi</option>
+                </select>
+                <x-input-error class="mt-2" :messages="$errors->get('provinsi')" />
+            </div>
+
+            <div>
+                <x-input-label for="kabupaten_kota" value="Kabupaten / Kota" class="text-slate-700 dark:text-slate-700" />
+                <select id="kabupaten_kota" name="kabupaten_kota" class="mt-1 block w-full rounded-xl border-emerald-100 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
+                    <option value="">Pilih kabupaten/kota</option>
+                </select>
+                <x-input-error class="mt-2" :messages="$errors->get('kabupaten_kota')" />
+            </div>
+
+            <div>
+                <x-input-label for="kecamatan" value="Kecamatan" class="text-slate-700 dark:text-slate-700" />
+                <select id="kecamatan" name="kecamatan" class="mt-1 block w-full rounded-xl border-emerald-100 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
+                    <option value="">Pilih kecamatan</option>
+                </select>
+                <x-input-error class="mt-2" :messages="$errors->get('kecamatan')" />
+            </div>
+
+            <div>
+                <x-input-label for="desa_kelurahan" value="Desa / Kelurahan" class="text-slate-700 dark:text-slate-700" />
+                <select id="desa_kelurahan" name="desa_kelurahan" class="mt-1 block w-full rounded-xl border-emerald-100 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
+                    <option value="">Pilih desa/kelurahan</option>
+                </select>
+                <x-input-error class="mt-2" :messages="$errors->get('desa_kelurahan')" />
+            </div>
+
+            <div class="md:col-span-2">
+                <x-input-label for="alamat_lengkap" value="Alamat Lengkap" class="text-slate-700 dark:text-slate-700" />
+                <textarea id="alamat_lengkap" name="alamat_lengkap" class="mt-1 block min-h-24 w-full rounded-xl border-emerald-100 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20" autocomplete="street-address" placeholder="Tulis alamat lengkap">{{ old('alamat_lengkap', $user->alamat_lengkap) }}</textarea>
+                <x-input-error class="mt-2" :messages="$errors->get('alamat_lengkap')" />
+            </div>
+
+            <div>
+                <x-input-label for="kode_pos" value="Kode Pos" class="text-slate-700 dark:text-slate-700" />
+                <x-text-input id="kode_pos" name="kode_pos" type="text" class="mt-1 block w-full rounded-xl border-emerald-100 bg-white text-slate-900 focus:border-emerald-500 focus:ring-emerald-500" :value="old('kode_pos', $user->kode_pos)" autocomplete="postal-code" placeholder="Kode pos" />
+                <x-input-error class="mt-2" :messages="$errors->get('kode_pos')" />
+            </div>
+        </div>
+
         <div class="flex items-center gap-4">
             <button type="submit" class="inline-flex items-center rounded-xl border border-transparent bg-emerald-600 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white opacity-70 shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500 hover:opacity-100 focus:bg-emerald-500 focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 active:bg-emerald-700">
                 Simpan
@@ -121,4 +167,106 @@
             @endif
         </div>
     </form>
+
+    <script>
+        // Cascading wilayah Indonesia (provinsi -> kab/kota -> kecamatan -> desa),
+        // sama seperti form register, lewat proxy WilayahController.
+        (function () {
+            const provinceSelect = document.getElementById('provinsi');
+            const citySelect = document.getElementById('kabupaten_kota');
+            const districtSelect = document.getElementById('kecamatan');
+            const villageSelect = document.getElementById('desa_kelurahan');
+
+            const currentProvince = @json(old('provinsi', $user->provinsi));
+            const currentCity = @json(old('kabupaten_kota', $user->kabupaten_kota));
+            const currentDistrict = @json(old('kecamatan', $user->kecamatan));
+            const currentVillage = @json(old('desa_kelurahan', $user->desa_kelurahan));
+
+            function placeholderFor(select) {
+                if (select === provinceSelect) return 'Pilih provinsi';
+                if (select === citySelect) return 'Pilih kabupaten/kota';
+                if (select === districtSelect) return 'Pilih kecamatan';
+                return 'Pilih desa/kelurahan';
+            }
+
+            function populateSelect(select, items, selectedName) {
+                select.innerHTML = '';
+                const placeholder = document.createElement('option');
+                placeholder.value = '';
+                placeholder.textContent = placeholderFor(select);
+                select.appendChild(placeholder);
+
+                items.forEach(item => {
+                    const option = document.createElement('option');
+                    option.value = item.name;
+                    option.dataset.id = item.id;
+                    option.textContent = item.name;
+                    if (item.name === selectedName) {
+                        option.selected = true;
+                    }
+                    select.appendChild(option);
+                });
+            }
+
+            async function fetchJson(url) {
+                try {
+                    const response = await fetch(url, { headers: { Accept: 'application/json' } });
+                    if (!response.ok) return [];
+                    return await response.json();
+                } catch (e) {
+                    return [];
+                }
+            }
+
+            function selectedIdOf(select) {
+                const option = select.options[select.selectedIndex];
+                return option ? option.dataset.id : undefined;
+            }
+
+            async function loadProvinces() {
+                const provinces = await fetchJson('{{ route('wilayah.provinces') }}');
+                populateSelect(provinceSelect, provinces, currentProvince);
+            }
+
+            async function loadCities() {
+                const provinceId = selectedIdOf(provinceSelect);
+                const cities = provinceId ? await fetchJson(`/wilayah/regencies/${provinceId}`) : [];
+                populateSelect(citySelect, cities, provinceSelect.value === currentProvince ? currentCity : null);
+            }
+
+            async function loadDistricts() {
+                const cityId = selectedIdOf(citySelect);
+                const districts = cityId ? await fetchJson(`/wilayah/districts/${cityId}`) : [];
+                populateSelect(districtSelect, districts, provinceSelect.value === currentProvince && citySelect.value === currentCity ? currentDistrict : null);
+            }
+
+            async function loadVillages() {
+                const districtId = selectedIdOf(districtSelect);
+                const villages = districtId ? await fetchJson(`/wilayah/villages/${districtId}`) : [];
+                populateSelect(villageSelect, villages, provinceSelect.value === currentProvince && citySelect.value === currentCity && districtSelect.value === currentDistrict ? currentVillage : null);
+            }
+
+            provinceSelect.addEventListener('change', async () => {
+                await loadCities();
+                await loadDistricts();
+                await loadVillages();
+            });
+
+            citySelect.addEventListener('change', async () => {
+                await loadDistricts();
+                await loadVillages();
+            });
+
+            districtSelect.addEventListener('change', async () => {
+                await loadVillages();
+            });
+
+            document.addEventListener('DOMContentLoaded', async () => {
+                await loadProvinces();
+                await loadCities();
+                await loadDistricts();
+                await loadVillages();
+            });
+        })();
+    </script>
 </section>

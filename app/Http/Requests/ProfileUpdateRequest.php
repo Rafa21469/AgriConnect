@@ -27,6 +27,12 @@ class ProfileUpdateRequest extends FormRequest
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
             'no_hp' => ['nullable', 'string', 'max:20'],
+            'provinsi' => ['nullable', 'string', 'max:100'],
+            'kabupaten_kota' => ['nullable', 'string', 'max:100'],
+            'kecamatan' => ['nullable', 'string', 'max:100'],
+            'desa_kelurahan' => ['nullable', 'string', 'max:100'],
+            'alamat_lengkap' => ['nullable', 'string', 'max:1000'],
+            'kode_pos' => ['nullable', 'string', 'max:10'],
             'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
         ];
     }

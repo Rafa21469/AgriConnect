@@ -81,11 +81,6 @@
                     <label for="provinsi" class="block text-sm font-bold text-slate-700">Provinsi</label>
                     <select id="provinsi" name="provinsi" class="mt-2 block w-full rounded-xl border-emerald-100 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-sm shadow-emerald-900/5 transition focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
                         <option value="">Pilih provinsi</option>
-                        <option value="DKI Jakarta" {{ old('provinsi') == 'DKI Jakarta' ? 'selected' : '' }}>DKI Jakarta</option>
-                        <option value="Jawa Barat" {{ old('provinsi') == 'Jawa Barat' ? 'selected' : '' }}>Jawa Barat</option>
-                        <option value="Jawa Tengah" {{ old('provinsi') == 'Jawa Tengah' ? 'selected' : '' }}>Jawa Tengah</option>
-                        <option value="Jawa Timur" {{ old('provinsi') == 'Jawa Timur' ? 'selected' : '' }}>Jawa Timur</option>
-                        <option value="Daerah Istimewa Yogyakarta" {{ old('provinsi') == 'Daerah Istimewa Yogyakarta' ? 'selected' : '' }}>Daerah Istimewa Yogyakarta</option>
                     </select>
                     <x-input-error :messages="$errors->get('provinsi')" class="mt-2" />
                 </div>
@@ -176,59 +171,9 @@
     </div>
 
     <script>
-        const regionData = {
-            'DKI Jakarta': {
-                'Jakarta Selatan': {
-                    'Kebayoran Baru': ['Gandaria Selatan', 'Pulo'],
-                    'Cilandak': ['Lebak Bulus', 'Pondok Labu']
-                },
-                'Jakarta Pusat': {
-                    'Gambir': ['Cideng', 'Petojo Selatan'],
-                    'Tanah Abang': ['Bendungan Hilir', 'Kebon Kacang']
-                }
-            },
-            'Jawa Barat': {
-                'Bandung': {
-                    'Coblong': ['Dago', 'Lebakgede'],
-                    'Sukajadi': ['Pasteur', 'Cidadap']
-                },
-                'Bekasi': {
-                    'Bekasi Selatan': ['Jatiasih', 'Marga Mulya'],
-                    'Bekasi Timur': ['Bantar Gebang', 'Rawalumbu']
-                }
-            },
-            'Jawa Tengah': {
-                'Semarang': {
-                    'Semarang Tengah': ['Kedungmundu', 'Peterongan'],
-                    'Gajahmungkur': ['Metro', 'Sambiroto']
-                },
-                'Surakarta': {
-                    'Banjarsari': ['Jagalan', 'Jayengan'],
-                    'Laweyan': ['Kleco', 'Sumber']
-                }
-            },
-            'Jawa Timur': {
-                'Surabaya': {
-                    'Wonokromo': ['Rungkut Kidul', 'Bubutan'],
-                    'Tambaksari': ['Jambangan', 'Gayungan']
-                },
-                'Malang': {
-                    'Blimbing': ['Kauman', 'Sukun'],
-                    'Klojen': ['Kauman', 'Klojen']
-                }
-            },
-            'Daerah Istimewa Yogyakarta': {
-                'Yogyakarta': {
-                    'Jetis': ['Sendang', 'Tegal Panggung'],
-                    'Danurejan': ['Prawirodirjan', 'Suryatmajan']
-                },
-                'Bantul': {
-                    'Sewon': ['Wirokerten', 'Tempel'],
-                    'Banguntapan': ['Banguntapan', 'Margorejo']
-                }
-            }
-        };
-
+        // Data wilayah Indonesia (provinsi -> kab/kota -> kecamatan -> desa) diambil
+        // dari API emsifa lewat proxy backend (lihat WilayahController), bukan hardcode,
+        // supaya mencakup seluruh wilayah Indonesia.
         const provinceSelect = document.getElementById('provinsi');
         const citySelect = document.getElementById('kabupaten_kota');
         const districtSelect = document.getElementById('kecamatan');
@@ -239,66 +184,94 @@
         const oldDistrict = @json(old('kecamatan'));
         const oldVillage = @json(old('desa_kelurahan'));
 
-        function populateSelect(select, values, selectedValue) {
-            const placeholder = select.querySelector('option[value=""]');
-            select.innerHTML = '';
-            select.appendChild(placeholder || document.createElement('option'));
-            if (!placeholder) {
-                select.firstChild.value = '';
-                select.firstChild.textContent = select === citySelect ? 'Pilih kabupaten/kota' : select === districtSelect ? 'Pilih kecamatan' : 'Pilih desa/kelurahan';
-            }
+        function placeholderFor(select) {
+            if (select === citySelect) return 'Pilih kabupaten/kota';
+            if (select === districtSelect) return 'Pilih kecamatan';
+            return 'Pilih desa/kelurahan';
+        }
 
-            values.forEach(value => {
+        function resetSelect(select, placeholder) {
+            select.innerHTML = '';
+            const option = document.createElement('option');
+            option.value = '';
+            option.textContent = placeholder;
+            select.appendChild(option);
+        }
+
+        function populateSelect(select, items, selectedName) {
+            const placeholder = select === provinceSelect ? 'Pilih provinsi' : placeholderFor(select);
+            resetSelect(select, placeholder);
+
+            items.forEach(item => {
                 const option = document.createElement('option');
-                option.value = value;
-                option.textContent = value;
-                if (value === selectedValue) {
+                option.value = item.name;
+                option.dataset.id = item.id;
+                option.textContent = item.name;
+                if (item.name === selectedName) {
                     option.selected = true;
                 }
                 select.appendChild(option);
             });
         }
 
-        function updateCities() {
-            const province = provinceSelect.value;
-            const cities = province && regionData[province] ? Object.keys(regionData[province]) : [];
-            populateSelect(citySelect, cities, province === oldProvince ? oldCity : null);
+        async function fetchJson(url) {
+            try {
+                const response = await fetch(url, { headers: { Accept: 'application/json' } });
+                if (!response.ok) return [];
+                return await response.json();
+            } catch (e) {
+                return [];
+            }
         }
 
-        function updateDistricts() {
-            const province = provinceSelect.value;
-            const city = citySelect.value;
-            const districts = province && city && regionData[province] && regionData[province][city] ? Object.keys(regionData[province][city]) : [];
-            populateSelect(districtSelect, districts, province === oldProvince && city === oldCity ? oldDistrict : null);
+        function selectedIdOf(select) {
+            const option = select.options[select.selectedIndex];
+            return option ? option.dataset.id : undefined;
         }
 
-        function updateVillages() {
-            const province = provinceSelect.value;
-            const city = citySelect.value;
-            const district = districtSelect.value;
-            const villages = province && city && district && regionData[province] && regionData[province][city] && regionData[province][city][district] ? regionData[province][city][district] : [];
-            populateSelect(villageSelect, villages, province === oldProvince && city === oldCity && district === oldDistrict ? oldVillage : null);
+        async function loadProvinces() {
+            const provinces = await fetchJson('{{ route('wilayah.provinces') }}');
+            populateSelect(provinceSelect, provinces, oldProvince);
         }
 
-        provinceSelect.addEventListener('change', () => {
-            updateCities();
-            updateDistricts();
-            updateVillages();
+        async function loadCities() {
+            const provinceId = selectedIdOf(provinceSelect);
+            const cities = provinceId ? await fetchJson(`/wilayah/regencies/${provinceId}`) : [];
+            populateSelect(citySelect, cities, provinceSelect.value === oldProvince ? oldCity : null);
+        }
+
+        async function loadDistricts() {
+            const cityId = selectedIdOf(citySelect);
+            const districts = cityId ? await fetchJson(`/wilayah/districts/${cityId}`) : [];
+            populateSelect(districtSelect, districts, provinceSelect.value === oldProvince && citySelect.value === oldCity ? oldDistrict : null);
+        }
+
+        async function loadVillages() {
+            const districtId = selectedIdOf(districtSelect);
+            const villages = districtId ? await fetchJson(`/wilayah/villages/${districtId}`) : [];
+            populateSelect(villageSelect, villages, provinceSelect.value === oldProvince && citySelect.value === oldCity && districtSelect.value === oldDistrict ? oldVillage : null);
+        }
+
+        provinceSelect.addEventListener('change', async () => {
+            await loadCities();
+            await loadDistricts();
+            await loadVillages();
         });
 
-        citySelect.addEventListener('change', () => {
-            updateDistricts();
-            updateVillages();
+        citySelect.addEventListener('change', async () => {
+            await loadDistricts();
+            await loadVillages();
         });
 
-        districtSelect.addEventListener('change', () => {
-            updateVillages();
+        districtSelect.addEventListener('change', async () => {
+            await loadVillages();
         });
 
-        document.addEventListener('DOMContentLoaded', () => {
-            updateCities();
-            updateDistricts();
-            updateVillages();
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadProvinces();
+            await loadCities();
+            await loadDistricts();
+            await loadVillages();
         });
     </script>
 </x-guest-layout>

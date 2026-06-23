@@ -18,6 +18,7 @@ use App\Http\Controllers\HarvestPlanController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SupportController;
+use App\Http\Controllers\WilayahController;
 use App\Models\Product;
 use Illuminate\Support\Facades\Route;
 
@@ -150,6 +151,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+// Data wilayah Indonesia (provinsi/kab-kota/kecamatan/desa) untuk form register & profil.
+// Diakses tanpa login karena dipakai di halaman register.
+Route::prefix('wilayah')->name('wilayah.')->group(function () {
+    Route::get('/provinces', [WilayahController::class, 'provinces'])->name('provinces');
+    Route::get('/regencies/{provinceId}', [WilayahController::class, 'regencies'])->name('regencies');
+    Route::get('/districts/{regencyId}', [WilayahController::class, 'districts'])->name('districts');
+    Route::get('/villages/{districtId}', [WilayahController::class, 'villages'])->name('villages');
 });
 
 require __DIR__.'/auth.php';

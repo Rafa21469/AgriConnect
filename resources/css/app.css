@@ -7,6 +7,10 @@
 /* Cadangkan ruang scrollbar agar lebar layout tidak berubah antar halaman */
 html { scrollbar-gutter: stable; }
 
+/* Sidebar nav punya scroll sendiri — reserve gutter-nya juga agar membuka
+   submenu tidak menggeser isi nav saat scrollbar internal muncul. */
+aside nav { scrollbar-gutter: stable; }
+
 /* =========================================================
    DESIGN TOKENS — DARK MODE
    Satu sumber kebenaran untuk palet gelap. Ubah nilai di sini,
