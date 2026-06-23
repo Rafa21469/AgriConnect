@@ -11,6 +11,17 @@ html { scrollbar-gutter: stable; }
    submenu tidak menggeser isi nav saat scrollbar internal muncul. */
 aside nav { scrollbar-gutter: stable; }
 
+/* Submenu accordion (mis. Gapoktan) — animasi via max-height (unit tetap,
+   bukan grid-template-rows:fr) supaya tidak jitter saat item di dalamnya
+   di-hover. Class .is-open dirender langsung dari server saat halaman
+   aktif, sehingga tidak ada "pop" saat Alpine baru boot. */
+.submenu-collapse {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 220ms ease;
+}
+.submenu-collapse.is-open { max-height: 16rem; }
+
 /* =========================================================
    DESIGN TOKENS — DARK MODE
    Satu sumber kebenaran untuk palet gelap. Ubah nilai di sini,
