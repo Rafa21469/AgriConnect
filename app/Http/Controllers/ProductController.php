@@ -105,6 +105,7 @@ class ProductController extends Controller
             'nama_produk' => ['required', 'string', 'max:255'],
             'harga' => ['required', 'numeric', 'min:0'],
             'stok' => ['required', 'numeric', 'min:0'],
+            'berat_gram' => ['required', 'integer', 'min:1', 'max:1000000'],
             'kategori' => ['required', Rule::in(array_keys(Product::CATEGORIES))],
             'deskripsi' => ['nullable', 'string'],
             'gambar' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:2048'],

@@ -1,5 +1,5 @@
 <x-app-layout>
-    <div class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-50 dark:text-slate-900">
+    <div class="min-h-screen bg-[#f6f4ee] text-slate-900 dark:bg-slate-50 dark:text-slate-900">
         <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-4 py-5 sm:px-6 lg:flex-row lg:gap-0 lg:px-0 lg:py-0">
             @include(auth()->user()->isPetani() ? 'petani.gapoktan._sidebar' : 'customer._sidebar')
 

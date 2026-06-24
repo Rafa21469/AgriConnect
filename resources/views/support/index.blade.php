@@ -1,5 +1,5 @@
 <x-app-layout>
-    <div class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-50 dark:text-slate-900">
+    <div class="min-h-screen bg-[#f6f4ee] text-slate-900 dark:bg-slate-50 dark:text-slate-900">
         <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-4 py-5 sm:px-6 lg:flex-row lg:gap-0 lg:px-0 lg:py-0">
             @if (auth()->user()->isPetani())
                 @include('petani.gapoktan._sidebar')
@@ -38,16 +38,16 @@
 
                     <form id="cs-form" class="border-t border-emerald-100 bg-white p-4" data-last-id="{{ $messages->last()->id ?? 0 }}">
                         @csrf
-                        <div class="flex flex-col gap-3 sm:flex-row">
+                        <div class="relative">
                             <input
                                 id="cs-input"
                                 type="text"
-                                class="min-h-12 flex-1 rounded-xl border-emerald-100 bg-white px-4 py-3 text-sm text-slate-950 shadow-sm shadow-emerald-900/5 transition placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
-                                placeholder="Tulis pesan untuk Customer Service..."
+                                class="min-h-12 w-full appearance-none rounded-full border-emerald-100 bg-white py-3 pl-4 pr-14 text-sm text-slate-950 shadow-sm shadow-emerald-900/5 transition [color-scheme:light] placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                                placeholder="Tulis pesan..."
                                 autocomplete="off"
                             >
-                            <button type="submit" class="inline-flex min-h-12 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 disabled:opacity-60">
-                                Kirim
+                            <button type="submit" id="cs-send" aria-label="Kirim" title="Kirim" class="absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 appearance-none place-items-center rounded-full border border-emerald-200 bg-white text-emerald-600 shadow-sm transition [color-scheme:light] focus:outline-none focus:ring-2 focus:ring-emerald-500/40 disabled:opacity-60">
+                                <span class="h-4 w-4 [&>svg]:h-4 [&>svg]:w-4">{!! file_get_contents(resource_path('icons/send.svg')) !!}</span>
                             </button>
                         </div>
                     </form>
@@ -67,6 +67,20 @@
             if (!form || !input || !messages) {
                 return;
             }
+
+            function updateSendButtonState() {
+                if (!submitButton) return;
+                const active = input.value.trim().length > 0 || document.activeElement === input;
+                submitButton.classList.toggle('bg-emerald-600', active);
+                submitButton.classList.toggle('text-white', active);
+                submitButton.classList.toggle('border-emerald-200', !active);
+                submitButton.classList.toggle('bg-white', !active);
+                submitButton.classList.toggle('text-emerald-600', !active);
+            }
+
+            input.addEventListener('input', updateSendButtonState);
+            input.addEventListener('focus', updateSendButtonState);
+            input.addEventListener('blur', updateSendButtonState);
 
             let lastId = parseInt(form.dataset.lastId || '0', 10);
 
@@ -138,6 +152,7 @@
                 if (!body) return;
 
                 input.value = '';
+                updateSendButtonState();
                 input.disabled = true;
                 if (submitButton) submitButton.disabled = true;
 

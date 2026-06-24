@@ -1,5 +1,5 @@
 <x-app-layout>
-    <div class="min-h-screen bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100">
+    <div class="min-h-screen bg-[#f6f4ee] text-slate-900 dark:bg-zinc-950 dark:text-zinc-100">
         <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-4 py-5 sm:px-6 lg:flex-row lg:gap-0 lg:px-0 lg:py-0">
             @include('petani.gapoktan._sidebar')
 
@@ -42,6 +42,14 @@
                     </div>
 
                     <div class="space-y-5">
+                        <div class="rounded-2xl border border-emerald-100 bg-white p-6 shadow-xl shadow-emerald-900/10 dark:border-zinc-800 dark:bg-zinc-900">
+                            <h2 class="text-lg font-bold text-slate-950">Grup Chat Gapoktan</h2>
+                            <p class="mt-1 text-sm text-slate-500">Diskusi bersama seluruh anggota gapoktan.</p>
+                            <a href="{{ route('petani.gapoktan.chat', $gapoktan) }}" class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500">
+                                💬 Buka Grup Chat
+                            </a>
+                        </div>
+
                         @if ($currentMember->role === \App\Models\GapoktanMember::ROLE_KETUA)
                             <div class="rounded-2xl border border-emerald-100 bg-white p-6 shadow-xl shadow-emerald-900/10 dark:border-zinc-800 dark:bg-zinc-900">
                                 <h2 class="text-lg font-bold text-slate-950">Tambah Anggota</h2>
@@ -77,6 +85,45 @@
                         </div>
                     </div>
                 </section>
+
+                @if ($currentMember->role === \App\Models\GapoktanMember::ROLE_KETUA && $pendingMembers->isNotEmpty())
+                    <section class="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-6 shadow-xl shadow-amber-900/10">
+                        <h2 class="text-xl font-bold text-slate-950">Permintaan Bergabung</h2>
+                        <div class="mt-5 overflow-x-auto">
+                            <table class="min-w-full divide-y divide-amber-200">
+                                <thead>
+                                    <tr>
+                                        <th class="px-5 py-3 text-left text-xs font-bold uppercase text-amber-800">Nama</th>
+                                        <th class="px-5 py-3 text-left text-xs font-bold uppercase text-amber-800">Email</th>
+                                        <th class="px-5 py-3 text-left text-xs font-bold uppercase text-amber-800">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-amber-200">
+                                    @foreach ($pendingMembers as $pending)
+                                        <tr>
+                                            <td class="px-5 py-4 font-bold text-slate-950">{{ $pending->user?->name ?? 'User tidak ditemukan' }}</td>
+                                            <td class="px-5 py-4 text-sm text-slate-500">{{ $pending->user?->email ?? '-' }}</td>
+                                            <td class="px-5 py-4">
+                                                <div class="flex gap-2">
+                                                    <form method="POST" action="{{ route('petani.gapoktan.members.approve', [$gapoktan, $pending]) }}">
+                                                        @csrf
+                                                        @method('PATCH')
+                                                        <button type="submit" class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-500">Setujui</button>
+                                                    </form>
+                                                    <form method="POST" action="{{ route('petani.gapoktan.members.reject', [$gapoktan, $pending]) }}" onsubmit="return confirm('Tolak permintaan bergabung ini?')">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-red-500">Tolak</button>
+                                                    </form>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                @endif
 
                 <section class="mt-6 rounded-2xl border border-emerald-100 bg-white p-6 shadow-xl shadow-emerald-900/10 dark:border-zinc-800 dark:bg-zinc-900">
                     <h2 class="text-xl font-bold text-slate-950">Anggota Gapoktan</h2>

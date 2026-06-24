@@ -13,9 +13,25 @@
     @endphp
 
     <div
-        x-data="{ showProductImage: false }"
+        x-data="{
+            showProductImage: false,
+            shippingOptions: {{ Js::from($shippingOptions) }},
+            selectedShipping: '{{ $shippingOptions[0]['code'] ?? '' }}',
+            subtotal: {{ (int) round($subtotal) }},
+            serviceFee: {{ (int) round($serviceFee) }},
+            get shippingCost() {
+                const option = this.shippingOptions.find((o) => o.code === this.selectedShipping);
+                return option ? option.cost : 0;
+            },
+            get grandTotal() {
+                return this.subtotal + this.serviceFee + this.shippingCost;
+            },
+            formatRupiah(value) {
+                return 'Rp ' + Number(value).toLocaleString('id-ID');
+            },
+        }"
         x-on:keydown.escape.window="showProductImage = false"
-        class="min-h-screen bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100"
+        class="min-h-screen bg-[#f6f4ee] text-slate-900 dark:bg-zinc-950 dark:text-zinc-100"
     >
         <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-4 py-5 sm:px-6 lg:flex-row lg:gap-0 lg:px-0 lg:py-0">
             @include('customer._sidebar')
@@ -173,14 +189,30 @@
                                         <p class="mt-2 text-sm font-semibold text-red-600">{{ $message }}</p>
                                     @enderror
                                 </div>
-                                <div>
-                                    <label for="metode_pengiriman" class="text-sm font-bold text-slate-700 dark:text-zinc-300">Metode Pengiriman</label>
-                                    <select id="metode_pengiriman" name="metode_pengiriman" class="mt-2 w-full rounded-xl border-slate-200 bg-white text-slate-950 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50">
-                                        @foreach (['Diantar penjual', 'Ambil di lokasi penjual', 'Kurir lokal'] as $shippingMethod)
-                                            <option @selected(old('metode_pengiriman', 'Diantar penjual') === $shippingMethod)>{{ $shippingMethod }}</option>
-                                        @endforeach
-                                    </select>
-                                    @error('metode_pengiriman')
+                                <div class="md:col-span-2">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <label class="text-sm font-bold text-slate-700 dark:text-zinc-300">Kurir Pengiriman</label>
+                                        <span class="text-xs font-semibold text-slate-500 dark:text-zinc-400">Berat total: {{ number_format(max(1, ceil($totalWeight / 1000)), 0, ',', '.') }} kg</span>
+                                    </div>
+                                    <input type="hidden" name="kurir" :value="selectedShipping">
+                                    <div class="mt-2 grid gap-2 sm:grid-cols-2">
+                                        <template x-for="option in shippingOptions" :key="option.code">
+                                            <label
+                                                class="flex cursor-pointer items-start justify-between gap-3 rounded-xl border bg-white p-3 shadow-sm transition dark:bg-zinc-900"
+                                                :class="selectedShipping === option.code ? 'border-emerald-500 ring-1 ring-emerald-500' : 'border-slate-200 dark:border-zinc-700 hover:border-emerald-300'"
+                                            >
+                                                <div class="flex items-start gap-2">
+                                                    <input type="radio" name="kurir_pick" :value="option.code" x-model="selectedShipping" class="mt-1 text-emerald-600 focus:ring-emerald-500">
+                                                    <div>
+                                                        <p class="text-sm font-bold text-slate-950 dark:text-zinc-50" x-text="option.label"></p>
+                                                        <p class="text-xs text-slate-500 dark:text-zinc-400" x-text="'Estimasi ' + option.etd"></p>
+                                                    </div>
+                                                </div>
+                                                <span class="shrink-0 text-sm font-bold text-emerald-700 dark:text-emerald-400" x-text="formatRupiah(option.cost)"></span>
+                                            </label>
+                                        </template>
+                                    </div>
+                                    @error('kurir')
                                         <p class="mt-2 text-sm font-semibold text-red-600">{{ $message }}</p>
                                     @enderror
                                 </div>
@@ -227,11 +259,15 @@
                                         <span>Biaya layanan ({{ (int) round(\App\Models\CustomerOrder::ADMIN_FEE_RATE * 100) }}%)</span>
                                         <span>Rp {{ number_format($serviceFee, 0, ',', '.') }}</span>
                                     </div>
+                                    <div class="mt-3 flex justify-between text-sm text-slate-500 dark:text-zinc-400">
+                                        <span>Ongkos kirim</span>
+                                        <span x-text="formatRupiah(shippingCost)"></span>
+                                    </div>
                                 </div>
 
                                 <div class="flex items-center justify-between rounded-2xl bg-emerald-50 p-4 dark:bg-emerald-500/10">
                                     <span class="font-bold text-slate-950 dark:text-zinc-50">Total</span>
-                                    <span class="text-2xl font-bold text-emerald-700 dark:text-emerald-400">Rp {{ number_format($total, 0, ',', '.') }}</span>
+                                    <span class="text-2xl font-bold text-emerald-700 dark:text-emerald-400" x-text="formatRupiah(grandTotal)"></span>
                                 </div>
 
                                 <button type="submit" form="checkout-form" class="w-full rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500">

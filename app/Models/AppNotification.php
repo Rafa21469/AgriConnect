@@ -19,6 +19,18 @@ class AppNotification extends Model
 
     public const TYPE_PRODUCT_OUT_OF_STOCK = 'product_out_of_stock';
 
+    public const TYPE_GAPOKTAN_JOIN_REQUEST = 'gapoktan_join_request';
+
+    public const TYPE_GAPOKTAN_JOIN_APPROVED = 'gapoktan_join_approved';
+
+    public const TYPE_GAPOKTAN_JOIN_REJECTED = 'gapoktan_join_rejected';
+
+    public const TYPE_GAPOKTAN_MEMBER_ADDED = 'gapoktan_member_added';
+
+    public const TYPE_GAPOKTAN_PRODUCT_APPROVED = 'gapoktan_product_approved';
+
+    public const TYPE_GAPOKTAN_PRODUCT_REJECTED = 'gapoktan_product_rejected';
+
     protected $fillable = [
         'user_id',
         'type',
@@ -60,6 +72,12 @@ class AppNotification extends Model
             self::TYPE_GAPOKTAN_SALE => '🤝',
             self::TYPE_SUPPORT_REPLY => '💬',
             self::TYPE_PRODUCT_OUT_OF_STOCK => '📦',
+            self::TYPE_GAPOKTAN_JOIN_REQUEST => '🙋',
+            self::TYPE_GAPOKTAN_JOIN_APPROVED => '✅',
+            self::TYPE_GAPOKTAN_JOIN_REJECTED => '🚫',
+            self::TYPE_GAPOKTAN_MEMBER_ADDED => '➕',
+            self::TYPE_GAPOKTAN_PRODUCT_APPROVED => '📦',
+            self::TYPE_GAPOKTAN_PRODUCT_REJECTED => '❌',
             default => '🔔',
         };
     }

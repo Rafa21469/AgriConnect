@@ -1,5 +1,5 @@
 <x-app-layout>
-    <div class="min-h-screen bg-slate-50 px-4 py-8 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 sm:px-6 lg:px-0 lg:py-0">
+    <div class="min-h-screen bg-[#f6f4ee] px-4 py-8 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 sm:px-6 lg:px-0 lg:py-0">
         <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 lg:flex-row">
             @include('petani.gapoktan._sidebar')
 
@@ -36,6 +36,7 @@
                             <div><span class="block text-slate-500">No. HP</span><span class="font-bold text-slate-950">{{ $order->recipient_phone ?: '-' }}</span></div>
                             <div><span class="block text-slate-500">Alamat</span><span class="font-bold text-slate-950">{{ $order->shipping_address }}</span></div>
                             <div><span class="block text-slate-500">Metode pengiriman</span><span class="font-bold text-slate-950">{{ $order->shipping_method }}</span></div>
+                            <div><span class="block text-slate-500">Ongkos kirim (dibayar pembeli)</span><span class="font-bold text-slate-950">Rp {{ number_format($order->shipping_cost, 0, ',', '.') }}</span></div>
                             @if ($order->note)
                                 <div><span class="block text-slate-500">Catatan</span><span class="font-bold text-slate-950">{{ $order->note }}</span></div>
                             @endif

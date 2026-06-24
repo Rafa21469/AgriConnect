@@ -30,6 +30,13 @@ class GapoktanMembersTable
                         'gray' => 'anggota',
                     ])
                     ->sortable(),
+                TextColumn::make('status')
+                    ->badge()
+                    ->colors([
+                        'success' => 'approved',
+                        'warning' => 'pending',
+                    ])
+                    ->sortable(),
                 TextColumn::make('created_at')
                     ->label('Bergabung')
                     ->dateTime()
@@ -41,6 +48,11 @@ class GapoktanMembersTable
                     ->options([
                         'ketua' => 'Ketua',
                         'anggota' => 'Anggota',
+                    ]),
+                SelectFilter::make('status')
+                    ->options([
+                        'pending' => 'Pending',
+                        'approved' => 'Approved',
                     ]),
             ])
             ->recordActions([

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use RuntimeException;
@@ -21,7 +22,13 @@ class Conversation extends Model
 
     public const CONTEXT_PRODUCT = 'product';
 
+    public const TYPE_PRIVATE = 'private';
+
+    public const TYPE_GROUP = 'group';
+
     protected $fillable = [
+        'type',
+        'name',
         'user_one_id',
         'user_two_id',
         'context_type',
@@ -56,17 +63,42 @@ class Conversation extends Model
         return $this->hasOne(Message::class)->latestOfMany();
     }
 
+    public function participants(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'conversation_participants')
+            ->withPivot('last_read_at')
+            ->withTimestamps();
+    }
+
+    public function gapoktan(): BelongsTo
+    {
+        return $this->belongsTo(Gapoktan::class, 'context_id');
+    }
+
+    public function isGroup(): bool
+    {
+        return $this->type === self::TYPE_GROUP;
+    }
+
     public function scopeInvolving(Builder $query, User $user): Builder
     {
         return $query->where(function (Builder $query) use ($user) {
             $query->where('user_one_id', $user->id)
-                ->orWhere('user_two_id', $user->id);
+                ->orWhere('user_two_id', $user->id)
+                ->orWhereHas('participants', function (Builder $query) use ($user) {
+                    $query->where('users.id', $user->id);
+                });
         });
     }
 
     public function otherParticipant(User $user): User
     {
         return $this->user_one_id === $user->id ? $this->userTwo : $this->userOne;
+    }
+
+    public function displayNameFor(User $user): string
+    {
+        return $this->isGroup() ? (string) $this->name : $this->otherParticipant($user)->name;
     }
 
     /**

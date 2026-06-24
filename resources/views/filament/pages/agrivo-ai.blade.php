@@ -90,21 +90,26 @@
                 </template>
             </div>
 
-            <form @submit.prevent="ask()" class="agrivo-form">
+            <form @submit.prevent="ask()" class="agrivo-form" x-data="{ focused: false }">
                 <input
                     x-model="prompt"
                     :disabled="loading"
                     type="text"
                     autocomplete="off"
-                    placeholder="Tulis pertanyaan untuk Agrivo AI..."
+                    placeholder="Tulis pertanyaan..."
                     class="agrivo-input"
+                    @focus="focused = true"
+                    @blur="focused = false"
                 >
                 <button
                     type="submit"
                     :disabled="loading"
-                    :class="loading ? 'agrivo-send agrivo-send--loading' : 'agrivo-send'"
+                    :class="{ 'agrivo-send--loading': loading, 'agrivo-send--active': !loading && (prompt.trim().length > 0 || focused) }"
+                    class="agrivo-send"
+                    aria-label="Kirim"
+                    title="Kirim"
                 >
-                    <span x-text="loading ? 'Mengirim...' : 'Kirim'"></span>
+                    {!! file_get_contents(resource_path('icons/send.svg')) !!}
                 </button>
             </form>
         </div>
@@ -266,12 +271,10 @@
 
         /* Form input */
         .agrivo-form {
+            position: relative;
             border-top: 1px solid #d1fae5;
             background: #fff;
             padding: 16px;
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
         }
 
         .dark .agrivo-form {
@@ -280,15 +283,17 @@
         }
 
         .agrivo-input {
-            flex: 1 1 220px;
+            width: 100%;
             min-height: 48px;
             border: 1px solid #a7f3d0;
-            border-radius: 12px;
-            padding: 0 16px;
+            border-radius: 9999px;
+            padding: 0 56px 0 16px;
             font-size: 14px;
             color: #0f172a;
             background: #fff;
             outline: none;
+            appearance: none;
+            -webkit-appearance: none;
         }
 
         .dark .agrivo-input {
@@ -298,19 +303,39 @@
         }
 
         .agrivo-send {
-            min-height: 48px;
-            padding: 0 22px;
-            border: 0;
-            border-radius: 12px;
+            position: absolute;
+            right: 22px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: grid;
+            place-items: center;
+            height: 36px;
+            width: 36px;
+            border: 1px solid #a7f3d0;
+            border-radius: 9999px;
+            background: #fff;
+            color: #059669;
+            cursor: pointer;
+            box-shadow: 0 1px 4px rgba(5, 150, 105, 0.12);
+            transition: background-color .15s, color .15s, border-color .15s;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .agrivo-send svg {
+            height: 18px;
+            width: 18px;
+        }
+
+        .agrivo-send--active {
+            border-color: transparent;
             background: #059669;
             color: #fff;
-            font-size: 14px;
-            font-weight: 800;
-            cursor: pointer;
-            box-shadow: 0 6px 16px rgba(5, 150, 105, 0.25);
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
         }
 
         .agrivo-send--loading {
+            border-color: transparent;
             background: #6ee7b7;
             color: #065f46;
             cursor: not-allowed;

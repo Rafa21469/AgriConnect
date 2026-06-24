@@ -9,6 +9,10 @@ class ConversationPolicy
 {
     public function view(User $user, Conversation $conversation): bool
     {
+        if ($conversation->isGroup()) {
+            return $conversation->participants()->where('users.id', $user->id)->exists();
+        }
+
         return $conversation->user_one_id === $user->id || $conversation->user_two_id === $user->id;
     }
 }

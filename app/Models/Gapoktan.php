@@ -75,6 +75,7 @@ class Gapoktan extends Model
             $currentKetua = $gapoktan->members()
                 ->where('user_id', $gapoktan->ketua_id)
                 ->where('role', GapoktanMember::ROLE_KETUA)
+                ->where('status', GapoktanMember::STATUS_APPROVED)
                 ->whereHas('user')
                 ->first();
 
@@ -85,6 +86,7 @@ class Gapoktan extends Model
             }
 
             $newKetua = $gapoktan->members()
+                ->where('status', GapoktanMember::STATUS_APPROVED)
                 ->whereHas('user')
                 ->orderByRaw('case when role = ? then 0 else 1 end', [GapoktanMember::ROLE_KETUA])
                 ->oldest('id')
@@ -118,5 +120,35 @@ class Gapoktan extends Model
             ->chunkById(100, function ($gapoktans) {
                 $gapoktans->each->ensureKetua();
             });
+    }
+
+    /**
+     * Pastikan gapoktan ini punya satu grup chat, dan peserta grup selalu
+     * mengikuti daftar anggota yang berstatus approved. Aman dipanggil
+     * berulang (self-healing).
+     */
+    public function ensureGroupConversation(): Conversation
+    {
+        $conversation = Conversation::firstOrCreate(
+            [
+                'type' => Conversation::TYPE_GROUP,
+                'context_type' => Conversation::CONTEXT_GAPOKTAN,
+                'context_id' => $this->id,
+            ],
+            ['name' => $this->nama_gapoktan],
+        );
+
+        if ($conversation->name !== $this->nama_gapoktan) {
+            $conversation->update(['name' => $this->nama_gapoktan]);
+        }
+
+        $approvedUserIds = $this->members()
+            ->where('status', GapoktanMember::STATUS_APPROVED)
+            ->pluck('user_id')
+            ->all();
+
+        $conversation->participants()->sync($approvedUserIds);
+
+        return $conversation;
     }
 }

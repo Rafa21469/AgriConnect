@@ -318,9 +318,10 @@ html.dark #cs-messages .max-w-\[80\%\].bg-emerald-600 {
     background-color: #2E2E2E !important;
     color: #F5F5F5 !important;
 }
-/* Tombol "Kirim" radius 8px (warna hijau sudah dari aturan bg-emerald-600) */
+/* Tombol kirim (ikon pesawat) tetap bulat (warna hijau sudah dari aturan bg-emerald-600) */
 html.dark #agrivo-form button,
-html.dark #cs-form button { border-radius: 8px !important; }
+html.dark #cs-form button,
+html.dark #chat-form button#chat-send { border-radius: 9999px !important; }
 /* Quick topic cards: bg #383838, border #4A4A50, teks #F5F5F5, hover border #4CAF50 */
 html.dark [data-agrivo-prompt] {
     background-color: #383838 !important;

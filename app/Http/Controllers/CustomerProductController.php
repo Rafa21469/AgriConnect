@@ -6,6 +6,7 @@ use App\Models\AppNotification;
 use App\Models\CustomerOrder;
 use App\Models\Product;
 use App\Models\ProductReview;
+use App\Services\ShippingCalculator;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -84,7 +85,7 @@ class CustomerProductController extends Controller
         return view('customer.orders', compact('orders', 'filter', 'counts'));
     }
 
-    public function checkout(Request $request, Product $product): View
+    public function checkout(Request $request, Product $product, ShippingCalculator $shipping): View
     {
         $this->abortIfUnavailable($product);
 
@@ -95,19 +96,29 @@ class CustomerProductController extends Controller
         $quantity = max(1, min($quantity, $product->stok));
         $subtotal = (float) $product->harga * $quantity;
         $serviceFee = CustomerOrder::calculateAdminFee($subtotal);
-        $total = $subtotal + $serviceFee;
+
+        // Ongkir dihitung dari lokasi petani (asal) ke lokasi pembeli (tujuan)
+        // berdasarkan total berat pesanan. Opsi termurah dipilih sebagai default.
+        $buyer = $request->user();
+        $totalWeight = (int) ($product->berat_gram ?: 1000) * $quantity;
+        $shippingOptions = $shipping->options($product->user, $buyer, $totalWeight);
+        $defaultShippingCost = $shippingOptions[0]['cost'] ?? 0;
+
+        $total = $subtotal + $serviceFee + $defaultShippingCost;
 
         return view('customer.checkout', [
             'product' => $product,
             'quantity' => $quantity,
             'subtotal' => $subtotal,
             'serviceFee' => $serviceFee,
+            'shippingOptions' => $shippingOptions,
+            'totalWeight' => $totalWeight,
             'total' => $total,
-            'user' => $request->user(),
+            'user' => $buyer,
         ]);
     }
 
-    public function confirmCheckout(Request $request, Product $product): RedirectResponse
+    public function confirmCheckout(Request $request, Product $product, ShippingCalculator $shipping): RedirectResponse
     {
         $this->abortIfUnavailable($product);
 
@@ -116,14 +127,24 @@ class CustomerProductController extends Controller
             'nama_penerima' => ['required', 'string', 'max:255'],
             'no_hp' => ['nullable', 'string', 'max:30'],
             'alamat_pengiriman' => ['required', 'string', 'max:1000'],
-            'metode_pengiriman' => ['required', 'string', 'max:100'],
+            'kurir' => ['required', 'string', 'max:50'],
             'metode_pembayaran' => ['required', 'string', 'max:100'],
             'catatan' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $order = DB::transaction(function () use ($product, $request, $validated) {
+        // Pisahkan kode "courier:service" lalu pastikan opsi pengiriman sah.
+        [$courier, $service] = array_pad(explode(':', $validated['kurir'], 2), 2, '');
+
+        if (! $shipping->isValidOption($courier, $service)) {
+            throw ValidationException::withMessages([
+                'kurir' => 'Opsi pengiriman yang dipilih tidak valid.',
+            ]);
+        }
+
+        $order = DB::transaction(function () use ($product, $request, $validated, $shipping, $courier, $service) {
             $lockedProduct = Product::query()
                 ->whereKey($product->id)
+                ->with('user')
                 ->lockForUpdate()
                 ->firstOrFail();
 
@@ -141,6 +162,13 @@ class CustomerProductController extends Controller
             $subtotal = $unitPrice * $quantity;
             $adminFee = CustomerOrder::calculateAdminFee($subtotal);
 
+            // Ongkir dihitung ulang di server (tidak mempercayai nominal dari
+            // klien) berdasarkan berat pesanan serta kurir & layanan terpilih.
+            $totalWeight = (int) ($lockedProduct->berat_gram ?: 1000) * $quantity;
+            $quote = $shipping->quote($lockedProduct->user, $request->user(), $totalWeight, $courier, $service);
+            $shippingCost = $quote['cost'];
+            $shippingLabel = $shipping->courierLabel($courier) . ' - ' . $shipping->serviceLabel($courier, $service);
+
             $order = CustomerOrder::create([
                 'customer_id' => $request->user()->id,
                 'product_id' => $lockedProduct->id,
@@ -151,11 +179,14 @@ class CustomerProductController extends Controller
                 'unit_price' => $unitPrice,
                 'total_price' => $subtotal,
                 'admin_fee' => $adminFee,
-                'grand_total' => $subtotal + $adminFee,
+                'shipping_cost' => $shippingCost,
+                'grand_total' => $subtotal + $adminFee + $shippingCost,
                 'recipient_name' => $validated['nama_penerima'],
                 'recipient_phone' => $validated['no_hp'] ?? null,
                 'shipping_address' => $validated['alamat_pengiriman'],
-                'shipping_method' => $validated['metode_pengiriman'],
+                'shipping_method' => $shippingLabel,
+                'shipping_courier' => $courier,
+                'shipping_service' => $service,
                 'payment_method' => $validated['metode_pembayaran'],
                 'note' => $validated['catatan'] ?? null,
                 'status' => CustomerOrder::STATUS_PENDING_PAYMENT,

@@ -41,6 +41,7 @@ class Product extends Model
         'nama_produk',
         'harga',
         'stok',
+        'berat_gram',
         'kategori',
         'deskripsi',
         'gambar',
@@ -54,6 +55,7 @@ class Product extends Model
         return [
             'harga' => 'decimal:2',
             'stok' => 'integer',
+            'berat_gram' => 'integer',
             'is_featured' => 'boolean',
         ];
     }

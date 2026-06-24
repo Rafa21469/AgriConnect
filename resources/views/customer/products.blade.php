@@ -152,7 +152,7 @@
                         @endif
                     </section>
                 @else
-                    <section class="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                    <section class="mt-6 grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-3">
                         @foreach ($products as $product)
                             @php
                                 $isFavorited = in_array($product->id, $favoritedIds ?? [], true);
@@ -181,15 +181,15 @@
                                     </form>
                                     <a href="{{ route('customer.products.checkout', $product) }}" class="block">
                                         @if ($product->gambar)
-                                            <img src="{{ $product->gambar_url }}" alt="{{ $product->nama_produk }}" class="h-72 w-full object-cover transition duration-300 group-hover:scale-[1.03]">
+                                            <img src="{{ $product->gambar_url }}" alt="{{ $product->nama_produk }}" class="h-40 w-full object-cover transition duration-300 group-hover:scale-[1.03] sm:h-72">
                                         @else
-                                            <x-product-placeholder class="h-72 w-full" />
+                                            <x-product-placeholder class="h-40 w-full sm:h-72" />
                                         @endif
                                     </a>
                                 </div>
 
-                                <div class="flex flex-1 flex-col gap-3 p-4">
-                                    <a href="{{ route('customer.products.checkout', $product) }}" class="text-lg font-bold leading-snug text-slate-950 transition hover:text-emerald-700 dark:text-zinc-50">
+                                <div class="flex flex-1 flex-col gap-2 p-3 sm:gap-3 sm:p-4">
+                                    <a href="{{ route('customer.products.checkout', $product) }}" class="text-sm font-bold leading-snug text-slate-950 transition hover:text-emerald-700 sm:text-lg dark:text-zinc-50">
                                         {{ $product->nama_produk }}
                                     </a>
 
@@ -221,19 +221,19 @@
                                         <span class="rounded-full bg-slate-100 px-2.5 py-1 text-slate-600 dark:bg-zinc-800 dark:text-zinc-400">{{ $product->stok }} stok</span>
                                     </div>
 
-                                    <p class="line-clamp-2 text-sm leading-6 text-slate-500 dark:text-zinc-400">{{ $product->deskripsi ?: 'Tidak ada deskripsi produk.' }}</p>
+                                    <p class="hidden line-clamp-2 text-sm leading-6 text-slate-500 sm:block dark:text-zinc-400">{{ $product->deskripsi ?: 'Tidak ada deskripsi produk.' }}</p>
 
                                     {{-- Price + add to cart --}}
                                     <div class="mt-auto flex items-center justify-between gap-3 pt-1">
                                         <a href="{{ route('customer.products.checkout', $product) }}" class="leading-none">
-                                            <span class="text-xl font-extrabold text-emerald-700 dark:text-emerald-400">Rp {{ number_format($product->harga, 0, ',', '.') }}</span>
+                                            <span class="text-base font-extrabold text-emerald-700 sm:text-xl dark:text-emerald-400">Rp {{ number_format($product->harga, 0, ',', '.') }}</span>
                                         </a>
                                         <button type="button"
                                                 @click="action = '{{ route('customer.cart.add', $product) }}'; open = true"
                                                 title="Masukkan ke keranjang"
                                                 aria-label="Masukkan ke keranjang"
-                                                class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-emerald-700 text-white shadow-md shadow-emerald-700/30 transition hover:bg-emerald-600">
-                                            <span class="h-5 w-5 [&>svg]:h-5 [&>svg]:w-5">
+                                                class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-emerald-700 text-white shadow-md shadow-emerald-700/30 transition hover:bg-emerald-600 sm:h-11 sm:w-11">
+                                            <span class="h-4 w-4 [&>svg]:h-4 [&>svg]:w-4 sm:h-5 sm:w-5 sm:[&>svg]:h-5 sm:[&>svg]:w-5">
                                                 {!! file_get_contents(resource_path('icons/plus.svg')) !!}
                                             </span>
                                         </button>

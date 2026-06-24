@@ -1,5 +1,5 @@
 <x-app-layout>
-    <div class="min-h-screen bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100">
+    <div class="min-h-screen bg-[#f6f4ee] text-slate-900 dark:bg-zinc-950 dark:text-zinc-100">
         <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-4 py-5 sm:px-6 lg:flex-row lg:gap-0 lg:px-0 lg:py-0">
             @include('customer._sidebar')
 
@@ -18,6 +18,10 @@
                         <div class="mt-2 flex items-center justify-between text-sm text-slate-500 dark:text-zinc-400">
                             <span>Biaya layanan ({{ (int) round(\App\Models\CustomerOrder::ADMIN_FEE_RATE * 100) }}%)</span>
                             <span>Rp {{ number_format($order->admin_fee, 0, ',', '.') }}</span>
+                        </div>
+                        <div class="mt-2 flex items-center justify-between text-sm text-slate-500 dark:text-zinc-400">
+                            <span>Ongkos kirim{{ $order->shipping_method ? ' (' . $order->shipping_method . ')' : '' }}</span>
+                            <span>Rp {{ number_format($order->shipping_cost, 0, ',', '.') }}</span>
                         </div>
                         <div class="mt-3 flex items-center justify-between">
                             <span class="font-bold text-slate-950 dark:text-zinc-50">Total Bayar</span>

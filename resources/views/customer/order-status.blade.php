@@ -9,7 +9,7 @@
         $badge = $badges[$order->payment_status] ?? $badges['pending'];
     @endphp
 
-    <div class="min-h-screen bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100">
+    <div class="min-h-screen bg-[#f6f4ee] text-slate-900 dark:bg-zinc-950 dark:text-zinc-100">
         <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-4 py-5 sm:px-6 lg:flex-row lg:gap-0 lg:px-0 lg:py-0">
             @include('customer._sidebar')
 
@@ -32,6 +32,7 @@
                         <div class="flex justify-between"><span>Jumlah</span><span class="font-bold text-slate-950 dark:text-zinc-50">{{ $order->quantity }}</span></div>
                         <div class="flex justify-between"><span>Subtotal produk</span><span class="font-bold text-slate-950 dark:text-zinc-50">Rp {{ number_format($order->total_price, 0, ',', '.') }}</span></div>
                         <div class="flex justify-between"><span>Biaya layanan ({{ (int) round(\App\Models\CustomerOrder::ADMIN_FEE_RATE * 100) }}%)</span><span class="font-bold text-slate-950 dark:text-zinc-50">Rp {{ number_format($order->admin_fee, 0, ',', '.') }}</span></div>
+                        <div class="flex justify-between"><span>Ongkos kirim{{ $order->shipping_method ? ' (' . $order->shipping_method . ')' : '' }}</span><span class="font-bold text-slate-950 dark:text-zinc-50">Rp {{ number_format($order->shipping_cost, 0, ',', '.') }}</span></div>
                         <div class="flex justify-between border-t border-slate-100 pt-3 dark:border-zinc-800"><span>Total Bayar</span><span class="font-bold text-emerald-700 dark:text-emerald-400">Rp {{ number_format($order->grand_total, 0, ',', '.') }}</span></div>
                         <div class="flex justify-between"><span>Status pesanan</span><span class="font-bold text-slate-950 dark:text-zinc-50">{{ $order->statusLabel() }}</span></div>
                         @if ($order->isPaid())

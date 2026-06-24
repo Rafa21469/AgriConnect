@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Conversation;
+use App\Models\Gapoktan;
+use App\Models\GapoktanMember;
 use App\Models\Message;
 use App\Models\User;
 use App\Services\ChatEligibilityService;
@@ -22,6 +24,7 @@ class ConversationController extends Controller
         $conversations = Conversation::query()
             ->involving($user)
             ->with(['userOne', 'userTwo', 'latestMessage'])
+            ->withCount('participants')
             ->orderByRaw('coalesce(last_message_at, created_at) desc')
             ->get();
 
@@ -53,16 +56,23 @@ class ConversationController extends Controller
         $this->authorize('view', $conversation);
 
         $user = auth()->user();
-        $conversation->load(['userOne', 'userTwo']);
 
-        $conversation->messages()
-            ->where('sender_id', '!=', $user->id)
-            ->whereNull('read_at')
-            ->update(['read_at' => now()]);
+        if ($conversation->isGroup()) {
+            $conversation->load(['participants']);
+            $conversation->participants()->updateExistingPivot($user->id, ['last_read_at' => now()]);
+            $otherParticipant = null;
+        } else {
+            $conversation->load(['userOne', 'userTwo']);
+            $conversation->messages()
+                ->where('sender_id', '!=', $user->id)
+                ->whereNull('read_at')
+                ->update(['read_at' => now()]);
+            $otherParticipant = $conversation->otherParticipant($user);
+        }
 
         return view('chat.show', [
             'conversation' => $conversation,
-            'otherParticipant' => $conversation->otherParticipant($user),
+            'otherParticipant' => $otherParticipant,
             'messages' => $conversation->messages()->with('sender')->get(),
         ]);
     }
@@ -86,15 +96,33 @@ class ConversationController extends Controller
             })
             ->get();
 
-        $conversation->messages()
-            ->where('sender_id', '!=', $user->id)
-            ->whereNull('read_at')
-            ->update(['read_at' => now()]);
+        if ($conversation->isGroup()) {
+            $conversation->participants()->updateExistingPivot($user->id, ['last_read_at' => now()]);
+        } else {
+            $conversation->messages()
+                ->where('sender_id', '!=', $user->id)
+                ->whereNull('read_at')
+                ->update(['read_at' => now()]);
+        }
 
         return response()->json([
             'synced_at' => now()->toIso8601String(),
             'messages' => $messages->map(fn (Message $message) => $this->formatMessage($message, $user)),
         ]);
+    }
+
+    public function openGapoktanGroup(Gapoktan $gapoktan): RedirectResponse
+    {
+        $isApprovedMember = $gapoktan->members()
+            ->where('user_id', auth()->id())
+            ->where('status', GapoktanMember::STATUS_APPROVED)
+            ->exists();
+
+        abort_unless($isApprovedMember, 403);
+
+        $conversation = $gapoktan->ensureGroupConversation();
+
+        return redirect()->route('chat.show', $conversation);
     }
 
     public function sendMessage(Conversation $conversation, Request $request): JsonResponse

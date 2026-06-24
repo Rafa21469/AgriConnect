@@ -60,6 +60,25 @@
     </div>
 
     <div class="md:col-span-2">
+        <label for="berat_gram" class="text-sm font-bold text-slate-700 dark:text-zinc-300">Berat per Item (gram)</label>
+        <input
+            id="berat_gram"
+            name="berat_gram"
+            type="number"
+            min="1"
+            step="1"
+            value="{{ old('berat_gram', $product->berat_gram ?? 1000) }}"
+            class="mt-2 w-full rounded-xl border-emerald-100 bg-white px-4 py-3 text-slate-900 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
+            placeholder="1000"
+            required
+        >
+        <p class="mt-2 text-sm text-slate-500 dark:text-zinc-400">Berat satu item dalam gram (1 kg = 1000 gram). Dipakai untuk menghitung ongkos kirim ke pembeli.</p>
+        @error('berat_gram')
+            <p class="mt-2 text-sm font-semibold text-red-600">{{ $message }}</p>
+        @enderror
+    </div>
+
+    <div class="md:col-span-2">
         <label for="kategori" class="text-sm font-bold text-slate-700 dark:text-zinc-300">Kategori Produk</label>
         <select
             id="kategori"

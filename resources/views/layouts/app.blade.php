@@ -31,7 +31,7 @@
             $hideNavigation = auth()->check() && (auth()->user()->isPetani() || auth()->user()->isCustomer());
         @endphp
 
-        <div class="min-h-screen bg-[#edf7f1] dark:bg-zinc-950">
+        <div class="min-h-screen bg-[#f6f4ee] dark:bg-zinc-950">
             @unless ($hideNavigation)
                 @include('layouts.navigation')
             @endunless

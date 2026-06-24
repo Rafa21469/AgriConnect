@@ -1,13 +1,21 @@
 <x-app-layout>
-    <div class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-50 dark:text-slate-900">
+    <div class="min-h-screen bg-[#f6f4ee] text-slate-900 dark:bg-slate-50 dark:text-slate-900">
         <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-4 py-5 sm:px-6 lg:flex-row lg:gap-0 lg:px-0 lg:py-0">
             @include(auth()->user()->isPetani() ? 'petani.gapoktan._sidebar' : 'customer._sidebar')
 
             <main class="min-w-0 flex-1 lg:px-8 lg:py-5">
                 <section class="border-b border-slate-100 pb-5 dark:border-slate-100">
                     <a href="{{ route('chat.index') }}" class="text-sm font-semibold text-slate-500 transition hover:text-emerald-600 dark:text-slate-500">← Kembali ke Chat</a>
-                    <h1 class="mt-3 text-2xl font-bold text-slate-900 dark:text-slate-900">{{ $otherParticipant->name }}</h1>
-                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-500">{{ $otherParticipant->email }}</p>
+                    @if ($conversation->isGroup())
+                        <h1 class="mt-3 text-2xl font-bold text-slate-900 dark:text-slate-900">👥 {{ $conversation->name }}</h1>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-500">
+                            {{ $conversation->participants->count() }} anggota:
+                            {{ $conversation->participants->pluck('name')->join(', ') }}
+                        </p>
+                    @else
+                        <h1 class="mt-3 text-2xl font-bold text-slate-900 dark:text-slate-900">{{ $otherParticipant->name }}</h1>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-500">{{ $otherParticipant->email }}</p>
+                    @endif
                 </section>
 
                 <section id="chat-panel" class="relative mt-6 overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-xl shadow-emerald-900/10">
@@ -23,6 +31,7 @@
                         data-send-url="{{ route('chat.messages.store', $conversation) }}"
                         data-last-id="{{ $messages->last()?->id ?? 0 }}"
                         data-synced-at="{{ now()->toIso8601String() }}"
+                        data-is-group="{{ $conversation->isGroup() ? '1' : '0' }}"
                         class="flex h-[520px] flex-col gap-4 overflow-y-auto bg-gradient-to-b from-emerald-50/80 to-white p-5"
                     >
                         @foreach ($messages as $message)
@@ -50,6 +59,9 @@
                                 @endunless
 
                                 <div class="group relative max-w-[80%]">
+                                    @if ($conversation->isGroup() && ! $isMine)
+                                        <p class="message-sender-name mb-1 text-xs font-bold text-emerald-700">{{ $message->sender->name }}</p>
+                                    @endif
                                     <div class="message-bubble rounded-2xl {{ $isMine ? 'rounded-tr-sm bg-emerald-600 text-white' : 'rounded-tl-sm border border-emerald-100 bg-white text-slate-700' }} px-4 py-3 text-sm leading-6 shadow-sm">
                                         @if ($message->attachmentUrl())
                                             <a href="{{ $message->attachmentUrl() }}" target="_blank" rel="noopener" class="message-attachment-link mb-2 block">
@@ -97,19 +109,21 @@
                     <form id="chat-form" class="border-t border-emerald-100 bg-white p-4">
                         <input type="file" id="attachment-input" accept="image/*" class="hidden">
                         <div class="flex items-center gap-3">
-                            <button type="button" id="attachment-btn" class="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-emerald-200 text-xl text-emerald-700 transition hover:bg-emerald-50" title="Kirim foto">
-                                📎
+                            <button type="button" id="attachment-btn" class="grid h-11 w-11 shrink-0 appearance-none place-items-center rounded-xl border border-emerald-200 bg-white text-emerald-700 transition hover:bg-emerald-50 [color-scheme:light]" aria-label="Kirim foto" title="Kirim foto">
+                                <span class="h-5 w-5 [&>svg]:h-5 [&>svg]:w-5">{!! file_get_contents(resource_path('icons/camera.svg')) !!}</span>
                             </button>
-                            <input
-                                id="chat-input"
-                                type="text"
-                                class="min-h-12 flex-1 rounded-xl border-emerald-100 bg-white px-4 py-3 text-sm text-slate-950 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
-                                placeholder="Tulis pesan..."
-                                autocomplete="off"
-                            >
-                            <button type="submit" class="inline-flex min-h-12 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
-                                Kirim
-                            </button>
+                            <div class="relative flex-1">
+                                <input
+                                    id="chat-input"
+                                    type="text"
+                                    class="min-h-12 w-full appearance-none rounded-full border-emerald-100 bg-white py-3 pl-4 pr-14 text-sm text-slate-950 shadow-sm [color-scheme:light] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                                    placeholder="Tulis pesan..."
+                                    autocomplete="off"
+                                >
+                                <button type="submit" id="chat-send" aria-label="Kirim" title="Kirim" class="absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 appearance-none place-items-center rounded-full border border-emerald-200 bg-white text-emerald-600 shadow-sm transition [color-scheme:light] focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                                    <span class="h-4 w-4 [&>svg]:h-4 [&>svg]:w-4">{!! file_get_contents(resource_path('icons/send.svg')) !!}</span>
+                                </button>
+                            </div>
                         </div>
                     </form>
                 </section>
@@ -137,8 +151,25 @@
                 return;
             }
 
+            const sendBtn = document.getElementById('chat-send');
+
+            function updateSendButtonState() {
+                if (!sendBtn) return;
+                const active = input.value.trim().length > 0 || document.activeElement === input;
+                sendBtn.classList.toggle('bg-emerald-600', active);
+                sendBtn.classList.toggle('text-white', active);
+                sendBtn.classList.toggle('border-emerald-200', !active);
+                sendBtn.classList.toggle('bg-white', !active);
+                sendBtn.classList.toggle('text-emerald-600', !active);
+            }
+
+            input.addEventListener('input', updateSendButtonState);
+            input.addEventListener('focus', updateSendButtonState);
+            input.addEventListener('blur', updateSendButtonState);
+
             const pollUrl = container.dataset.pollUrl;
             const sendUrl = container.dataset.sendUrl;
+            const isGroup = container.dataset.isGroup === '1';
             let lastId = parseInt(container.dataset.lastId || '0', 10);
             let syncedAt = container.dataset.syncedAt;
             let selectedFile = null;
@@ -285,6 +316,13 @@
                 const wrapper = document.createElement('div');
                 wrapper.className = 'group relative max-w-[80%]';
 
+                if (isGroup && !message.is_mine) {
+                    const senderLabel = document.createElement('p');
+                    senderLabel.className = 'message-sender-name mb-1 text-xs font-bold text-emerald-700';
+                    senderLabel.textContent = message.sender_name || '';
+                    wrapper.appendChild(senderLabel);
+                }
+
                 const bubble = document.createElement('div');
                 bubble.className = 'message-bubble rounded-2xl px-4 py-3 text-sm leading-6 shadow-sm';
                 wrapper.appendChild(bubble);
@@ -406,6 +444,7 @@
                 }
 
                 input.value = '';
+                updateSendButtonState();
                 const fileToRestore = selectedFile;
                 clearAttachment();
 

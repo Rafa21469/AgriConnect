@@ -1,5 +1,5 @@
 <x-app-layout>
-    <div class="min-h-screen bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100">
+    <div class="min-h-screen bg-[#f6f4ee] text-slate-900 dark:bg-zinc-950 dark:text-zinc-100">
         <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-4 py-5 sm:px-6 lg:flex-row lg:gap-0 lg:px-0 lg:py-0">
             @include('petani.gapoktan._sidebar')
 
@@ -43,6 +43,21 @@
                                 </div>
                             </a>
                         @endforeach
+                    </section>
+                @endif
+
+                @if ($pendingRequests->isNotEmpty())
+                    <section class="mt-6">
+                        <h2 class="text-xl font-bold text-slate-950">Permintaan Bergabung Saya</h2>
+                        <div class="mt-4 grid gap-4 lg:grid-cols-2">
+                            @foreach ($pendingRequests as $request)
+                                <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+                                    <p class="text-sm font-bold text-amber-700">Menunggu persetujuan ketua</p>
+                                    <h3 class="mt-1 text-xl font-bold text-slate-950">{{ $request->gapoktan->nama_gapoktan }}</h3>
+                                    <p class="mt-2 text-sm text-slate-500">{{ $request->gapoktan->desa }}, {{ $request->gapoktan->kecamatan }}</p>
+                                </div>
+                            @endforeach
+                        </div>
                     </section>
                 @endif
 

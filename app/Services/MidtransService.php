@@ -44,6 +44,17 @@ class MidtransService
             ];
         }
 
+        $shippingCost = (int) round((float) $order->shipping_cost);
+
+        if ($shippingCost > 0) {
+            $itemDetails[] = [
+                'id' => 'SHIPPING',
+                'price' => $shippingCost,
+                'quantity' => 1,
+                'name' => 'Ongkos Kirim' . ($order->shipping_method ? ' (' . substr($order->shipping_method, 0, 35) . ')' : ''),
+            ];
+        }
+
         $params = [
             'transaction_details' => [
                 'order_id' => $order->midtrans_order_id,

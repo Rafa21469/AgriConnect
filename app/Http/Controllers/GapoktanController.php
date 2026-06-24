@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AppNotification;
 use App\Models\Gapoktan;
 use App\Models\GapoktanMember;
 use App\Models\User;
@@ -21,8 +22,16 @@ class GapoktanController extends Controller
         $memberships = GapoktanMember::with('gapoktan.ketua')
             ->whereHas('gapoktan')
             ->where('user_id', $user->id)
+            ->where('status', GapoktanMember::STATUS_APPROVED)
             ->latest()
             ->paginate(15);
+
+        $pendingRequests = GapoktanMember::with('gapoktan')
+            ->whereHas('gapoktan')
+            ->where('user_id', $user->id)
+            ->where('status', GapoktanMember::STATUS_PENDING)
+            ->latest()
+            ->get();
 
         // Hanya tampilkan gapoktan yang lokasinya sesuai dengan lokasi petani
         // (provinsi, kabupaten/kota, & kecamatan yang sama). Jika profil petani
@@ -48,7 +57,7 @@ class GapoktanController extends Controller
 
         $availableGapoktans = $availableQuery->latest()->paginate(15);
 
-        return view('petani.gapoktan.index', compact('memberships', 'availableGapoktans', 'locationIncomplete'));
+        return view('petani.gapoktan.index', compact('memberships', 'pendingRequests', 'availableGapoktans', 'locationIncomplete'));
     }
 
     public function create(): View
@@ -89,6 +98,7 @@ class GapoktanController extends Controller
             $gapoktan->members()->create([
                 'user_id' => auth()->id(),
                 'role' => GapoktanMember::ROLE_KETUA,
+                'status' => GapoktanMember::STATUS_APPROVED,
             ]);
 
             return $gapoktan;
@@ -104,10 +114,20 @@ class GapoktanController extends Controller
         $gapoktan->ensureKetua();
         $this->authorizeMember($gapoktan);
 
-        $gapoktan->load(['ketua', 'members.user']);
+        $gapoktan->load(['ketua']);
+        $gapoktan->setRelation('members', $gapoktan->members()->where('status', GapoktanMember::STATUS_APPROVED)->with('user')->get());
         $currentMember = $gapoktan->members->firstWhere('user_id', auth()->id());
 
-        return view('petani.gapoktan.show', compact('gapoktan', 'currentMember'));
+        $pendingMembers = collect();
+
+        if ($currentMember && $currentMember->role === GapoktanMember::ROLE_KETUA) {
+            $pendingMembers = $gapoktan->members()
+                ->where('status', GapoktanMember::STATUS_PENDING)
+                ->with('user')
+                ->get();
+        }
+
+        return view('petani.gapoktan.show', compact('gapoktan', 'currentMember', 'pendingMembers'));
     }
 
     public function addMember(Request $request, Gapoktan $gapoktan): RedirectResponse
@@ -125,10 +145,22 @@ class GapoktanController extends Controller
             return back()->withErrors(['email' => 'User ini bukan petani.']);
         }
 
-        $gapoktan->members()->firstOrCreate(
+        $member = $gapoktan->members()->firstOrCreate(
             ['user_id' => $user->id],
-            ['role' => GapoktanMember::ROLE_ANGGOTA]
+            ['role' => GapoktanMember::ROLE_ANGGOTA, 'status' => GapoktanMember::STATUS_APPROVED]
         );
+
+        if ($member->wasRecentlyCreated) {
+            AppNotification::record(
+                $user->id,
+                AppNotification::TYPE_GAPOKTAN_MEMBER_ADDED,
+                'Anda ditambahkan ke Gapoktan ' . $gapoktan->nama_gapoktan,
+                'Ketua Gapoktan ' . $gapoktan->nama_gapoktan . ' menambahkan Anda sebagai anggota.',
+                route('petani.gapoktan.show', $gapoktan),
+            );
+        }
+
+        $gapoktan->ensureGroupConversation();
 
         return back()->with('success', 'Anggota gapoktan berhasil ditambahkan.');
     }
@@ -151,16 +183,79 @@ class GapoktanController extends Controller
 
         $gapoktan->ensureKetua();
 
-        $gapoktan->members()->firstOrCreate(
-            ['user_id' => auth()->id()],
-            ['role' => GapoktanMember::ROLE_ANGGOTA]
+        $member = $gapoktan->members()->firstOrCreate(
+            ['user_id' => $user->id],
+            ['role' => GapoktanMember::ROLE_ANGGOTA, 'status' => GapoktanMember::STATUS_PENDING]
         );
 
         $gapoktan->ensureKetua();
 
+        if (! $member->wasRecentlyCreated) {
+            $message = $member->status === GapoktanMember::STATUS_PENDING
+                ? 'Permintaan Anda masih menunggu persetujuan ketua.'
+                : 'Anda sudah menjadi anggota Gapoktan ini.';
+
+            return redirect()
+                ->route('petani.gapoktan.index')
+                ->with('success', $message);
+        }
+
+        if ($gapoktan->ketua_id) {
+            AppNotification::record(
+                $gapoktan->ketua_id,
+                AppNotification::TYPE_GAPOKTAN_JOIN_REQUEST,
+                'Permintaan bergabung Gapoktan ' . $gapoktan->nama_gapoktan,
+                $user->name . ' ingin bergabung sebagai anggota.',
+                route('petani.gapoktan.show', $gapoktan),
+            );
+        }
+
         return redirect()
-            ->route('petani.gapoktan.show', $gapoktan)
-            ->with('success', 'Anda berhasil bergabung sebagai anggota Gapoktan.');
+            ->route('petani.gapoktan.index')
+            ->with('success', 'Permintaan bergabung terkirim, menunggu persetujuan ketua.');
+    }
+
+    public function approveMember(Gapoktan $gapoktan, GapoktanMember $member): RedirectResponse
+    {
+        $gapoktan->ensureKetua();
+        $this->authorizeKetua($gapoktan);
+        abort_unless($member->gapoktan_id === $gapoktan->id, 404);
+
+        $member->update(['status' => GapoktanMember::STATUS_APPROVED]);
+
+        AppNotification::record(
+            $member->user_id,
+            AppNotification::TYPE_GAPOKTAN_JOIN_APPROVED,
+            'Permintaan bergabung disetujui',
+            'Anda resmi menjadi anggota Gapoktan ' . $gapoktan->nama_gapoktan . '.',
+            route('petani.gapoktan.show', $gapoktan),
+        );
+
+        $gapoktan->ensureGroupConversation();
+
+        return back()->with('success', 'Permintaan bergabung disetujui.');
+    }
+
+    public function rejectMember(Gapoktan $gapoktan, GapoktanMember $member): RedirectResponse
+    {
+        $gapoktan->ensureKetua();
+        $this->authorizeKetua($gapoktan);
+        abort_unless($member->gapoktan_id === $gapoktan->id, 404);
+
+        $userId = $member->user_id;
+        $member->delete();
+
+        AppNotification::record(
+            $userId,
+            AppNotification::TYPE_GAPOKTAN_JOIN_REJECTED,
+            'Permintaan bergabung ditolak',
+            'Permintaan Anda untuk bergabung dengan Gapoktan ' . $gapoktan->nama_gapoktan . ' ditolak ketua.',
+            route('petani.gapoktan.index'),
+        );
+
+        $gapoktan->ensureGroupConversation();
+
+        return back()->with('success', 'Permintaan bergabung ditolak.');
     }
 
     public function leave(Gapoktan $gapoktan): RedirectResponse
@@ -185,6 +280,8 @@ class GapoktanController extends Controller
             ];
         });
 
+        $gapoktan->ensureGroupConversation();
+
         $message = 'Anda berhasil keluar dari Gapoktan.';
 
         if ($result['was_ketua']) {
@@ -201,7 +298,10 @@ class GapoktanController extends Controller
     private function authorizeMember(Gapoktan $gapoktan): void
     {
         abort_unless(
-            $gapoktan->members()->where('user_id', auth()->id())->exists(),
+            $gapoktan->members()
+                ->where('user_id', auth()->id())
+                ->where('status', GapoktanMember::STATUS_APPROVED)
+                ->exists(),
             403
         );
     }
@@ -212,6 +312,7 @@ class GapoktanController extends Controller
             $gapoktan->members()
                 ->where('user_id', auth()->id())
                 ->where('role', GapoktanMember::ROLE_KETUA)
+                ->where('status', GapoktanMember::STATUS_APPROVED)
                 ->exists(),
             403
         );

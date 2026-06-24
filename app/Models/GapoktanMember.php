@@ -13,10 +13,14 @@ class GapoktanMember extends Model
     public const ROLE_KETUA = 'ketua';
     public const ROLE_ANGGOTA = 'anggota';
 
+    public const STATUS_PENDING = 'pending';
+    public const STATUS_APPROVED = 'approved';
+
     protected $fillable = [
         'gapoktan_id',
         'user_id',
         'role',
+        'status',
     ];
 
     public function gapoktan(): BelongsTo

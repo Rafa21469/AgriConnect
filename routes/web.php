@@ -74,8 +74,11 @@ Route::middleware(['auth', 'verified', 'role.petani'])
         Route::get('/gapoktan/create', [GapoktanController::class, 'create'])->name('gapoktan.create');
         Route::post('/gapoktan', [GapoktanController::class, 'store'])->name('gapoktan.store');
         Route::post('/gapoktan/{gapoktan}/join', [GapoktanController::class, 'join'])->name('gapoktan.join');
+        Route::get('/gapoktan/{gapoktan}/chat', [ConversationController::class, 'openGapoktanGroup'])->name('gapoktan.chat');
         Route::get('/gapoktan/{gapoktan}', [GapoktanController::class, 'show'])->name('gapoktan.show');
         Route::post('/gapoktan/{gapoktan}/members', [GapoktanController::class, 'addMember'])->name('gapoktan.members.store');
+        Route::patch('/gapoktan/{gapoktan}/members/{member}/approve', [GapoktanController::class, 'approveMember'])->name('gapoktan.members.approve');
+        Route::delete('/gapoktan/{gapoktan}/members/{member}/reject', [GapoktanController::class, 'rejectMember'])->name('gapoktan.members.reject');
         Route::delete('/gapoktan/{gapoktan}/leave', [GapoktanController::class, 'leave'])->name('gapoktan.leave');
         Route::get('/sales/export/csv', [PetaniSalesController::class, 'exportCsv'])->name('sales.export.csv');
         Route::get('/sales/export/pdf', [PetaniSalesController::class, 'exportPdf'])->name('sales.export.pdf');

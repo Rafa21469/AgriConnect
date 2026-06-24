@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AppNotification;
 use App\Models\GapoktanMember;
 use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
@@ -30,6 +31,14 @@ class GapoktanProductController extends Controller
 
         $product->update(['status' => Product::STATUS_PUBLISHED]);
 
+        AppNotification::record(
+            $product->user_id,
+            AppNotification::TYPE_GAPOKTAN_PRODUCT_APPROVED,
+            'Produk Anda diterbitkan',
+            'Produk "' . $product->nama_produk . '" disetujui ketua Gapoktan dan kini tampil di marketplace.',
+            route('petani.products.show', $product),
+        );
+
         return back()->with('success', 'Produk berhasil diterbitkan ke marketplace customer.');
     }
 
@@ -38,6 +47,14 @@ class GapoktanProductController extends Controller
         $this->authorizeKetua($product);
 
         $product->update(['status' => Product::STATUS_REJECTED]);
+
+        AppNotification::record(
+            $product->user_id,
+            AppNotification::TYPE_GAPOKTAN_PRODUCT_REJECTED,
+            'Produk Anda ditolak',
+            'Produk "' . $product->nama_produk . '" ditolak oleh ketua Gapoktan.',
+            route('petani.products.show', $product),
+        );
 
         return back()->with('success', 'Produk berhasil ditolak.');
     }

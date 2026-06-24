@@ -49,13 +49,13 @@
         </div>
 
         <form id="agrivo-form" class="border-t border-emerald-100 bg-white p-4 dark:border-emerald-100 dark:bg-white">
-            <div class="flex flex-col gap-3 sm:flex-row">
+            <div class="relative">
                 <input id="agrivo-input" type="text"
-                    class="min-h-12 flex-1 rounded-xl border-emerald-100 bg-white px-4 py-3 text-sm text-slate-950 shadow-sm shadow-emerald-900/5 transition placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
-                    placeholder="Tulis pertanyaan untuk Agrivo AI..." autocomplete="off">
-                <button type="submit"
-                    class="inline-flex min-h-12 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
-                    Kirim
+                    class="min-h-12 w-full appearance-none rounded-full border-emerald-100 bg-white py-3 pl-4 pr-14 text-sm text-slate-950 shadow-sm shadow-emerald-900/5 transition [color-scheme:light] placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                    placeholder="Tulis pertanyaan..." autocomplete="off">
+                <button type="submit" id="agrivo-send" aria-label="Kirim" title="Kirim"
+                    class="absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 appearance-none place-items-center rounded-full border border-emerald-200 bg-white text-emerald-600 shadow-sm transition [color-scheme:light] focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                    <span class="h-4 w-4 [&>svg]:h-4 [&>svg]:w-4">{!! file_get_contents(resource_path('icons/send.svg')) !!}</span>
                 </button>
             </div>
         </form>
@@ -92,6 +92,20 @@
         }
 
         form.dataset.ready = 'true';
+
+        function updateSendButtonState() {
+            if (!submitButton) return;
+            const active = input.value.trim().length > 0 || document.activeElement === input;
+            submitButton.classList.toggle('bg-emerald-600', active);
+            submitButton.classList.toggle('text-white', active);
+            submitButton.classList.toggle('border-emerald-200', !active);
+            submitButton.classList.toggle('bg-white', !active);
+            submitButton.classList.toggle('text-emerald-600', !active);
+        }
+
+        input.addEventListener('input', updateSendButtonState);
+        input.addEventListener('focus', updateSendButtonState);
+        input.addEventListener('blur', updateSendButtonState);
 
         function appendMessage(author, text) {
             const row = document.createElement('div');
@@ -147,6 +161,7 @@
 
             appendMessage('user', value);
             input.value = '';
+            updateSendButtonState();
             input.disabled = true;
             if (submitButton) submitButton.disabled = true;
 

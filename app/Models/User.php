@@ -25,6 +25,20 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    protected static function booted(): void
+    {
+        // Jika ketua gapoktan mengubah lokasi profilnya setelah gapoktan dibuat,
+        // gapoktan yang dia pimpin harus ikut disinkronkan supaya tetap muncul
+        // di pencarian "Gapoktan Tersedia" lokasi yang sama.
+        static::saved(function (User $user): void {
+            if (! $user->wasChanged(['provinsi', 'kabupaten_kota', 'kecamatan', 'desa_kelurahan'])) {
+                return;
+            }
+
+            $user->ledGapoktans->each(fn (Gapoktan $gapoktan) => $gapoktan->save());
+        });
+    }
+
     /**
      * Get the attributes that should be cast.
      *
@@ -219,7 +233,32 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
     {
         return Message::query()
             ->where('sender_id', '!=', $this->id)
-            ->whereNull('read_at')
-            ->whereHas('conversation', fn (Builder $query) => $query->involving($this));
+            ->where(function (Builder $query) {
+                // Percakapan privat: belum dibaca = read_at masih null.
+                $query->where(function (Builder $private) {
+                    $private->whereNull('read_at')
+                        ->whereHas('conversation', function (Builder $conversation) {
+                            $conversation->where('type', Conversation::TYPE_PRIVATE)
+                                ->where(function (Builder $involving) {
+                                    $involving->where('user_one_id', $this->id)
+                                        ->orWhere('user_two_id', $this->id);
+                                });
+                        });
+                })
+                // Percakapan grup: belum dibaca = pesan dibuat setelah last_read_at
+                // saya di pivot peserta (read_at pesan tidak dipakai untuk grup).
+                ->orWhereExists(function ($sub) {
+                    $sub->selectRaw('1')
+                        ->from('conversation_participants as cp')
+                        ->join('conversations as c', 'c.id', '=', 'cp.conversation_id')
+                        ->whereColumn('cp.conversation_id', 'messages.conversation_id')
+                        ->where('cp.user_id', $this->id)
+                        ->where('c.type', Conversation::TYPE_GROUP)
+                        ->where(function ($w) {
+                            $w->whereNull('cp.last_read_at')
+                                ->orWhereColumn('messages.created_at', '>', 'cp.last_read_at');
+                        });
+                });
+            });
     }
 }

@@ -30,6 +30,13 @@ class GapoktanMemberForm
                         'anggota' => 'Anggota',
                     ])
                     ->required(),
+                Select::make('status')
+                    ->label('Status')
+                    ->options([
+                        'pending' => 'Pending',
+                        'approved' => 'Approved',
+                    ])
+                    ->required(),
             ]);
     }
 }
