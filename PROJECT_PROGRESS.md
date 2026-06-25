@@ -1,989 +1,350 @@
-#  Progres Pengerjaan Project Gapoktan Marketplace
+# 🌾 Progres Pengerjaan Project — AgriConnect (Gapoktan Marketplace)
 
-**Status Project: 30-40% Selesai**  
-**Tanggal Pembaruan: 5 Juni 2026**  
-**Framework: Laravel 13 + Filament + Vite + Tailwind CSS**
+**Status Project: ± 80% Selesai (termasuk MIS & LLM)**
+**Tanggal Pembaruan: 25 Juni 2026**
+**Tim: Kelompok PSI**
+
+**Tech Stack:**
+- Backend: **Laravel 12** (PHP 8.2)
+- Admin / MIS: **Filament v4** (Panel `Agriconnect Admin`)
+- Frontend: **Blade + Vite + Tailwind CSS**
+- Payment Gateway: **Midtrans** (Snap)
+- LLM / AI: **OpenRouter API** (model `meta-llama/llama-3.3-70b-instruct`) — asisten *Agrivo AI*
+- Auth tambahan: **Google OAuth (Socialite)**
+- Data wilayah: API provinsi/kabupaten/kecamatan/desa Indonesia
+
+> Catatan: dokumen ini disusun dari hasil audit kode aktual (routes, controllers, models, migrations, Filament resources/widgets, dan services), bukan estimasi perencanaan.
 
 ---
 
-##  1. Daftar Total Fitur Project
+## 1. Daftar Total Fitur Project
 
-### **Core Features (Fitur Inti)**
+### A. Fitur Inti (Core)
 | No | Fitur | Deskripsi |
-|---|---|---|
-| 1 | **Authentication System** | Login, Register|
-| 2 | **Role-Based Dashboard** | Dashboard berbeda untuk Petani, Customer, dan Admin |
-| 3 | **Product Management** | CRUD produk untuk petani (upload, edit, hapus) |
-| 4 | **Gapoktan Management** | Kelompok Tani - create, join, manage members |
-| 5 | **Marketplace** | Customer dapat browse dan melihat produk |
-| 6 | **Dual Sales Channel** | Produk bisa dijual mandiri atau via Gapoktan |
-| 7 | **Product Approval System** | Gapoktan bisa approve/reject produk anggota |
-| 8 | **Admin Panel** | Filament Admin untuk manage users dan data |
-| 9 | **User Profile Management** | Edit profil, alamat, kontak, lokasi |
-| 10 | **Shopping Cart** | Keranjang belanja untuk customer |
+|----|-------|-----------|
+| 1 | **Authentication & Authorization** | Login, register, reset password, verifikasi email, Google OAuth, role-based middleware (Admin/Petani/Customer) |
+| 2 | **Role-Based Dashboard** | Dashboard berbeda: Admin (Filament), Petani, Customer |
+| 3 | **Product Management (CRUD)** | Petani kelola produk: nama, harga, stok, kategori, berat, gambar, channel penjualan, soft delete |
+| 4 | **Gapoktan Management** | Buat/gabung kelompok tani, approval anggota, keluar, daftar anggota |
+| 5 | **Dual Sales Channel** | Produk dijual *mandiri* atau lewat *gapoktan* |
+| 6 | **Product Approval (Gapoktan)** | Ketua gapoktan publish/reject produk anggota |
+| 7 | **Marketplace Browsing** | Customer cari/filter produk (kata kunci, kategori, harga, channel, sorting) + rating |
+| 8 | **Shopping Cart** | Keranjang belanja (add/remove) |
+| 9 | **Checkout & Order** | Checkout langsung per produk + riwayat pesanan |
+| 10 | **Payment Gateway (Midtrans)** | Pembayaran, cek status, callback/webhook, admin fee |
+| 11 | **Order Fulfillment** | Petani proses & kirim pesanan; customer selesaikan pesanan |
+| 12 | **Shipping Calculation** | Estimasi ongkir via `ShippingCalculator` (berat produk) |
+| 13 | **Review & Rating** | Customer review produk setelah pesanan selesai |
+| 14 | **Favorites / Wishlist** | Customer simpan produk favorit |
+| 15 | **Profile Management** | Edit profil, alamat & lokasi wilayah, ganti password |
 
-### **Advanced Features (Fitur Lanjutan)**
-| No | Fitur | Deskripsi | Status |
-|---|---|---|---|
-| 11 | **AI Product Recommendation** | Rekomendasi produk berbasis AI untuk customer | ⏳ Perencanaan |
-| 12 | **Price Prediction System** | Prediksi harga produk menggunakan ML |  Perencanaan |
-| 13 | **Smart Product Description** | Auto-generate deskripsi produk dengan AI |  Perencanaan |
-| 14 | **Inventory Management** | Manajemen stok otomatis |  Perencanaan |
-| 15 | **Order Management** | Sistem pesanan & checkout |  Perencanaan |
-| 16 | **Payment Gateway** | Integrasi payment (e.g., Midtrans, Stripe) |  Perencanaan |
-| 17 | **Shipping Integration** | Integrasi pengiriman |Perencanaan |
-| 18 | **Analytics Dashboard** | Dashboard analitik penjualan untuk petani |  Perencanaan |
-| 19 | **Notification System** | Real-time notifikasi  in-app |  Perencanaan |
-| 20 | **Review & Rating System** | Customer bisa review produk & petani | Perencanaan |
+### B. Fitur Lanjutan / Komunikasi
+| No | Fitur | Deskripsi |
+|----|-------|-----------|
+| 16 | **Chat / Messaging** | Chat 1-on-1 & grup gapoktan, lampiran, edit/hapus pesan, polling realtime |
+| 17 | **Notification System** | Notifikasi in-app (`app_notifications`) + lonceng notifikasi |
+| 18 | **Customer Support (CS) Ticket** | Tiket dukungan petani/customer ke admin |
+| 19 | **Harvest Planning** | Petani buat rencana panen + estimasi + tandai panen |
 
-**Total Fitur: 20 fitur**
+### C. Fitur AI / LLM
+| No | Fitur | Deskripsi |
+|----|-------|-----------|
+| 20 | **Agrivo AI Assistant (LLM)** | Asisten cerdas berbasis LLM (OpenRouter). Hybrid: jawab pertanyaan data platform (stok, penjualan, pendapatan, user) **dan** pengetahuan umum, dengan konteks otomatis sesuai role |
 
----
+### D. Management Information System (MIS / Admin Panel)
+| No | Fitur | Deskripsi |
+|----|-------|-----------|
+| 21 | **Filament Admin Resources** | CRUD User, Product, Gapoktan, GapoktanMember, SupportTicket |
+| 22 | **MIS Dashboard Analytics** | 9+ widget grafik: registrasi user, pendapatan admin fee, panen per komoditas, transaksi penjualan bulanan, sebaran petani per provinsi, admin fee bulanan, stok produk per kategori, dsb. |
+| 23 | **Laporan & Export** | Export laporan pendapatan admin (CSV & PDF) + export penjualan petani (CSV & PDF) |
 
-##  2. Status Penyelesaian per Fitur
-
-### **SUDAH DIKERJAKAN ✓**
-
-#### **Authentication System** - `100% Selesai`
-- ✅ Login & Register
-- ✅ Password reset
-- ✅ Remember me functionality
-- ✅ Role-based access control (Petani, Customer, Admin)
-- ✅ Middleware untuk verifikasi role
-
-**Lokasi File:**
-- Routes: `routes/auth.php`
-- Controllers: `app/Http/Controllers/Auth/`
-- Models: `app/Models/User.php`
+**Total: 23 area fitur**
 
 ---
 
-#### **User Model & Database Schema** - `100% Selesai`
-- ✅ Users table dengan fields: name, email, role, no_hp, alamat lengkap, lokasi (provinsi, kabupaten, kecamatan, desa)
-- ✅ Role-based methods (isAdmin, isPetani, isCustomer)
-- ✅ Relationships dengan Products dan Gapoktans
+## 2. Status Penyelesaian per Fitur
 
-**Lokasi File:**
-- Model: `app/Models/User.php`
-- Migration: `database/migrations/`
-- Filament Integration untuk Admin
-
----
-
-#### **Dashboard Petani** - `85% Selesai`
-- ✅ Dashboard dengan informasi ringkas (jumlah produk)
-- ✅ Navigasi ke product management
-- ✅ Navigasi ke Gapoktan management
-- ⏳ Analytics dashboard (belum ada chart/graph lengkap)
-
-**Lokasi File:**
-- Controller: `app/Http/Controllers/PetaniDashboardController.php`
-- View: `resources/views/dashboard/petani.blade.php`
-
----
-
-#### **Dashboard Customer** - `60% Selesai`
-- ✅ Basic dashboard layout
-- ✅ Navigasi ke product listing
-- ✅ Navigasi ke cart
-- ⏳ Purchase history (belum implemented)
-- ⏳ Favorite products (belum implemented)
-
-**Lokasi File:**
-- Controller: `app/Http/Controllers/CustomerDashboardController.php`
-- View: `resources/views/dashboard/customer.blade.php`
+| # | Fitur | % | Keterangan |
+|---|-------|---|------------|
+| 1 | Authentication & Authorization | **100%** | Login, register, reset, verifikasi email, Google OAuth, middleware `role.admin/petani/customer` |
+| 2 | Role-Based Dashboard | **95%** | Routing role lengkap; dashboard petani/customer terisi |
+| 3 | Product Management (CRUD) | **95%** | CRUD penuh + kategori, berat, soft delete, featured |
+| 4 | Gapoktan Management | **90%** | Buat/gabung/approve/keluar; manajemen detail minor tersisa |
+| 5 | Dual Sales Channel | **100%** | `sales_channel` mandiri/gapoktan diterapkan end-to-end |
+| 6 | Product Approval (Gapoktan) | **90%** | Publish/reject + notifikasi |
+| 7 | Marketplace Browsing | **95%** | Search, filter kategori/harga/channel, sorting, rating, pagination |
+| 8 | Shopping Cart | **80%** | Add/remove berfungsi; multi-item checkout belum |
+| 9 | Checkout & Order | **90%** | Checkout per produk + riwayat |
+| 10 | Payment Gateway (Midtrans) | **85%** | Pay, status, callback, admin fee; perlu hardening produksi |
+| 11 | Order Fulfillment | **85%** | Alur proses → kirim → selesai berjalan |
+| 12 | Shipping Calculation | **70%** | Estimasi ongkir by berat; integrasi kurir riil belum |
+| 13 | Review & Rating | **85%** | Review pasca-pesanan + avg rating di listing |
+| 14 | Favorites / Wishlist | **90%** | Toggle favorit + halaman favorit |
+| 15 | Profile Management | **85%** | Edit profil, wilayah, password; avatar belum |
+| 16 | Chat / Messaging | **85%** | 1-1 + grup, lampiran, edit/hapus, polling |
+| 17 | Notification System | **85%** | Notifikasi in-app + lonceng |
+| 18 | Customer Support Ticket | **80%** | Tiket + thread di admin |
+| 19 | Harvest Planning | **80%** | CRUD + estimasi + tandai panen |
+| 20 | **Agrivo AI Assistant (LLM)** | **90%** | Terintegrasi penuh OpenRouter, konteks per role, throttling |
+| 21 | Filament Admin Resources | **90%** | 5 resource CRUD aktif |
+| 22 | **MIS Dashboard Analytics** | **90%** | 9+ widget grafik aktif |
+| 23 | Laporan & Export | **90%** | Export CSV & PDF (admin + petani) |
 
 ---
 
-#### **Product Management (CRUD)** - `90% Selesai`
-- ✅ Create produk (upload gambar, input data)
-- ✅ Read produk (list dan detail)
-- ✅ Update produk
-- ✅ Delete produk
-- ✅ File upload & storage
-- ✅ Validasi input lengkap
-- ⏳ Image optimization/resizing (belum ada)
+## 3. Detail per Fitur — Database, Interface & Capture Coding
 
-**Lokasi File:**
-- Controller: `app/Http/Controllers/ProductController.php`
-- Model: `app/Models/Product.php`
-- Views: `resources/views/petani/products/`
-- Migration: `2026_05_21_010000_create_products_table.php`
+### 🔐 Fitur 1 — Authentication & Authorization
 
-**Fitur Detail:**
-- Sales channel: Mandiri atau via Gapoktan
-- Status produk: Pending, Published, Rejected
-- Price type: Decimal dengan 2 digit precision
+**Database (tabel terkait):**
+- `users` — `name, email, password, role, no_hp`, kolom alamat/lokasi (provinsi, kab/kota, kecamatan, desa), `google_id` (Google OAuth)
+- Migrations: `0001_01_01_000000_create_users_table.php`, `2026_05_21_000000_add_role_to_users_table.php`, `2026_05_31_000000_add_admin_role_to_users_table.php`, `2026_05_31_000100_add_address_columns_to_users_table.php`, `2026_06_20_205215_add_google_auth_to_users_table.php`
 
----
+**Interface:**
+- [auth/login.blade.php](resources/views/auth/login.blade.php), [auth/register.blade.php](resources/views/auth/register.blade.php), [auth/forgot-password.blade.php](resources/views/auth/forgot-password.blade.php), [auth/verify-email.blade.php](resources/views/auth/verify-email.blade.php)
 
-#### **Gapoktan Management** - `75% Selesai`
-- ✅ Create Gapoktan (kelompok tani)
-- ✅ Join Gapoktan
-- ✅ List members
-- ✅ Add members
-- ✅ Ketua (leader) designation
-- ⏳ Edit Gapoktan (belum fully implemented)
-- ⏳ Delete Gapoktan (belum ada)
-
-**Lokasi File:**
-- Controller: `app/Http/Controllers/GapoktanController.php`
-- Model: `app/Models/Gapoktan.php`, `app/Models/GapoktanMember.php`
-- Views: `resources/views/petani/gapoktan/`
-- Migration: `2026_05_21_020000_create_gapoktans_table.php`, `2026_05_21_020100_create_gapoktan_members_table.php`
-
----
-
-#### **Product Approval System** - `80% Selesai`
-- ✅ Gapoktan bisa publish produk member
-- ✅ Gapoktan bisa reject produk member
-- ✅ Status tracking (menunggu_gapoktan, published, ditolak)
-- ⏳ Notifikasi ke petani saat di-approve/reject (belum ada)
-
-**Lokasi File:**
-- Controller: `app/Http/Controllers/GapoktanProductController.php`
-- Model: `app/Models/Product.php` (status field)
-
----
-
-#### **Customer Product Browsing** - `70% Selesai`
-- ✅ Browse semua published products
-- ✅ Filter by sales channel (mandiri/gapoktan)
-- ⏳ Search functionality (belum ada)
-- ⏳ Filter by category/lokasi (belum ada)
-- ⏳ Product detail page (belum fully polished)
-
-**Lokasi File:**
-- Controller: `app/Http/Controllers/CustomerProductController.php`
-- View: `resources/views/customer/products.blade.php`
-
----
-
-#### **Shopping Cart** - `30% Selesai`
-- ✅ Cart view layout
-- ⏳ Add to cart functionality (belum connected)
-- ⏳ Remove from cart (belum ada)
-- ⏳ Update quantity (belum ada)
-- ⏳ Checkout process (belum ada)
-
-**Lokasi File:**
-- View: `resources/views/customer/cart.blade.php`
-
----
-
-#### **Admin Panel (Filament)** - `50% Selesai`
-- ✅ Filament integration
-- ✅ Basic admin structure
-- ⏳ User management (belum fully customized)
-- ⏳ Product management (belum added)
-- ⏳ Analytics (belum ada)
-
-**Lokasi File:**
-- Config: `app/Providers/Filament/` 
-- Structure ready di `app/Filament/Resources/`
-
----
-
-#### **Profile Management** - `80% Selesai`
-- ✅ View & edit profil
-- ✅ Update alamat lengkap & lokasi
-- ✅ Password change
-- ⏳ Avatar/foto profil (belum ada upload)
-
-**Lokasi File:**
-- Controller: `app/Http/Controllers/ProfileController.php`
-- Views: `resources/views/profile/`
-
----
-
-### **BELUM DIKERJAKAN ⏳**
-
-| Fitur | Alasan | Estimasi |
-|---|---|---|
-| **Order Management** | Core feature, belum started | 2-3 minggu |
-| **Payment Gateway** | Dependency: Order management selesai dulu | 1-2 minggu |
-| **AI Recommendation** | Strategic feature, belum ada ML pipeline | 2-4 minggu |
-| **Price Prediction** | Perlu training data & model | 2-3 minggu |
-| **Shipping Integration** | Dependency: Order management selesai | 1-2 minggu |
-| **Analytics Dashboard** | Perlu complete data untuk meaningful insights | 1-2 minggu |
-| **Review & Rating** | Dependency: Order management selesai | 1 minggu |
-| **Notification System** | Infrastructure: email & in-app queuing | 1-2 minggu |
-| **Inventory Management** | Perlu planning & integration dengan order | 1-2 minggu |
-
----
-
-##  3. Penjelasan AI untuk Project
-
-### **Strategi AI dalam Project**
-
-Project Gapoktan Marketplace akan mengintegrasikan AI dalam 4 area utama:
-
-#### **A. AI Product Recommendation Engine**
-**Tujuan:** Meningkatkan customer engagement & sales dengan rekomendasi produk yang relevan
-
-**Algoritma:**
-- **Collaborative Filtering**: Berdasarkan produk yang dilihat/dibeli customer lain dengan preferensi serupa
-- **Content-Based Filtering**: Berdasarkan kategori, lokasi, rating produk yang sudah dilihat
-- **Hybrid Approach**: Kombinasi kedua metode untuk hasil optimal
-
-**Data yang Digunakan:**
-- Purchase history customer
-- Product view history
-- Product attributes (kategori, harga, lokasi, rating)
-- Customer preferences (lokasi, budget)
-
-**Benefit:**
-- Meningkatkan conversion rate 20-30%
-- Personalisasi pengalaman shopping
-- Cross-selling opportunities
-
----
-
-#### **B. Smart Price Prediction System**
-**Tujuan:** Membantu petani menentukan harga optimal untuk produk mereka
-
-**Algoritma:**
-- **Time Series Forecasting** (ARIMA/Prophet): Prediksi berdasarkan trend harga historis
-- **Linear/Polynomial Regression**: Hubungan antara harga & fitur produk
-- **Random Forest**: Multi-faktor prediction (supply, demand, musim)
-
-**Input Features:**
-- Harga historis produk
-- Musim/bulan panen
-- Supply & demand dari pasar
-- Kualitas produk (grade)
-- Lokasi geografis
-- Kompetisi (harga produk serupa)
-
-**Output:**
-- Suggested price range
-- Price trends visualization
-- Peak season predictions
-
-**Benefit:**
-- Memaksimalkan profit margin petani
-- Competitive pricing
-- Inventory planning yang lebih baik
-
----
-
-#### **C. Smart Product Description Generator**
-**Tujuan:** Auto-generate deskripsi produk berkualitas tinggi untuk petani yang tidak mahir menulis
-
-**Teknologi:**
-- **LLM (Large Language Models)**: Seperti GPT, Claude, atau Gemini
-- **Prompt Engineering**: Template-based generation untuk konsistensi
-
-**Input:**
-- Nama produk
-- Kategori
-- Harga
-- Spesifikasi teknis
-- Gambar produk (OCR + Image Recognition)
-
-**Output:**
-- Deskripsi menarik (500-1000 kata)
-- SEO-optimized keywords
-- Highlights produk
-- Cara penggunaan/manfaat
-
-**Benefit:**
-- Menghemat waktu petani
-- Deskripsi lebih professional & menarik
-- SEO-friendly untuk visibility lebih baik
-
----
-
-#### **D. Customer Support Chatbot (Future)**
-**Tujuan:** Automated customer service 24/7
-
-**Fitur:**
-- FAQ answering
-- Order tracking
-- Product inquiries
-- Complaint handling
-- Multi-language support
-
----
-
-### **Tech Stack untuk AI Implementation**
-
-```
-┌─────────────────────────────────────┐
-│      Frontend (Blade + Vite)        │
-│   Display AI recommendations        │
-│   Show prediction charts            │
-└──────────────┬──────────────────────┘
-               │
-┌──────────────▼──────────────────────┐
-│      Laravel Backend API            │
-│   - Routes for AI endpoints         │
-│   - Controllers handling AI logic   │
-│   - Database for caching results    │
-└──────────────┬──────────────────────┘
-               │
-┌──────────────▼──────────────────────┐
-│     Python AI Service               │
-│   - FastAPI / Flask server          │
-│   - ML models (scikit-learn, TF)    │
-│   - LLM API calls (OpenAI, Gemini)  │
-│   - Data processing (pandas, numpy) │
-└──────────────┬──────────────────────┘
-               │
-┌──────────────▼──────────────────────┐
-│    External AI Services             │
-│   - OpenAI API (text generation)    │
-│   - Google Gemini API               │
-│   - HuggingFace Models              │
-└─────────────────────────────────────┘
-```
-
----
-
-## 4. Implementasi AI - Detail & Penjelasan
-
-### **Status Implementasi Saat Ini: BELUM DIMULAI (Fase Perencanaan)**
-
-Berikut adalah roadmap untuk implementasi AI:
-
----
-
-### **FASE 1: AI Product Recommendation (4-6 minggu)**
-
-#### **1. Database Schema & Data Collection**
-
-**Tabel Baru yang Diperlukan:**
-
-```sql
--- Tracking user interactions
-CREATE TABLE product_views (
-    id BIGINT PRIMARY KEY,
-    user_id BIGINT,
-    product_id BIGINT,
-    viewed_at TIMESTAMP,
-    duration_seconds INT,
-    FOREIGN KEY (user_id) REFERENCES users(id),
-    FOREIGN KEY (product_id) REFERENCES products(id)
-);
-
--- Tracking purchases
-CREATE TABLE orders (
-    id BIGINT PRIMARY KEY,
-    user_id BIGINT,
-    total_price DECIMAL(12,2),
-    status VARCHAR(50),
-    created_at TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id)
-);
-
-CREATE TABLE order_items (
-    id BIGINT PRIMARY KEY,
-    order_id BIGINT,
-    product_id BIGINT,
-    quantity INT,
-    price DECIMAL(12,2),
-    FOREIGN KEY (order_id) REFERENCES orders(id),
-    FOREIGN KEY (product_id) REFERENCES products(id)
-);
-
--- Caching recommendations
-CREATE TABLE recommendation_cache (
-    id BIGINT PRIMARY KEY,
-    user_id BIGINT,
-    recommended_product_ids JSON,
-    score FLOAT,
-    generated_at TIMESTAMP,
-    expires_at TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id)
-);
-```
-
-#### **2. Laravel Backend Structure**
-
-**Directory:**
-```
-app/
-├── Services/
-│   └── AI/
-│       ├── RecommendationService.php
-│       ├── AIApiClient.php
-│       └── FeatureExtractor.php
-├── Jobs/
-│   └── GenerateRecommendations.php
-├── Events/
-│   ├── ProductViewed.php
-│   └── ProductPurchased.php
-└── Http/
-    └── Controllers/
-        └── RecommendationController.php
-```
-
-#### **3. Implementation Code Example**
-
-**File: `app/Services/AI/RecommendationService.php`**
-
+**Capture Coding** — guard role di routing ([routes/web.php](routes/web.php#L31)):
 ```php
-<?php
+Route::get('/dashboard', function () {
+    if (auth()->user()->isAdmin())    return redirect('/admin');
+    if (auth()->user()->isPetani())   return redirect()->route('petani.dashboard');
+    if (auth()->user()->isCustomer()) return redirect()->route('customer.dashboard');
+    return view('dashboard');
+})->middleware(['auth', 'verified'])->name('dashboard');
+```
 
-namespace App\Services\AI;
+---
 
-use App\Models\Product;
-use App\Models\User;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Cache;
+### 📦 Fitur 3 — Product Management (CRUD)
 
-class RecommendationService
+**Database:**
+- `products` — `user_id, nama_produk, harga, stok, deskripsi, gambar, kategori, berat, sales_channel, status, is_featured, deleted_at (soft delete)`
+- Migrations: `2026_05_21_010000_create_products_table.php`, `..._add_sales_channel...`, `..._add_kategori...`, `..._add_berat...`, `..._add_is_featured...`, `..._add_soft_deletes...`
+
+**Interface:** [petani/products/index.blade.php](resources/views/petani/products/index.blade.php), [create.blade.php](resources/views/petani/products/create.blade.php), [edit.blade.php](resources/views/petani/products/edit.blade.php), [show.blade.php](resources/views/petani/products/show.blade.php)
+**Controller:** [ProductController.php](app/Http/Controllers/ProductController.php) (resource controller)
+
+**Capture Coding** — skema produk awal ([migration](database/migrations/2026_05_21_010000_create_products_table.php#L18)):
+```php
+Schema::create('products', function (Blueprint $table) {
+    $table->id();
+    $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+    $table->string('nama_produk');
+    $table->decimal('harga', 15, 2);
+    $table->unsignedInteger('stok');
+    $table->text('deskripsi')->nullable();
+    $table->string('gambar')->nullable();
+    $table->timestamps();
+    $table->index(['user_id', 'nama_produk']);
+});
+```
+
+---
+
+### 🛒 Fitur 7 — Marketplace Browsing (Search & Filter)
+
+**Database:** `products` (join `users`, `gapoktans`, agregasi `product_reviews`)
+**Interface:** [customer/products.blade.php](resources/views/customer/products.blade.php) + [customer/_sidebar.blade.php](resources/views/customer/_sidebar.blade.php)
+
+**Capture Coding** — query filter + rating ([CustomerProductController.php](app/Http/Controllers/CustomerProductController.php#L29)):
+```php
+$products = Product::query()
+    ->with(['user', 'gapoktan'])
+    ->withAvg('reviews', 'rating')
+    ->withCount('reviews')
+    ->where('status', Product::STATUS_PUBLISHED)
+    ->where('stok', '>', 0)
+    ->when($filters['q'] !== '', fn ($q) => $q->where(fn ($w) =>
+        $w->where('nama_produk', 'like', "%{$filters['q']}%")
+          ->orWhere('deskripsi', 'like', "%{$filters['q']}%")))
+    ->when(is_numeric($filters['min_price']), fn ($q) => $q->where('harga', '>=', (float) $filters['min_price']))
+    ->when($filters['sort'] === 'price_asc', fn ($q) => $q->orderBy('harga'))
+    ->paginate(12)
+    ->withQueryString();
+```
+
+---
+
+### 💳 Fitur 9–11 — Order, Payment (Midtrans) & Fulfillment
+
+**Database:**
+- `customer_orders` — `customer_id, product_id, seller_id, gapoktan_id, sales_channel, quantity, unit_price, total_price, recipient_name/phone, shipping_address, shipping_method, payment_method, status` + kolom payment (`payment_status, paid_at`), `admin_fee, grand_total`, fulfillment, dan shipping fields
+- Migrations: `2026_06_15_000000_create_customer_orders_table.php`, `..._add_payment_fields...`, `..._add_fulfillment_fields...`, `..._add_admin_fee...`, `..._add_shipping_fields...`
+
+**Interface:** [customer/checkout.blade.php](resources/views/customer/checkout.blade.php), [customer/pay.blade.php](resources/views/customer/pay.blade.php), [customer/order-status.blade.php](resources/views/customer/order-status.blade.php), [petani/orders/index.blade.php](resources/views/petani/orders/index.blade.php)
+**Service:** [MidtransService.php](app/Services/MidtransService.php), Controller: [MidtransController.php](app/Http/Controllers/MidtransController.php)
+
+**Capture Coding** — skema order ([migration](database/migrations/2026_06_15_000000_create_customer_orders_table.php#L17)):
+```php
+Schema::create('customer_orders', function (Blueprint $table) {
+    $table->id();
+    $table->foreignId('customer_id')->constrained('users')->cascadeOnDelete();
+    $table->foreignId('product_id')->constrained()->cascadeOnDelete();
+    $table->foreignId('seller_id')->constrained('users')->cascadeOnDelete();
+    $table->foreignId('gapoktan_id')->nullable()->constrained('gapoktans')->nullOnDelete();
+    $table->string('sales_channel')->default(Product::SALES_CHANNEL_MANDIRI);
+    $table->unsignedInteger('quantity');
+    $table->decimal('unit_price', 15, 2);
+    $table->decimal('total_price', 15, 2);
+    $table->string('status')->default(CustomerOrder::STATUS_CONFIRMED);
+    $table->timestamps();
+});
+```
+Rute pembayaran ([routes/web.php](routes/web.php#L116)):
+```php
+Route::get('/orders/{order}/pay', [MidtransController::class, 'pay'])->name('orders.pay');
+Route::post('/orders/{order}/check-status', [MidtransController::class, 'checkStatus'])->name('orders.check-status');
+// webhook
+Route::post('/midtrans/callback', [MidtransController::class, 'callback'])->name('midtrans.callback');
+```
+
+---
+
+### 👥 Fitur 4 & 6 — Gapoktan Management & Product Approval
+
+**Database:** `gapoktans`, `gapoktan_members` (kolom `status` untuk approval), `conversations`/`conversation_participants` (chat grup gapoktan)
+**Interface:** [petani/gapoktan/index.blade.php](resources/views/petani/gapoktan/index.blade.php), [show.blade.php](resources/views/petani/gapoktan/show.blade.php), [gapoktan/products/index.blade.php](resources/views/petani/gapoktan/products/index.blade.php)
+**Controller:** [GapoktanController.php](app/Http/Controllers/GapoktanController.php), [GapoktanProductController.php](app/Http/Controllers/GapoktanProductController.php)
+
+**Capture Coding** — approval anggota & produk ([routes/web.php](routes/web.php#L79)):
+```php
+Route::patch('/gapoktan/{gapoktan}/members/{member}/approve', [GapoktanController::class, 'approveMember'])->name('gapoktan.members.approve');
+Route::patch('/gapoktan-products/{product}/publish', [GapoktanProductController::class, 'publish'])->name('gapoktan-products.publish');
+Route::patch('/gapoktan-products/{product}/reject', [GapoktanProductController::class, 'reject'])->name('gapoktan-products.reject');
+```
+
+---
+
+### 💬 Fitur 16–19 — Chat, Notifikasi, Support & Harvest Planning
+
+**Database:** `conversations`, `conversation_participants`, `messages` (+ attachment, edit/delete), `app_notifications`, `notifications`, `support_tickets`, `support_messages`, `harvest_plans`, `favorites`, `product_reviews`
+**Interface:** [chat/index.blade.php](resources/views/chat/index.blade.php), [chat/show.blade.php](resources/views/chat/show.blade.php), [notifications/index.blade.php](resources/views/notifications/index.blade.php), [support/index.blade.php](resources/views/support/index.blade.php), [petani/harvest-plans/index.blade.php](resources/views/petani/harvest-plans/index.blade.php)
+
+---
+
+### 🤖 Fitur 20 — Agrivo AI Assistant (LLM) ⭐
+
+**Database:** Tidak ada tabel khusus — AI membaca data live dari `products`, `customer_orders`, `users`, `gapoktans`, `gapoktan_members` melalui *context builder*.
+**Config:** [config/services.php](config/services.php#L25) — `OPENROUTER_API_KEY`, model `meta-llama/llama-3.3-70b-instruct`
+**Interface:** [customer/agrivo-ai.blade.php](resources/views/customer/agrivo-ai.blade.php), [petani/agrivo-ai.blade.php](resources/views/petani/agrivo-ai.blade.php), [filament/pages/agrivo-ai.blade.php](resources/views/filament/pages/agrivo-ai.blade.php) (admin)
+**Service:** [OpenRouterService.php](app/Services/OpenRouterService.php), [AgrivoContextBuilder.php](app/Services/AgrivoContextBuilder.php), Controller: [ChatController.php](app/Http/Controllers/ChatController.php)
+
+**Capture Coding** — pemanggilan LLM ([OpenRouterService.php](app/Services/OpenRouterService.php#L22)):
+```php
+public function ask(string $prompt, int $maxTokens = 1000, ?string $systemContext = null): string
 {
-    private string $pythonApiUrl;
-    
-    public function __construct()
-    {
-        $this->pythonApiUrl = config('ai.python_service_url');
+    $messages = [];
+    if (filled($systemContext)) {
+        $messages[] = ['role' => 'system', 'content' => $systemContext];
     }
-    
-    /**
-     * Get AI-powered product recommendations for a user
-     * 
-     * @param User $user
-     * @param int $limit
-     * @return \Illuminate\Database\Eloquent\Collection
-     */
-    public function getRecommendations(User $user, int $limit = 10)
-    {
-        // Check cache first
-        $cacheKey = "recommendations:user:{$user->id}";
-        $cachedIds = Cache::get($cacheKey);
-        
-        if ($cachedIds) {
-            return Product::whereIn('id', $cachedIds)
-                ->where('status', 'published')
-                ->get();
-        }
-        
-        // Get user interaction features
-        $features = $this->extractUserFeatures($user);
-        
-        // Call Python AI Service untuk recommendation
-        $response = Http::post("{$this->pythonApiUrl}/recommend", [
-            'user_id' => $user->id,
-            'user_features' => $features,
-            'limit' => $limit,
-        ]);
-        
-        if ($response->successful()) {
-            $recommendedIds = $response->json('product_ids');
-            
-            // Cache untuk 24 jam
-            Cache::put($cacheKey, $recommendedIds, now()->addHours(24));
-            
-            return Product::whereIn('id', $recommendedIds)
-                ->where('status', 'published')
-                ->get();
-        }
-        
-        // Fallback: Return latest products
-        return Product::where('status', 'published')
-            ->latest()
-            ->limit($limit)
-            ->get();
-    }
-    
-    /**
-     * Extract user features untuk AI model
-     */
-    private function extractUserFeatures(User $user): array
-    {
-        $viewedProducts = $user->viewedProducts()
-            ->latest('viewed_at')
-            ->limit(50)
-            ->get();
-        
-        $purchasedProducts = $user->orders()
-            ->with('items.product')
-            ->get()
-            ->pluck('items.*.product')
-            ->flatten()
-            ->unique('id');
-        
-        return [
-            'user_id' => $user->id,
-            'location' => $user->kabupaten_kota ?? 'unknown',
-            'viewed_product_ids' => $viewedProducts->pluck('id')->toArray(),
-            'purchased_product_ids' => $purchasedProducts->pluck('id')->toArray(),
-            'price_preference' => $this->getPricePreference($user),
-            'category_preferences' => $this->getCategoryPreferences($user),
-        ];
-    }
-    
-    private function getPricePreference(User $user): string
-    {
-        $avgPrice = $user->orders()
-            ->with('items')
-            ->get()
-            ->pluck('items.*.price')
-            ->flatten()
-            ->average();
-        
-        if ($avgPrice < 50000) return 'budget';
-        if ($avgPrice < 200000) return 'mid';
-        return 'premium';
-    }
-    
-    private function getCategoryPreferences(User $user): array
-    {
-        return $user->orders()
-            ->with('items.product')
-            ->get()
-            ->pluck('items.*.product.category')
-            ->flatten()
-            ->countBy()
-            ->keys()
-            ->toArray();
-    }
+    $messages[] = ['role' => 'user', 'content' => $prompt];
+
+    $response = Http::withHeaders([
+        'Authorization' => 'Bearer ' . $this->apiKey,
+        'HTTP-Referer'  => config('app.url'),
+        'X-Title'       => config('app.name'),
+    ])->timeout(60)->post($this->baseUrl, [
+        'model'      => $this->model,
+        'max_tokens' => $maxTokens,
+        'messages'   => $messages,
+    ]);
+
+    return $response->json('choices.0.message.content') ?? '';
 }
 ```
 
-#### **4. Controller Implementation**
-
-**File: `app/Http/Controllers/RecommendationController.php`**
-
+**Capture Coding** — konteks hybrid per role ([AgrivoContextBuilder.php](app/Services/AgrivoContextBuilder.php#L16)):
 ```php
-<?php
-
-namespace App\Http\Controllers;
-
-use App\Services\AI\RecommendationService;
-use Illuminate\View\View;
-
-class RecommendationController extends Controller
+public function build(User $user): string
 {
-    public function __construct(private RecommendationService $recommendationService)
-    {}
-    
-    /**
-     * Display recommended products untuk customer
-     */
-    public function index(): View
-    {
-        $user = auth()->user();
-        
-        $recommendations = $this->recommendationService
-            ->getRecommendations($user, 12);
-        
-        return view('customer.recommendations', [
-            'recommendations' => $recommendations,
-            'title' => 'Produk Rekomendasi untuk Anda',
-        ]);
-    }
-    
-    /**
-     * Get recommendations via AJAX (untuk real-time update)
-     */
-    public function ajax()
-    {
-        $user = auth()->user();
-        
-        $recommendations = $this->recommendationService
-            ->getRecommendations($user, 8);
-        
-        return response()->json([
-            'success' => true,
-            'products' => $recommendations->map(fn($product) => [
-                'id' => $product->id,
-                'nama_produk' => $product->nama_produk,
-                'harga' => $product->harga,
-                'gambar' => $product->gambar,
-                'petani' => $product->user->name,
-            ]),
-        ]);
-    }
+    $context = match (true) {
+        $user->isPetani() => $this->buildForPetani($user),
+        $user->isAdmin()  => $this->buildForAdmin(),
+        default           => $this->buildForCustomer($user),
+    };
+
+    return <<<TEXT
+    Kamu adalah Agrivo AI, asisten cerdas untuk platform marketplace pertanian AgriConnect.
+    ... (data stok rendah, produk terlaris, pendapatan, registrasi user, dll. disuntik ke sini)
+    === DATA PLATFORM (terkini) ===
+    {$context}
+    TEXT;
 }
 ```
 
-#### **5. Frontend/View Implementation**
-
-**File: `resources/views/customer/recommendations.blade.php`**
-
-```blade
-@extends('layouts.app')
-
-@section('content')
-<div class="container mx-auto px-4 py-8">
-    <div class="mb-8">
-        <h1 class="text-3xl font-bold text-gray-900">
-            🤖 {{ $title }}
-        </h1>
-        <p class="text-gray-600 mt-2">
-            Produk ini dipilih khusus untuk Anda berdasarkan aktivitas dan preferensi belanja
-        </p>
-    </div>
-    
-    @if($recommendations->isEmpty())
-        <div class="bg-blue-50 border border-blue-200 rounded-lg p-6">
-            <p class="text-blue-800">
-                Lakukan beberapa pembelian untuk mendapatkan rekomendasi yang lebih personal
-            </p>
-        </div>
-    @else
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            @foreach($recommendations as $product)
-                <div class="bg-white rounded-lg shadow hover:shadow-lg transition overflow-hidden">
-                    <div class="relative h-48 bg-gray-200">
-                        <img src="{{ asset('storage/' . $product->gambar) }}" 
-                             alt="{{ $product->nama_produk }}"
-                             class="w-full h-full object-cover">
-                        <span class="absolute top-2 right-2 bg-amber-400 text-white px-3 py-1 rounded-full text-xs font-bold">
-                            ✨ Rekomendasi AI
-                        </span>
-                    </div>
-                    
-                    <div class="p-4">
-                        <h3 class="font-semibold text-gray-900 text-sm truncate">
-                            {{ $product->nama_produk }}
-                        </h3>
-                        <p class="text-gray-600 text-xs mt-1">
-                            dari {{ $product->user->name }}
-                        </p>
-                        
-                        <div class="mt-3 flex items-center justify-between">
-                            <span class="text-lg font-bold text-green-600">
-                                Rp {{ number_format($product->harga, 0, ',', '.') }}
-                            </span>
-                            <button class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-xs">
-                                Lihat
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            @endforeach
-        </div>
-    @endif
-</div>
-
-<script>
-    // Optional: Real-time update recommendations setiap 1 jam
-    setInterval(async () => {
-        const response = await fetch('{{ route("recommendations.ajax") }}');
-        const data = await response.json();
-        // Update UI dengan rekomendasi baru
-    }, 3600000);
-</script>
-@endsection
-```
-
----
-
-### **FASE 2: Python AI Service (FastAPI)**
-
-Untuk menjalankan ML models, diperlukan separate Python service:
-
-**File: `ai_service/recommendations.py`**
-
-```python
-from fastapi import FastAPI, HTTPException
-from sklearn.metrics.pairwise import cosine_similarity
-import numpy as np
-import pandas as pd
-from typing import List
-import os
-
-app = FastAPI(title="Gapoktan AI Service")
-
-# Load pre-trained model atau train on startup
-class RecommendationModel:
-    def __init__(self):
-        self.user_features_matrix = None
-        self.product_features_matrix = None
-        self.load_data()
-    
-    def load_data(self):
-        """Load dari database"""
-        # Query user interactions dari Laravel DB
-        # Build feature matrices
-        pass
-    
-    def recommend(self, user_id: int, limit: int = 10) -> List[int]:
-        """
-        Collaborative Filtering untuk recommend products
-        """
-        user_idx = self.get_user_index(user_id)
-        
-        # Hitung similarity antara user dengan semua user lain
-        similarities = cosine_similarity(
-            [self.user_features_matrix[user_idx]],
-            self.user_features_matrix
-        )[0]
-        
-        # Ambil top similar users
-        similar_users = np.argsort(similarities)[-5:]
-        
-        # Ambil products yang dibeli similar users
-        recommended_products = set()
-        for similar_user_idx in similar_users:
-            products = self.get_user_products(similar_user_idx)
-            recommended_products.update(products)
-        
-        # Filter out products user sudah lihat/beli
-        user_products = self.get_user_products(user_idx)
-        recommended_products -= set(user_products)
-        
-        return list(recommended_products)[:limit]
-
-model = RecommendationModel()
-
-@app.post("/recommend")
-def get_recommendations(user_id: int, limit: int = 10):
-    """AI Recommendation Endpoint"""
-    try:
-        product_ids = model.recommend(user_id, limit)
-        return {
-            "success": True,
-            "product_ids": product_ids,
-            "method": "collaborative_filtering"
-        }
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-
-@app.post("/predict-price")
-def predict_price(product_data: dict):
-    """Price Prediction Endpoint"""
-    # Load trained price prediction model
-    # Input: product features
-    # Output: predicted price range
-    pass
-
-@app.post("/generate-description")
-def generate_description(product_name: str, category: str):
-    """Smart Description Generation using LLM"""
-    # Call OpenAI/Gemini API
-    # Return: generated description
-    pass
-```
-
-**Deploy dengan Docker:**
-
-```dockerfile
-FROM python:3.11-slim
-
-WORKDIR /app
-
-COPY requirements.txt .
-RUN pip install -r requirements.txt
-
-COPY . .
-
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8001"]
-```
-
----
-
-### **FASE 3: Setup Environment Variable**
-
-**File: `.env` di Laravel project**
-
-```env
-# AI Configuration
-AI_PYTHON_SERVICE_URL=http://127.0.0.1:8001
-AI_ENABLED=true
-AI_RECOMMENDATION_ENABLED=true
-AI_PRICE_PREDICTION_ENABLED=false
-AI_DESCRIPTION_GENERATOR_ENABLED=false
-
-# External LLM APIs (untuk future phases)
-OPENAI_API_KEY=your_key_here
-GEMINI_API_KEY=your_key_here
-```
-
----
-
-### **FASE 4: Event & Job Queueing**
-
-**File: `app/Events/ProductViewed.php`**
-
+**Capture Coding** — endpoint chat (dengan throttle) ([routes/web.php](routes/web.php#L47)):
 ```php
-<?php
-
-namespace App\Events;
-
-use App\Models\Product;
-use App\Models\User;
-use Illuminate\Foundation\Events\Dispatchable;
-use Illuminate\Broadcasting\InteractsWithSockets;
-
-class ProductViewed
-{
-    use Dispatchable, InteractsWithSockets;
-
-    public function __construct(
-        public User $user,
-        public Product $product,
-        public int $duration = 0
-    ) {}
-}
+Route::post('/agrivo-ai/chat', [ChatController::class, 'ask'])
+    ->middleware(['auth', 'verified', 'throttle:20,1'])
+    ->name('agrivo-ai.chat');
 ```
 
-**File: `app/Listeners/RecordProductView.php`**
+---
 
+### 📊 Fitur 21–23 — MIS / Admin Panel (Filament) ⭐
+
+**Database:** Agregasi seluruh tabel (`users`, `products`, `customer_orders`, `gapoktans`, `gapoktan_members`, `harvest_plans`, `support_tickets`).
+**Resources (CRUD admin):** `UserResource`, `ProductResource`, `GapoktanResource`, `GapoktanMemberResource`, `SupportTicketResource`
+**Widget Analytics (di [AdminPanelProvider.php](app/Providers/Filament/AdminPanelProvider.php)):**
+- `UserRegistrationsChart` — tren registrasi user
+- `AdminFeeRevenueOverview` & `MonthlyAdminFeeChart` — pendapatan biaya layanan
+- `MonthlySalesTransactionsChart` — transaksi penjualan bulanan
+- `HarvestByCommodityChart` — panen per komoditas
+- `FarmerDistributionByProvinceChart` & `FarmerProductRegionDistributionChart` — sebaran geografis petani
+- `ProductStockByCategoryChart` & `SoldProductsByCategoryChart` — stok & penjualan per kategori
+- `AdminReportExportWidget` — panel export laporan
+
+**Interface:** Panel `/admin` (Filament) + [admin/revenue-pdf.blade.php](resources/views/admin/revenue-pdf.blade.php), [filament/widgets/admin-report-export-widget.blade.php](resources/views/filament/widgets/admin-report-export-widget.blade.php)
+
+**Capture Coding** — export laporan pendapatan ([routes/web.php](routes/web.php#L52)):
 ```php
-<?php
+Route::middleware(['auth', 'verified', 'role.admin'])
+    ->prefix('admin/laporan')->name('admin.revenue.')
+    ->group(function () {
+        Route::get('/export/csv', [AdminRevenueExportController::class, 'exportCsv'])->name('export.csv');
+        Route::get('/export/pdf', [AdminRevenueExportController::class, 'exportPdf'])->name('export.pdf');
+    });
+```
 
-namespace App\Listeners;
-
-use App\Events\ProductViewed;
-use Illuminate\Support\Facades\DB;
-
-class RecordProductView
-{
-    public function handle(ProductViewed $event): void
-    {
-        DB::table('product_views')->insert([
-            'user_id' => $event->user->id,
-            'product_id' => $event->product->id,
-            'viewed_at' => now(),
-            'duration_seconds' => $event->duration,
-        ]);
-    }
-}
+**Capture Coding** — agregasi MIS (dipakai admin & dashboard) ([AgrivoContextBuilder.php](app/Services/AgrivoContextBuilder.php#L143)):
+```php
+$paid           = CustomerOrder::where('payment_status', CustomerOrder::PAYMENT_STATUS_PAID);
+$totalPaidOrders = (clone $paid)->count();
+$sellerRevenue   = (float) (clone $paid)->sum('total_price');
+$adminFeeTotal   = (float) (clone $paid)->sum('admin_fee');
+$grandTotal      = (float) (clone $paid)->sum('grand_total');
 ```
 
 ---
 
-### **INTERFACE DESIGN (Mockup)**
+## 4. Estimasi Total Penyelesaian Project
 
-#### **Customer Dashboard dengan AI Recommendations:**
+Perhitungan rata-rata berbobot dari 23 area fitur (Core + Komunikasi + LLM + MIS):
 
-```
-┌─────────────────────────────────────────────────────┐
-│ Dashboard Customer                                  │
-├─────────────────────────────────────────────────────┤
-│                                                     │
-│  [Search Bar] [Filter] [Kategori]                   │
-│                                                     │
-│  ┌──────────────────────────────────────────────┐  │
-│  │     Produk Rekomendasi untuk Anda            │  │
-│  │  Berdasarkan aktivitas & preferensi belanja  │  │
-│  └──────────────────────────────────────────────┘  │
-│                                                     │
-│  ┌─────┐  ┌─────┐  ┌─────┐  ┌─────┐               │
-│  │Prod1│  │Prod2│  │Prod3│  │Prod4│               │
-│  │  AI │  │. AI │  │. AI │  │  AI │               │
-│  │Rp.. │  │Rp.. │  │Rp.. │  │Rp.. │               │
-│  └─────┘  └─────┘  └─────┘  └─────┘               │
-│                                                     │
-│  ┌──────────────────────────────────────────────┐  │
-│  │ 💡 Trend Minggu Ini                         │  │
-│  │ Produk yang sedang banyak dilihat           │  │
-│  └──────────────────────────────────────────────┘  │
-│                                                     │
-│  ┌─────┐  ┌─────┐  ┌─────┐  ┌─────┐               │
-│  │Prod5│  │Prod6│  │Prod7│  │Prod8│               │
-│  └─────┘  └─────┘  └─────┘  └─────┘               │
-│                                                     │
-└─────────────────────────────────────────────────────┘
-```
+| Kelompok | Bobot Fitur | Rata-rata % |
+|----------|-------------|-------------|
+| Core (Auth, Produk, Gapoktan, Marketplace, Order, Payment, Fulfillment, Review, Favorit, Profil) | 15 fitur | ± 88% |
+| Komunikasi (Chat, Notifikasi, Support, Harvest) | 4 fitur | ± 82% |
+| **LLM — Agrivo AI** | 1 fitur | ± 90% |
+| **MIS — Filament Admin + Analytics + Export** | 3 fitur | ± 90% |
 
-#### **Petani Dashboard dengan Price Prediction:**
+### ✅ **Total Project Selesai: ± 80–82% dari keseluruhan scope (termasuk MIS & LLM)**
 
-```
-┌──────────────────────────────────────────────┐
-│ Dashboard Petani - Price Analytics           │
-├──────────────────────────────────────────────┤
-│                                              │
-│ 📊 Prediksi Harga Produk Anda               │
-│ (AI-powered price recommendation)            │
-│                                              │
-│ Produk: Beras Premium 5kg                    │
-│ Harga Saat Ini: Rp 75.000                    │
-│                                              │
-│ ┌─ Rekomendasi Harga: Rp 82.000 - 89.000   │
-│ │  Confidence: 85%                          │
-│ │  Alasan: Musim panen rendah, demand naik  │
-│ └─ Next Update: dalam 24 jam                │
-│                                              │
-│  Trend 30 Hari Terakhir:                   │
-│ │   Rp90k ┤                    ╱╲            │
-│ │         │                   ╱  ╲           │
-│ │ Rp80k ┤                 ╱╲  ╱    ╲        │
-│ │         │ ╱╲    ╱╲  ╱╱  ╲╱      ╲       │
-│ │ Rp70k ┤─╱──╲──╱──╲╱          ────╲      │
-│ │         │                        └╲     │
-│ │ Rp60k ┤                            │    │
-│ │       └─────────────────────────────────│
-│ │       1   5   10  15  20  25  30       │
-│                                              │
-│ [Export Report] [Set Price] [View Analytics]│
-│                                              │
-└──────────────────────────────────────────────┘
-```
+**Sudah terbangun penuh:**
+- Seluruh alur marketplace end-to-end (browse → cart → checkout → bayar Midtrans → fulfillment → review)
+- Sistem gapoktan + approval anggota & produk
+- Komunikasi: chat 1-1/grup, notifikasi, customer support
+- **LLM Agrivo AI** terintegrasi penuh (hybrid context, per role, throttling)
+- **MIS** Filament dengan 9+ widget analitik + export CSV/PDF
+
+**Sisa pekerjaan (± 18–20%):**
+- Hardening pembayaran Midtrans untuk produksi (signature/idempotency callback)
+- Multi-item checkout dari cart (saat ini checkout per produk)
+- Integrasi kurir/ongkir riil (saat ini estimasi berbasis berat)
+- Upload avatar profil
+- Polishing UI/UX, testing menyeluruh, optimasi gambar, dan deployment
 
 ---
 
-## 📅 Timeline & Roadmap
-
-| Phase | Fitur | Durasi | Status |
-|---|---|---|---|
-| **Phase 1** | Selesaikan Core Features (Order, Payment) | 3-4 minggu | 🔄 In Progress |
-| **Phase 2** | Setup Python AI Service & Infrastructure | 1 minggu | ⏳ Waiting |
-| **Phase 3** | Implement AI Recommendations | 2-3 minggu | ⏳ Pending |
-| **Phase 4** | Implement Price Prediction | 2 minggu | ⏳ Pending |
-| **Phase 5** | Smart Description Generator (LLM) | 1-2 minggu | ⏳ Pending |
-| **Phase 6** | Testing, Optimization, Deployment | 1-2 minggu | ⏳ Pending |
-
-**Total Timeline: 10-14 minggu untuk full AI integration**
-
----
-
-## Database Schema Summary
-
-### Existing Tables:
-- `users` - User data dengan role
-- `products` - Produk listing
-- `gapoktans` - Kelompok Tani
-- `gapoktan_members` - Membership
-
-### New Tables (untuk AI):
-- `product_views` - Tracking product views
-- `orders` - Order management
-- `order_items` - Order details
-- `recommendation_cache` - Cache untuk recommendations
-- `price_predictions` - Cache price predictions
-
----
-
-## 🔐 Security Considerations
-
-1. **API Authentication**: Gunakan API keys antara Laravel & Python service
-2. **Rate Limiting**: Limit API calls untuk prevent abuse
-3. **Data Privacy**: Anonymize user data untuk training
-4. **Model Security**: Protect trained models dari unauthorized access
-
----
-
-## Success Metrics
-
-Setelah implementasi AI:
-
-| Metrik | Target |
-|---|---|
-| Conversion Rate Increase | +20-30% |
-| Average Order Value | +15-25% |
-| Customer Engagement | +40% (page views) |
-| Petani Price Optimization | +10-15% profit margin |
-| Time Saved (Description) | 80% faster |
-
----
-
-##  Learning Resources
-
-Untuk tim development:
-
-- **Collaborative Filtering**: https://developers.google.com/machine-learning/recommendation-systems
-- **Price Prediction**: https://scikit-learn.org/stable/
-- **LLM Integration**: https://platform.openai.com/docs
-- **FastAPI**: https://fastapi.tiangolo.com/
-- **Laravel + AI**: https://laravel.com/docs/ai
-
----
-
-**Dibuat oleh: Development Team**  
-**Terakhir diupdate: 5 Juni 2026**
+**Dibuat oleh: Tim Kelompok PSI — AgriConnect**
+**Terakhir diupdate: 25 Juni 2026**
