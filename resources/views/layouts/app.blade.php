@@ -51,6 +51,9 @@
             </main>
         </div>
 
+        <!-- Dialog konfirmasi global (pengganti window.confirm bawaan browser) -->
+        <x-confirm-dialog />
+
         <!-- Tutup dropdown <details> saat klik di luar atau tekan Escape -->
         <script>
             document.addEventListener('click', function (e) {

@@ -4,7 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\AppNotification;
 use App\Models\Gapoktan;
+use App\Models\GapoktanDisbursement;
 use App\Models\GapoktanMember;
+use App\Models\GapoktanTransaction;
+use App\Models\Product;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -127,7 +130,76 @@ class GapoktanController extends Controller
                 ->get();
         }
 
-        return view('petani.gapoktan.show', compact('gapoktan', 'currentMember', 'pendingMembers'));
+        // Ringkasan untuk "beranda" gapoktan (kartu KPI di atas halaman).
+        $anggotaCount = $gapoktan->members->count();
+
+        $produkPendingCount = Product::query()
+            ->where('gapoktan_id', $gapoktan->id)
+            ->where('sales_channel', Product::SALES_CHANNEL_GAPOKTAN)
+            ->where('status', Product::STATUS_PENDING_GAPOKTAN)
+            ->count();
+
+        $kasKomisi = (float) GapoktanTransaction::query()
+            ->where('gapoktan_id', $gapoktan->id)
+            ->sum('komisi_amount');
+
+        $totalPenjualan = (float) GapoktanTransaction::query()
+            ->where('gapoktan_id', $gapoktan->id)
+            ->sum('gross_amount');
+
+        return view('petani.gapoktan.show', compact(
+            'gapoktan',
+            'currentMember',
+            'pendingMembers',
+            'anggotaCount',
+            'produkPendingCount',
+            'kasKomisi',
+            'totalPenjualan',
+        ));
+    }
+
+    /**
+     * Dashboard keuangan gapoktan untuk ketua & bendahara: kas komisi, riwayat
+     * transaksi penjualan via gapoktan, dan rekap hasil bersih per anggota.
+     */
+    public function finance(Gapoktan $gapoktan): View
+    {
+        $gapoktan->ensureKetua();
+        $this->authorizeFinance($gapoktan);
+
+        $gapoktan->load('ketua');
+
+        $totals = GapoktanTransaction::query()
+            ->where('gapoktan_id', $gapoktan->id)
+            ->selectRaw('coalesce(sum(gross_amount), 0) as gross')
+            ->selectRaw('coalesce(sum(komisi_amount), 0) as komisi')
+            ->selectRaw('count(*) as cnt')
+            ->first();
+
+        $netDisalurkan = (float) GapoktanDisbursement::query()
+            ->where('gapoktan_id', $gapoktan->id)
+            ->where('status', GapoktanDisbursement::STATUS_COMPLETED)
+            ->sum('amount');
+
+        $transactions = GapoktanTransaction::query()
+            ->where('gapoktan_id', $gapoktan->id)
+            ->with(['customerOrder.product', 'customerOrder.seller'])
+            ->latest()
+            ->paginate(15);
+
+        // Rekap hasil bersih yang diterima tiap anggota dari penjualan via gapoktan.
+        $perMember = GapoktanDisbursement::query()
+            ->where('gapoktan_disbursements.gapoktan_id', $gapoktan->id)
+            ->where('gapoktan_disbursements.status', GapoktanDisbursement::STATUS_COMPLETED)
+            ->join('users', 'gapoktan_disbursements.petani_id', '=', 'users.id')
+            ->selectRaw('users.name as nama')
+            ->selectRaw('coalesce(sum(gapoktan_disbursements.amount), 0) as net')
+            ->selectRaw('count(*) as cnt')
+            ->groupBy('gapoktan_disbursements.petani_id', 'users.name')
+            ->orderByDesc('net')
+            ->get();
+
+        return view('petani.gapoktan.finance', compact('gapoktan', 'totals', 'netDisalurkan', 'transactions', 'perMember'));
     }
 
     public function addMember(Request $request, Gapoktan $gapoktan): RedirectResponse
@@ -295,6 +367,100 @@ class GapoktanController extends Controller
             ->with('success', $message);
     }
 
+    /**
+     * Ketua menetapkan jabatan anggota: sekretaris, bendahara, atau kembali
+     * jadi anggota biasa. Maksimal 1 sekretaris & 1 bendahara per gapoktan —
+     * mengangkat yang baru otomatis menurunkan pemegang lama jadi anggota.
+     */
+    public function assignRole(Request $request, Gapoktan $gapoktan, GapoktanMember $member): RedirectResponse
+    {
+        $gapoktan->ensureKetua();
+        $this->authorizeKetua($gapoktan);
+
+        abort_unless($member->gapoktan_id === $gapoktan->id, 404);
+        abort_if($member->role === GapoktanMember::ROLE_KETUA, 422, 'Jabatan ketua diganti lewat serah-terima, bukan dari sini.');
+        abort_unless($member->status === GapoktanMember::STATUS_APPROVED, 422, 'Hanya anggota aktif yang bisa diberi jabatan.');
+
+        $validated = $request->validate([
+            'role' => ['required', 'in:' . implode(',', [
+                GapoktanMember::ROLE_ANGGOTA,
+                GapoktanMember::ROLE_SEKRETARIS,
+                GapoktanMember::ROLE_BENDAHARA,
+            ])],
+        ]);
+
+        $role = $validated['role'];
+
+        DB::transaction(function () use ($gapoktan, $member, $role) {
+            // Jabatan sekretaris/bendahara tunggal: turunkan pemegang lama dulu.
+            if (in_array($role, [GapoktanMember::ROLE_SEKRETARIS, GapoktanMember::ROLE_BENDAHARA], true)) {
+                $gapoktan->members()
+                    ->where('role', $role)
+                    ->whereKeyNot($member->getKey())
+                    ->update(['role' => GapoktanMember::ROLE_ANGGOTA]);
+            }
+
+            $member->update(['role' => $role]);
+        });
+
+        if ($member->user_id) {
+            AppNotification::record(
+                $member->user_id,
+                AppNotification::TYPE_GAPOKTAN_ROLE_CHANGED,
+                'Jabatan Anda diperbarui',
+                'Ketua menetapkan Anda sebagai ' . ucfirst($role) . ' di Gapoktan ' . $gapoktan->nama_gapoktan . '.',
+                route('petani.gapoktan.show', $gapoktan),
+            );
+        }
+
+        return back()->with('success', 'Jabatan ' . ($member->user?->name ?? 'anggota') . ' diperbarui menjadi ' . ucfirst($role) . '.');
+    }
+
+    /**
+     * Ketua menyerahkan kepemimpinan ke anggota lain. Ketua lama turun menjadi
+     * anggota dan tetap berada di gapoktan (berbeda dengan keluar total).
+     */
+    public function transferLeadership(Request $request, Gapoktan $gapoktan): RedirectResponse
+    {
+        $gapoktan->ensureKetua();
+        $this->authorizeKetua($gapoktan);
+
+        $validated = $request->validate([
+            'member_id' => ['required', 'integer'],
+        ]);
+
+        $newKetua = DB::transaction(function () use ($gapoktan, $validated) {
+            $newKetua = $gapoktan->members()
+                ->whereKey($validated['member_id'])
+                ->where('status', GapoktanMember::STATUS_APPROVED)
+                ->whereHas('user')
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            abort_if($newKetua->user_id === auth()->id(), 422, 'Anda sudah menjadi ketua.');
+
+            // Ketua lama turun jadi anggota, penerus naik jadi ketua.
+            $gapoktan->members()
+                ->where('role', GapoktanMember::ROLE_KETUA)
+                ->update(['role' => GapoktanMember::ROLE_ANGGOTA]);
+
+            $newKetua->update(['role' => GapoktanMember::ROLE_KETUA]);
+            $gapoktan->forceFill(['ketua_id' => $newKetua->user_id])->save();
+
+            return $newKetua->fresh('user');
+        });
+
+        AppNotification::record(
+            $newKetua->user_id,
+            AppNotification::TYPE_GAPOKTAN_ROLE_CHANGED,
+            'Anda menjadi ketua Gapoktan ' . $gapoktan->nama_gapoktan,
+            'Kepemimpinan gapoktan dialihkan kepada Anda oleh ketua sebelumnya.',
+            route('petani.gapoktan.show', $gapoktan),
+        );
+
+        return back()->with('success', 'Kepemimpinan dialihkan kepada ' . ($newKetua->user?->name ?? 'anggota terpilih') . '.');
+    }
+
     private function authorizeMember(Gapoktan $gapoktan): void
     {
         abort_unless(
@@ -313,6 +479,21 @@ class GapoktanController extends Controller
                 ->where('user_id', auth()->id())
                 ->where('role', GapoktanMember::ROLE_KETUA)
                 ->where('status', GapoktanMember::STATUS_APPROVED)
+                ->exists(),
+            403
+        );
+    }
+
+    /**
+     * Keuangan gapoktan hanya boleh diakses oleh ketua dan bendahara gapoktan.
+     */
+    private function authorizeFinance(Gapoktan $gapoktan): void
+    {
+        abort_unless(
+            $gapoktan->members()
+                ->where('user_id', auth()->id())
+                ->where('status', GapoktanMember::STATUS_APPROVED)
+                ->whereIn('role', [GapoktanMember::ROLE_KETUA, GapoktanMember::ROLE_BENDAHARA])
                 ->exists(),
             403
         );

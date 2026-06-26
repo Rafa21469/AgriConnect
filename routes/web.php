@@ -6,6 +6,7 @@ use App\Http\Controllers\ChatController;
 use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\MidtransController;
 use App\Http\Controllers\PetaniDashboardController;
+use App\Http\Controllers\PetaniGapoktanSalesController;
 use App\Http\Controllers\PetaniOrderController;
 use App\Http\Controllers\PetaniSalesController;
 use App\Http\Controllers\CustomerDashboardController;
@@ -76,9 +77,12 @@ Route::middleware(['auth', 'verified', 'role.petani'])
         Route::post('/gapoktan/{gapoktan}/join', [GapoktanController::class, 'join'])->name('gapoktan.join');
         Route::get('/gapoktan/{gapoktan}/chat', [ConversationController::class, 'openGapoktanGroup'])->name('gapoktan.chat');
         Route::get('/gapoktan/{gapoktan}', [GapoktanController::class, 'show'])->name('gapoktan.show');
+        Route::get('/gapoktan/{gapoktan}/keuangan', [GapoktanController::class, 'finance'])->name('gapoktan.finance');
         Route::post('/gapoktan/{gapoktan}/members', [GapoktanController::class, 'addMember'])->name('gapoktan.members.store');
         Route::patch('/gapoktan/{gapoktan}/members/{member}/approve', [GapoktanController::class, 'approveMember'])->name('gapoktan.members.approve');
         Route::delete('/gapoktan/{gapoktan}/members/{member}/reject', [GapoktanController::class, 'rejectMember'])->name('gapoktan.members.reject');
+        Route::patch('/gapoktan/{gapoktan}/members/{member}/role', [GapoktanController::class, 'assignRole'])->name('gapoktan.members.role');
+        Route::patch('/gapoktan/{gapoktan}/transfer-leadership', [GapoktanController::class, 'transferLeadership'])->name('gapoktan.transfer');
         Route::delete('/gapoktan/{gapoktan}/leave', [GapoktanController::class, 'leave'])->name('gapoktan.leave');
         Route::get('/sales/export/csv', [PetaniSalesController::class, 'exportCsv'])->name('sales.export.csv');
         Route::get('/sales/export/pdf', [PetaniSalesController::class, 'exportPdf'])->name('sales.export.pdf');
@@ -86,6 +90,7 @@ Route::middleware(['auth', 'verified', 'role.petani'])
         Route::get('/orders/{order}', [PetaniOrderController::class, 'show'])->name('orders.show');
         Route::patch('/orders/{order}/process', [PetaniOrderController::class, 'process'])->name('orders.process');
         Route::patch('/orders/{order}/ship', [PetaniOrderController::class, 'ship'])->name('orders.ship');
+        Route::get('/penjualan-gapoktan', [PetaniGapoktanSalesController::class, 'index'])->name('gapoktan-sales.index');
         Route::get('/gapoktan-products', [GapoktanProductController::class, 'index'])->name('gapoktan-products.index');
         Route::patch('/gapoktan-products/{product}/publish', [GapoktanProductController::class, 'publish'])->name('gapoktan-products.publish');
         Route::patch('/gapoktan-products/{product}/reject', [GapoktanProductController::class, 'reject'])->name('gapoktan-products.reject');

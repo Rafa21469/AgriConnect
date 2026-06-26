@@ -88,7 +88,7 @@
                                                         @click="markAction = '{{ route('petani.harvest-plans.mark-harvested', $harvestPlan) }}'; markOpen = true"
                                                         class="rounded-lg bg-amber-500 px-3 py-2 text-sm font-bold text-white transition hover:bg-amber-400">Tandai Panen</button>
                                             @endif
-                                            <form method="POST" action="{{ route('petani.harvest-plans.destroy', $harvestPlan) }}" onsubmit="return confirm('Hapus rencana panen ini?')">
+                                            <form method="POST" action="{{ route('petani.harvest-plans.destroy', $harvestPlan) }}" data-confirm="Rencana panen ini akan dihapus permanen dan tidak dapat dikembalikan." data-confirm-title="Hapus rencana panen?" data-confirm-ok="Ya, hapus">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="rounded-lg bg-red-600 px-3 py-2 text-sm font-bold text-white transition hover:bg-red-500">Hapus</button>

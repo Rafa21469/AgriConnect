@@ -27,6 +27,8 @@ class GapoktanMembersTable
                     ->badge()
                     ->colors([
                         'success' => 'ketua',
+                        'info' => 'sekretaris',
+                        'warning' => 'bendahara',
                         'gray' => 'anggota',
                     ])
                     ->sortable(),
@@ -47,6 +49,8 @@ class GapoktanMembersTable
                 SelectFilter::make('role')
                     ->options([
                         'ketua' => 'Ketua',
+                        'sekretaris' => 'Sekretaris',
+                        'bendahara' => 'Bendahara',
                         'anggota' => 'Anggota',
                     ]),
                 SelectFilter::make('status')

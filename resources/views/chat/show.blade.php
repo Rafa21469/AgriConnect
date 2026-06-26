@@ -577,7 +577,12 @@
             }
 
             async function deleteMessage(row) {
-                if (!confirm('Hapus pesan ini? Pesan akan dihapus permanen dari riwayat chat.')) {
+                const confirmed = await window.confirmDialog({
+                    title: 'Hapus pesan?',
+                    message: 'Pesan ini akan dihapus permanen dari riwayat chat.',
+                    okText: 'Ya, hapus',
+                });
+                if (!confirmed) {
                     return;
                 }
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CustomerOrder;
+use App\Models\GapoktanDisbursement;
 use App\Models\Product;
 use App\Models\ProductReview;
 use Illuminate\View\View;
@@ -100,6 +101,26 @@ class PetaniDashboardController extends Controller
             ->where('products.user_id', $user->id)
             ->count();
 
+        // Riwayat penjualan via gapoktan untuk petani ini, beserta total hasil
+        // bersih yang diterima (setelah dipotong komisi gapoktan). Diambil dari
+        // gapoktan_disbursements; satu disbursement = satu penjualan via gapoktan.
+        $gapoktanDisbursements = GapoktanDisbursement::query()
+            ->where('petani_id', $user->id)
+            ->with(['gapoktan', 'transaction.customerOrder.product'])
+            ->latest()
+            ->limit(5)
+            ->get();
+
+        $gapoktanTotals = GapoktanDisbursement::query()
+            ->where('gapoktan_disbursements.petani_id', $user->id)
+            ->where('gapoktan_disbursements.status', GapoktanDisbursement::STATUS_COMPLETED)
+            ->join('gapoktan_transactions', 'gapoktan_disbursements.gapoktan_transaction_id', '=', 'gapoktan_transactions.id')
+            ->selectRaw('coalesce(sum(gapoktan_disbursements.amount), 0) as net')
+            ->selectRaw('coalesce(sum(gapoktan_transactions.komisi_amount), 0) as komisi')
+            ->selectRaw('coalesce(sum(gapoktan_transactions.gross_amount), 0) as gross')
+            ->selectRaw('count(*) as cnt')
+            ->first();
+
         return view('dashboard.petani', [
             'user' => $user,
             'productCount' => $productCount,
@@ -113,6 +134,14 @@ class PetaniDashboardController extends Controller
             'maxCategoryRevenue' => $maxCategoryRevenue,
             'storeRatingAvg' => $storeRatingAvg,
             'storeRatingCount' => $storeRatingCount,
+            'gapoktanDisbursements' => $gapoktanDisbursements,
+            'gapoktanNetTotal' => (float) ($gapoktanTotals->net ?? 0),
+            'gapoktanKomisiTotal' => (float) ($gapoktanTotals->komisi ?? 0),
+            // Take-home toko: omzet kotor (mandiri + gapoktan) dikurangi komisi
+            // gapoktan. Penjualan mandiri tidak terpotong, gapoktan terpotong.
+            'pendapatanBersihToko' => $totalRevenue - (float) ($gapoktanTotals->komisi ?? 0),
+            'gapoktanGrossTotal' => (float) ($gapoktanTotals->gross ?? 0),
+            'gapoktanSalesCount' => (int) ($gapoktanTotals->cnt ?? 0),
         ]);
     }
 }

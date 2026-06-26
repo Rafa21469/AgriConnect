@@ -11,6 +11,8 @@ class GapoktanMember extends Model
     use HasFactory;
 
     public const ROLE_KETUA = 'ketua';
+    public const ROLE_SEKRETARIS = 'sekretaris';
+    public const ROLE_BENDAHARA = 'bendahara';
     public const ROLE_ANGGOTA = 'anggota';
 
     public const STATUS_PENDING = 'pending';

@@ -22,7 +22,7 @@
             ],
             [
                 'label' => 'Melalui Gapoktan',
-                'caption' => 'Produk diterbitkan lewat Gapoktan',
+                'caption' => 'Kotor — sebelum dipotong komisi gapoktan',
                 'value' => $revenueByChannel[\App\Models\Product::SALES_CHANNEL_GAPOKTAN] ?? 0,
                 'bar' => 'bg-amber-500',
                 'badge' => 'bg-amber-50 text-amber-700',
@@ -122,9 +122,17 @@
                             <h2 class="mt-1 text-xl font-bold text-slate-950 dark:text-zinc-50">Pendapatan Berdasarkan Jalur Penjualan</h2>
                             <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">Total pendapatan dihitung dari pesanan customer yang sudah dikonfirmasi.</p>
                         </div>
-                        <div class="rounded-2xl bg-emerald-50 px-5 py-4 text-right dark:bg-emerald-500/10">
-                            <p class="text-xs font-bold uppercase text-emerald-700 dark:text-emerald-400">Total Pendapatan</p>
-                            <p class="mt-1 text-2xl font-bold text-slate-950 dark:text-zinc-50">Rp {{ number_format($totalRevenue ?? 0, 0, ',', '.') }}</p>
+                        <div class="flex flex-col gap-3 sm:flex-row">
+                            <div class="rounded-2xl bg-slate-100 px-5 py-4 text-right dark:bg-zinc-800">
+                                <p class="text-xs font-bold uppercase text-slate-500 dark:text-zinc-400">Penjualan Kotor (Omzet)</p>
+                                <p class="mt-1 text-2xl font-bold text-slate-950 dark:text-zinc-50">Rp {{ number_format($totalRevenue ?? 0, 0, ',', '.') }}</p>
+                                <p class="mt-1 text-xs text-slate-400 dark:text-zinc-500">Total nilai produk terjual</p>
+                            </div>
+                            <div class="rounded-2xl bg-emerald-50 px-5 py-4 text-right dark:bg-emerald-500/10">
+                                <p class="text-xs font-bold uppercase text-emerald-700 dark:text-emerald-400">Pendapatan Bersih Toko</p>
+                                <p class="mt-1 text-2xl font-bold text-slate-950 dark:text-zinc-50">Rp {{ number_format($pendapatanBersihToko ?? 0, 0, ',', '.') }}</p>
+                                <p class="mt-1 text-xs text-emerald-700/70 dark:text-emerald-400/70">Take-home, setelah komisi gapoktan</p>
+                            </div>
                         </div>
                     </div>
 
@@ -188,6 +196,94 @@
                             @endforeach
                         </div>
                     @endif
+                </section>
+
+                <section id="gapoktan" class="mt-5 rounded-2xl border border-amber-100 bg-white p-5 shadow-md shadow-amber-900/5 dark:border-zinc-800 dark:bg-zinc-900">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-amber-50 text-xl text-amber-700 dark:bg-amber-500/10">🤝</span>
+                            <div>
+                                <h2 class="text-xl font-bold text-slate-950 dark:text-zinc-50">Penjualan via Gapoktan</h2>
+                                <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">Riwayat hasil penjualan produk Anda melalui gapoktan, setelah dipotong komisi.</p>
+                            </div>
+                        </div>
+                        <a href="{{ route('petani.gapoktan-sales.index') }}" class="inline-flex shrink-0 items-center justify-center rounded-xl border border-amber-200 px-4 py-2 text-sm font-bold text-amber-700 transition hover:bg-amber-50 dark:border-zinc-700 dark:text-amber-400 dark:hover:bg-zinc-800">
+                            Lihat Semua
+                        </a>
+                    </div>
+
+                    <div class="mt-5 grid gap-4 sm:grid-cols-3">
+                        <div class="rounded-2xl bg-emerald-50 p-4 dark:bg-emerald-500/10">
+                            <p class="text-xs font-bold uppercase text-emerald-700 dark:text-emerald-400">Hasil Bersih Diterima</p>
+                            <p class="mt-1 text-2xl font-bold text-slate-950 dark:text-zinc-50">Rp {{ number_format($gapoktanNetTotal ?? 0, 0, ',', '.') }}</p>
+                            <p class="mt-1 text-xs text-slate-500 dark:text-zinc-400">Dari {{ $gapoktanSalesCount ?? 0 }} penjualan via gapoktan</p>
+                        </div>
+                        <div class="rounded-2xl bg-amber-50 p-4 dark:bg-amber-500/10">
+                            <p class="text-xs font-bold uppercase text-amber-700 dark:text-amber-400">Total Komisi Gapoktan</p>
+                            <p class="mt-1 text-2xl font-bold text-slate-950 dark:text-zinc-50">Rp {{ number_format($gapoktanKomisiTotal ?? 0, 0, ',', '.') }}</p>
+                            <p class="mt-1 text-xs text-slate-500 dark:text-zinc-400">Terkumpul di kas gapoktan</p>
+                        </div>
+                        <div class="rounded-2xl bg-slate-50 p-4 dark:bg-zinc-800">
+                            <p class="text-xs font-bold uppercase text-slate-500 dark:text-zinc-400">Total Penjualan Kotor</p>
+                            <p class="mt-1 text-2xl font-bold text-slate-950 dark:text-zinc-50">Rp {{ number_format($gapoktanGrossTotal ?? 0, 0, ',', '.') }}</p>
+                            <p class="mt-1 text-xs text-slate-500 dark:text-zinc-400">Sebelum potongan komisi</p>
+                        </div>
+                    </div>
+
+                    {{-- Penjelas relasi: kotor − komisi = bersih, agar tidak rancu dengan
+                         angka "Melalui Gapoktan" di grafik pendapatan (yang bersifat kotor). --}}
+                    <div class="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-dashed border-emerald-200 bg-emerald-50/60 px-4 py-3 text-sm dark:border-zinc-700 dark:bg-emerald-500/10">
+                        <span class="font-semibold text-slate-600 dark:text-zinc-300">Rp {{ number_format($gapoktanGrossTotal ?? 0, 0, ',', '.') }}</span>
+                        <span class="text-slate-400 dark:text-zinc-500">kotor</span>
+                        <span class="text-slate-400 dark:text-zinc-500">−</span>
+                        <span class="font-semibold text-amber-700 dark:text-amber-400">Rp {{ number_format($gapoktanKomisiTotal ?? 0, 0, ',', '.') }}</span>
+                        <span class="text-slate-400 dark:text-zinc-500">komisi</span>
+                        <span class="text-slate-400 dark:text-zinc-500">=</span>
+                        <span class="font-bold text-emerald-700 dark:text-emerald-400">Rp {{ number_format($gapoktanNetTotal ?? 0, 0, ',', '.') }}</span>
+                        <span class="text-slate-400 dark:text-zinc-500">bersih diterima</span>
+                    </div>
+
+                    @forelse ($gapoktanDisbursements ?? [] as $disbursement)
+                        @php
+                            $trx = $disbursement->transaction;
+                            $produk = $trx?->customerOrder?->product;
+                        @endphp
+                        <div class="mt-4 flex flex-col gap-3 rounded-2xl border border-amber-100 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900 sm:flex-row sm:items-center sm:justify-between">
+                            <div class="min-w-0">
+                                <p class="truncate font-bold text-slate-950 dark:text-zinc-50">{{ $produk->nama_produk ?? 'Produk dihapus' }}</p>
+                                <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">
+                                    {{ $disbursement->gapoktan->nama_gapoktan ?? 'Gapoktan' }} ·
+                                    {{ optional($disbursement->created_at)->format('d M Y, H:i') }}
+                                </p>
+                            </div>
+                            <div class="flex shrink-0 items-center gap-4 text-right">
+                                <div>
+                                    <p class="text-xs text-slate-400 dark:text-zinc-500">Kotor</p>
+                                    <p class="text-sm font-semibold text-slate-600 dark:text-zinc-300">Rp {{ number_format($trx->gross_amount ?? 0, 0, ',', '.') }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-amber-500">Komisi{{ $trx ? ' ' . rtrim(rtrim(number_format((float) $trx->komisi_persen, 2, '.', ''), '0'), '.') . '%' : '' }}</p>
+                                    <p class="text-sm font-semibold text-amber-700 dark:text-amber-400">- Rp {{ number_format($trx->komisi_amount ?? 0, 0, ',', '.') }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-emerald-600 dark:text-emerald-400">Diterima</p>
+                                    <p class="text-base font-bold text-emerald-700 dark:text-emerald-400">Rp {{ number_format($disbursement->amount, 0, ',', '.') }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="mt-5 rounded-2xl border border-dashed border-amber-200 bg-amber-50/70 p-6 dark:border-zinc-700 dark:bg-amber-500/10">
+                            <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+                                <div class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white text-2xl shadow-sm dark:bg-zinc-900">🌾</div>
+                                <div>
+                                    <p class="font-bold text-slate-950 dark:text-zinc-50">Belum ada penjualan via gapoktan</p>
+                                    <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">
+                                        Hasil penjualan produk yang Anda terbitkan lewat gapoktan akan muncul di sini, lengkap dengan rincian komisi dan hasil bersih yang Anda terima.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    @endforelse
                 </section>
 
                 <section class="mt-5 grid gap-5 xl:grid-cols-[1fr_360px]">

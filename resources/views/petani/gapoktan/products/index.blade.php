@@ -68,7 +68,7 @@
                                                         @method('PATCH')
                                                         <button type="submit" class="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-bold text-white transition hover:bg-emerald-500">Terbitkan</button>
                                                     </form>
-                                                    <form method="POST" action="{{ route('petani.gapoktan-products.reject', $product) }}" onsubmit="return confirm('Tolak produk ini?')">
+                                                    <form method="POST" action="{{ route('petani.gapoktan-products.reject', $product) }}" data-confirm="Produk ini akan ditolak dan tidak ditampilkan di katalog Gapoktan." data-confirm-title="Tolak produk?" data-confirm-ok="Ya, tolak">
                                                         @csrf
                                                         @method('PATCH')
                                                         <button type="submit" class="rounded-lg bg-red-600 px-3 py-2 text-sm font-bold text-white transition hover:bg-red-500">Tolak</button>

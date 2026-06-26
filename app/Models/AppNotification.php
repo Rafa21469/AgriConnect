@@ -27,6 +27,8 @@ class AppNotification extends Model
 
     public const TYPE_GAPOKTAN_MEMBER_ADDED = 'gapoktan_member_added';
 
+    public const TYPE_GAPOKTAN_ROLE_CHANGED = 'gapoktan_role_changed';
+
     public const TYPE_GAPOKTAN_PRODUCT_APPROVED = 'gapoktan_product_approved';
 
     public const TYPE_GAPOKTAN_PRODUCT_REJECTED = 'gapoktan_product_rejected';
@@ -76,6 +78,7 @@ class AppNotification extends Model
             self::TYPE_GAPOKTAN_JOIN_APPROVED => '✅',
             self::TYPE_GAPOKTAN_JOIN_REJECTED => '🚫',
             self::TYPE_GAPOKTAN_MEMBER_ADDED => '➕',
+            self::TYPE_GAPOKTAN_ROLE_CHANGED => '🧑‍💼',
             self::TYPE_GAPOKTAN_PRODUCT_APPROVED => '📦',
             self::TYPE_GAPOKTAN_PRODUCT_REJECTED => '❌',
             default => '🔔',

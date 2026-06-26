@@ -4,7 +4,10 @@ namespace App\Services;
 
 use App\Models\AppNotification;
 use App\Models\CustomerOrder;
+use App\Models\GapoktanDisbursement;
 use App\Models\GapoktanMember;
+use App\Models\GapoktanTransaction;
+use App\Models\PlatformSetting;
 use App\Models\Product;
 use Illuminate\Support\Facades\DB;
 use Midtrans\Config;
@@ -124,6 +127,12 @@ class MidtransService
         } elseif ($transactionStatus === 'expire') {
             $order->payment_status = CustomerOrder::PAYMENT_STATUS_EXPIRED;
             $order->status = CustomerOrder::STATUS_CANCELLED;
+        } elseif (in_array($transactionStatus, ['refund', 'partial_refund'], true)) {
+            // Dana dikembalikan ke pembeli setelah pesanan sempat dibayar.
+            // Tandai gagal & batal agar masuk jalur penutupan di bawah, yang
+            // sekaligus membalik komisi & disbursement gapoktan terkait.
+            $order->payment_status = CustomerOrder::PAYMENT_STATUS_FAILED;
+            $order->status = CustomerOrder::STATUS_CANCELLED;
         } elseif ($transactionStatus === 'pending') {
             $order->payment_status = CustomerOrder::PAYMENT_STATUS_PENDING;
         }
@@ -139,9 +148,16 @@ class MidtransService
         ], true);
 
         if ($becameClosed && ! $wasAlreadyClosed) {
-            DB::transaction(function () use ($order) {
+            DB::transaction(function () use ($order, $wasPaid) {
                 $order->product()->lockForUpdate()->increment('stok', $order->quantity);
                 $order->save();
+
+                // Jika pesanan sempat dibayar (mis. refund/charge-back), batalkan
+                // pula komisi & hasil bersih gapoktan yang sudah tercatat agar kas
+                // gapoktan dan dashboard petani kembali akurat.
+                if ($wasPaid) {
+                    $this->reverseGapoktanSettlement($order);
+                }
             });
 
             return;
@@ -151,7 +167,87 @@ class MidtransService
 
         if (! $wasPaid && $order->payment_status === CustomerOrder::PAYMENT_STATUS_PAID) {
             $this->notifyOrderPaid($order);
+            $this->recordGapoktanSettlement($order);
         }
+    }
+
+    /**
+     * Saat pesanan gapoktan baru dibayar: catat komisi gapoktan dan cairkan
+     * hasil bersih ke petani pemilik produk secara otomatis.
+     *
+     * Idempotent: aman dipanggil dari webhook maupun polling status. Satu order
+     * di skema ini = satu produk = satu petani (seller_id), sehingga komisi dan
+     * disbursement-nya tunggal. Petani lain dalam gapoktan yang sama menjual
+     * lewat order-nya masing-masing, yang menghasilkan catatan terpisah.
+     */
+    private function recordGapoktanSettlement(CustomerOrder $order): void
+    {
+        if ($order->sales_channel !== Product::SALES_CHANNEL_GAPOKTAN || blank($order->gapoktan_id)) {
+            return;
+        }
+
+        DB::transaction(function () use ($order) {
+            // Kunci baris order supaya webhook & polling tidak memproses bersamaan.
+            $lockedOrder = CustomerOrder::query()
+                ->whereKey($order->getKey())
+                ->lockForUpdate()
+                ->first();
+
+            if (! $lockedOrder
+                || $lockedOrder->sales_channel !== Product::SALES_CHANNEL_GAPOKTAN
+                || blank($lockedOrder->gapoktan_id)) {
+                return;
+            }
+
+            $komisiPersen = PlatformSetting::gapoktanKomisiPersen();
+
+            // Dasar komisi = subtotal produk (total_price). admin_fee (3% milik
+            // platform) dan ongkir (milik kurir) bukan hasil petani, jadi tidak
+            // ikut dipotong komisi gapoktan.
+            $grossAmount = round((float) $lockedOrder->total_price, 2);
+            $komisiAmount = round($grossAmount * $komisiPersen / 100, 2);
+
+            $transaction = GapoktanTransaction::firstOrCreate(
+                ['customer_order_id' => $lockedOrder->id],
+                [
+                    'gapoktan_id' => $lockedOrder->gapoktan_id,
+                    'gross_amount' => $grossAmount,
+                    'komisi_persen' => $komisiPersen,
+                    'komisi_amount' => $komisiAmount,
+                ],
+            );
+
+            // Sudah pernah dicatat (mis. webhook duluan) → jangan dobel disburse.
+            if (! $transaction->wasRecentlyCreated) {
+                return;
+            }
+
+            GapoktanDisbursement::create([
+                'gapoktan_id' => $lockedOrder->gapoktan_id,
+                'gapoktan_transaction_id' => $transaction->id,
+                'petani_id' => $lockedOrder->seller_id,
+                'amount' => $grossAmount - $komisiAmount,
+                'status' => GapoktanDisbursement::STATUS_COMPLETED,
+            ]);
+        });
+    }
+
+    /**
+     * Membalik settlement gapoktan ketika pesanan yang sudah dibayar dikembalikan
+     * (refund/charge-back). Menghapus catatan komisi; disbursement ikut terhapus
+     * karena foreign key cascadeOnDelete. Aman dipanggil berulang (idempotent):
+     * jika catatan sudah tidak ada, tidak melakukan apa-apa.
+     *
+     * Dipanggil dari dalam DB::transaction milik jalur penutupan pesanan.
+     */
+    private function reverseGapoktanSettlement(CustomerOrder $order): void
+    {
+        $transaction = GapoktanTransaction::query()
+            ->where('customer_order_id', $order->getKey())
+            ->lockForUpdate()
+            ->first();
+
+        $transaction?->delete();
     }
 
     /**

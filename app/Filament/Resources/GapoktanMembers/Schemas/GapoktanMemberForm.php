@@ -27,6 +27,8 @@ class GapoktanMemberForm
                     ->label('Role')
                     ->options([
                         'ketua' => 'Ketua',
+                        'sekretaris' => 'Sekretaris',
+                        'bendahara' => 'Bendahara',
                         'anggota' => 'Anggota',
                     ])
                     ->required(),

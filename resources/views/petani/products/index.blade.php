@@ -91,7 +91,7 @@
                                         <div class="flex justify-end gap-2">
                                             <a href="{{ route('petani.products.show', $product) }}" class="rounded-lg border border-emerald-200 px-3 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50 dark:border-zinc-700 dark:text-emerald-400 dark:hover:bg-emerald-50">Detail</a>
                                             <a href="{{ route('petani.products.edit', $product) }}" class="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-bold text-white transition hover:bg-emerald-500">Edit</a>
-                                            <form method="POST" action="{{ route('petani.products.destroy', $product) }}" onsubmit="return confirm('Hapus produk ini?')">
+                                            <form method="POST" action="{{ route('petani.products.destroy', $product) }}" data-confirm="Produk ini akan dihapus permanen dari katalog Anda." data-confirm-title="Hapus produk?" data-confirm-ok="Ya, hapus">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="rounded-lg bg-red-600 px-3 py-2 text-sm font-bold text-white transition hover:bg-red-500">Hapus</button>

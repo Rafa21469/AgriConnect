@@ -10,6 +10,48 @@
                     <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">{{ $gapoktan->desa }}, {{ $gapoktan->kecamatan }}, {{ $gapoktan->kabupaten_kota }}</p>
                 </section>
 
+                {{-- Beranda gapoktan: ringkasan KPI + aksi cepat --}}
+                @php $isKetua = $currentMember->role === \App\Models\GapoktanMember::ROLE_KETUA; @endphp
+                @php $isPengurus = in_array($currentMember->role, [\App\Models\GapoktanMember::ROLE_KETUA, \App\Models\GapoktanMember::ROLE_BENDAHARA], true); @endphp
+
+                <section class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    <div class="rounded-2xl border border-emerald-100 bg-white p-5 shadow-md shadow-emerald-900/5 dark:border-zinc-800 dark:bg-zinc-900">
+                        <p class="text-xs font-bold uppercase text-emerald-700 dark:text-emerald-400">Anggota</p>
+                        <p class="mt-2 text-2xl font-bold text-slate-950 dark:text-zinc-50">{{ number_format($anggotaCount ?? 0, 0, ',', '.') }}</p>
+                        <p class="mt-1 text-xs text-slate-500 dark:text-zinc-400">Anggota aktif</p>
+                    </div>
+                    <div class="rounded-2xl border border-amber-100 bg-white p-5 shadow-md shadow-amber-900/5 dark:border-zinc-800 dark:bg-zinc-900">
+                        <p class="text-xs font-bold uppercase text-amber-700 dark:text-amber-400">Produk Menunggu</p>
+                        <p class="mt-2 text-2xl font-bold text-slate-950 dark:text-zinc-50">{{ number_format($produkPendingCount ?? 0, 0, ',', '.') }}</p>
+                        <p class="mt-1 text-xs text-slate-500 dark:text-zinc-400">Perlu persetujuan ketua</p>
+                    </div>
+                    <div class="rounded-2xl border border-emerald-100 bg-white p-5 shadow-md shadow-emerald-900/5 dark:border-zinc-800 dark:bg-zinc-900">
+                        <p class="text-xs font-bold uppercase text-emerald-700 dark:text-emerald-400">Kas Komisi</p>
+                        <p class="mt-2 text-2xl font-bold text-slate-950 dark:text-zinc-50">Rp {{ number_format($kasKomisi ?? 0, 0, ',', '.') }}</p>
+                        <p class="mt-1 text-xs text-slate-500 dark:text-zinc-400">Terkumpul di kas</p>
+                    </div>
+                    <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-md shadow-slate-900/5 dark:border-zinc-800 dark:bg-zinc-900">
+                        <p class="text-xs font-bold uppercase text-slate-500 dark:text-zinc-400">Total Penjualan</p>
+                        <p class="mt-2 text-2xl font-bold text-slate-950 dark:text-zinc-50">Rp {{ number_format($totalPenjualan ?? 0, 0, ',', '.') }}</p>
+                        <p class="mt-1 text-xs text-slate-500 dark:text-zinc-400">Via gapoktan (kotor)</p>
+                    </div>
+                </section>
+
+                <section class="mt-4 flex flex-wrap gap-2">
+                    <a href="{{ route('petani.gapoktan.chat', $gapoktan) }}" class="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-emerald-400 dark:hover:bg-zinc-800">💬 Grup Chat</a>
+                    @if ($isPengurus)
+                        <a href="{{ route('petani.gapoktan.finance', $gapoktan) }}" class="inline-flex items-center gap-2 rounded-xl border border-amber-200 bg-white px-4 py-2 text-sm font-bold text-amber-700 transition hover:bg-amber-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-amber-400 dark:hover:bg-zinc-800">📊 Keuangan</a>
+                    @endif
+                    @if ($isKetua)
+                        <a href="{{ route('petani.gapoktan-products.index') }}" class="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-emerald-400 dark:hover:bg-zinc-800">
+                            📦 Approve Produk
+                            @if (($produkPendingCount ?? 0) > 0)
+                                <span class="rounded-full bg-amber-500 px-2 py-0.5 text-xs font-bold text-white">{{ $produkPendingCount }}</span>
+                            @endif
+                        </a>
+                    @endif
+                </section>
+
                 @if (session('success'))
                     <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 3000)" x-show="show" x-transition.opacity.duration.300ms class="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-bold text-emerald-800">
                         {{ session('success') }}
@@ -50,6 +92,16 @@
                             </a>
                         </div>
 
+                        @if (in_array($currentMember->role, [\App\Models\GapoktanMember::ROLE_KETUA, \App\Models\GapoktanMember::ROLE_BENDAHARA], true))
+                            <div class="rounded-2xl border border-amber-100 bg-white p-6 shadow-xl shadow-amber-900/10 dark:border-zinc-800 dark:bg-zinc-900">
+                                <h2 class="text-lg font-bold text-slate-950 dark:text-zinc-100">Keuangan Gapoktan</h2>
+                                <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">Kas komisi, riwayat transaksi, dan rekap pendapatan anggota.</p>
+                                <a href="{{ route('petani.gapoktan.finance', $gapoktan) }}" class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-amber-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-amber-500/20 transition hover:bg-amber-400">
+                                    📊 Buka Keuangan
+                                </a>
+                            </div>
+                        @endif
+
                         @if ($currentMember->role === \App\Models\GapoktanMember::ROLE_KETUA)
                             <div class="rounded-2xl border border-emerald-100 bg-white p-6 shadow-xl shadow-emerald-900/10 dark:border-zinc-800 dark:bg-zinc-900">
                                 <h2 class="text-lg font-bold text-slate-950">Tambah Anggota</h2>
@@ -75,7 +127,7 @@
                                     Jika Anda keluar sebagai anggota, ketua Gapoktan tetap tidak berubah.
                                 @endif
                             </p>
-                            <form method="POST" action="{{ route('petani.gapoktan.leave', $gapoktan) }}" class="mt-4" onsubmit="return confirm('Yakin ingin keluar dari Gapoktan ini?')">
+                            <form method="POST" action="{{ route('petani.gapoktan.leave', $gapoktan) }}" class="mt-4" data-confirm="Anda akan keluar dari Gapoktan ini dan kehilangan akses keanggotaannya." data-confirm-title="Keluar dari Gapoktan?" data-confirm-ok="Ya, keluar">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="w-full rounded-xl bg-red-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-red-600/20 transition hover:bg-red-500">
@@ -110,7 +162,7 @@
                                                         @method('PATCH')
                                                         <button type="submit" class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-500">Setujui</button>
                                                     </form>
-                                                    <form method="POST" action="{{ route('petani.gapoktan.members.reject', [$gapoktan, $pending]) }}" onsubmit="return confirm('Tolak permintaan bergabung ini?')">
+                                                    <form method="POST" action="{{ route('petani.gapoktan.members.reject', [$gapoktan, $pending]) }}" data-confirm="Permintaan bergabung ini akan ditolak." data-confirm-title="Tolak permintaan?" data-confirm-ok="Ya, tolak">
                                                         @csrf
                                                         @method('DELETE')
                                                         <button type="submit" class="rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-red-500">Tolak</button>
@@ -146,15 +198,36 @@
                                             <span class="rounded-full bg-emerald-50 px-3 py-1 text-sm font-bold text-emerald-700">{{ ucfirst($member->role) }}</span>
                                         </td>
                                         <td class="px-5 py-4">
-                                            @if ($member->user && $member->user->isNot(auth()->user()))
-                                                <form method="POST" action="{{ route('chat.start') }}">
-                                                    @csrf
-                                                    <input type="hidden" name="user_id" value="{{ $member->user->id }}">
-                                                    <button type="submit" class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-500">
-                                                        Chat
-                                                    </button>
-                                                </form>
-                                            @endif
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                @if ($member->user && $member->user->isNot(auth()->user()))
+                                                    <form method="POST" action="{{ route('chat.start') }}">
+                                                        @csrf
+                                                        <input type="hidden" name="user_id" value="{{ $member->user->id }}">
+                                                        <button type="submit" class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-500">
+                                                            Chat
+                                                        </button>
+                                                    </form>
+                                                @endif
+
+                                                @if ($currentMember->role === \App\Models\GapoktanMember::ROLE_KETUA && $member->role !== \App\Models\GapoktanMember::ROLE_KETUA && $member->user)
+                                                    <form method="POST" action="{{ route('petani.gapoktan.members.role', [$gapoktan, $member]) }}" class="flex items-center gap-2">
+                                                        @csrf
+                                                        @method('PATCH')
+                                                        <select name="role" class="rounded-xl border border-emerald-200 px-2 py-1.5 text-xs font-semibold text-slate-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                                                            <option value="anggota" @selected($member->role === \App\Models\GapoktanMember::ROLE_ANGGOTA)>Anggota</option>
+                                                            <option value="sekretaris" @selected($member->role === \App\Models\GapoktanMember::ROLE_SEKRETARIS)>Sekretaris</option>
+                                                            <option value="bendahara" @selected($member->role === \App\Models\GapoktanMember::ROLE_BENDAHARA)>Bendahara</option>
+                                                        </select>
+                                                        <button type="submit" class="rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-amber-400">Simpan</button>
+                                                    </form>
+                                                    <form method="POST" action="{{ route('petani.gapoktan.transfer', $gapoktan) }}" data-confirm="{{ $member->user->name }} akan menjadi ketua dan Anda turun menjadi anggota biasa." data-confirm-title="Alihkan kepemimpinan?" data-confirm-ok="Ya, jadikan ketua" data-confirm-variant="primary">
+                                                        @csrf
+                                                        @method('PATCH')
+                                                        <input type="hidden" name="member_id" value="{{ $member->id }}">
+                                                        <button type="submit" class="rounded-xl border border-emerald-300 px-3 py-1.5 text-xs font-bold text-emerald-700 transition hover:bg-emerald-50 dark:border-zinc-700 dark:text-emerald-400 dark:hover:bg-zinc-800">Jadikan Ketua</button>
+                                                    </form>
+                                                @endif
+                                            </div>
                                         </td>
                                     </tr>
                                 @endforeach

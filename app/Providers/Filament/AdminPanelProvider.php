@@ -6,6 +6,7 @@ use App\Filament\Widgets\AdminFeeRevenueOverview;
 use App\Filament\Widgets\AdminReportExportWidget;
 use App\Filament\Widgets\FarmerDistributionByProvinceChart;
 use App\Filament\Widgets\FarmerProductRegionDistributionChart;
+use App\Filament\Widgets\GapoktanCashOverview;
 use App\Filament\Widgets\HarvestByCommodityChart;
 use App\Filament\Widgets\MonthlyAdminFeeChart;
 use App\Filament\Widgets\MonthlySalesTransactionsChart;
@@ -54,6 +55,7 @@ class AdminPanelProvider extends PanelProvider
                 AdminReportExportWidget::class,
                 UserRegistrationsChart::class,
                 AdminFeeRevenueOverview::class,
+                GapoktanCashOverview::class,
                 MonthlyAdminFeeChart::class,
                 MonthlySalesTransactionsChart::class,
                 HarvestByCommodityChart::class,
