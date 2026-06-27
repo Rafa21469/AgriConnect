@@ -6,11 +6,12 @@ use App\Models\CustomerOrder;
 use App\Models\GapoktanDisbursement;
 use App\Models\Product;
 use App\Models\ProductReview;
+use App\Services\PricePredictionService;
 use Illuminate\View\View;
 
 class PetaniDashboardController extends Controller
 {
-    public function index(): View
+    public function index(PricePredictionService $predictor): View
     {
         $user = auth()->user();
         $productCount = Product::where('user_id', $user->id)->count();
@@ -121,8 +122,22 @@ class PetaniDashboardController extends Controller
             ->selectRaw('count(*) as cnt')
             ->first();
 
+        // Tren harga pasar untuk kategori yang dijual petani ini (data platform).
+        $petaniCategories = Product::query()
+            ->where('user_id', $user->id)
+            ->distinct()
+            ->pluck('kategori')
+            ->filter()
+            ->values()
+            ->all();
+
+        $priceTrends = collect($predictor->priceTrendForCategories($petaniCategories, 6))
+            ->filter(fn ($trend) => $trend['has_data'])
+            ->values();
+
         return view('dashboard.petani', [
             'user' => $user,
+            'priceTrends' => $priceTrends,
             'productCount' => $productCount,
             'categoryCounts' => $categoryCounts,
             'revenueByChannel' => $revenueByChannel,

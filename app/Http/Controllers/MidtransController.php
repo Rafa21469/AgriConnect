@@ -105,6 +105,47 @@ class MidtransController extends Controller
             ->with('status', 'Status pembayaran sudah diperbarui.');
     }
 
+    public function cancel(CustomerOrder $order, MidtransService $midtrans): RedirectResponse
+    {
+        abort_unless($order->customer_id === auth()->id(), 403);
+
+        if ($order->payment_status !== CustomerOrder::PAYMENT_STATUS_PENDING) {
+            return redirect()
+                ->route('customer.orders.status', $order)
+                ->with('status', 'Pesanan ini tidak bisa dibatalkan.');
+        }
+
+        // Sinkronkan dulu ke Midtrans agar tidak membatalkan pesanan yang
+        // ternyata sudah dibayar (mis. pembeli baru saja menyelesaikan Snap).
+        if (filled($order->snap_token)) {
+            try {
+                $midtrans->syncStatusFromMidtrans($order);
+            } catch (Throwable $exception) {
+                if ((int) $exception->getCode() !== 404) {
+                    report($exception);
+                }
+            }
+
+            $order->refresh();
+        }
+
+        if ($order->payment_status !== CustomerOrder::PAYMENT_STATUS_PENDING) {
+            $message = $order->payment_status === CustomerOrder::PAYMENT_STATUS_PAID
+                ? 'Pembayaran sudah diterima, pesanan tidak bisa dibatalkan.'
+                : 'Pesanan ini sudah ditutup sebelumnya.';
+
+            return redirect()
+                ->route('customer.orders.status', $order)
+                ->with('status', $message);
+        }
+
+        $midtrans->cancelPendingOrder($order);
+
+        return redirect()
+            ->route('customer.orders.status', $order)
+            ->with('status', 'Pesanan berhasil dibatalkan dan stok produk telah dikembalikan.');
+    }
+
     public function callback(Request $request, MidtransService $midtrans): Response
     {
         $payload = $request->all();

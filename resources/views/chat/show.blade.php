@@ -10,7 +10,13 @@
                         <div class="mt-3 flex items-start justify-between gap-3">
                             <div class="min-w-0">
                                 <a href="{{ route('chat.settings', $conversation) }}" class="group inline-flex items-center gap-2 transition hover:text-emerald-600">
-                                    <h1 class="text-2xl font-bold text-slate-900 group-hover:text-emerald-600 dark:text-slate-900">👥 {{ $conversation->name }}</h1>
+                                    @php $groupPhotoUrl = $conversation->photoUrl(); @endphp
+                                    @if ($groupPhotoUrl)
+                                        <img src="{{ $groupPhotoUrl }}" alt="Foto grup {{ $conversation->name }}" class="h-10 w-10 shrink-0 rounded-2xl object-cover">
+                                    @else
+                                        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-emerald-100 text-lg">👥</span>
+                                    @endif
+                                    <h1 class="text-2xl font-bold text-slate-900 group-hover:text-emerald-600 dark:text-slate-900">{{ $conversation->name }}</h1>
                                     <span class="text-slate-400 group-hover:text-emerald-600">⚙️</span>
                                 </a>
                                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-500">

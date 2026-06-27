@@ -21,16 +21,16 @@
                                     $isGroup = $conversation->isGroup();
                                     $other = $isGroup ? null : $conversation->otherParticipant(auth()->user());
                                     $title = $isGroup ? $conversation->name : $other->name;
-                                    $avatarUrl = $isGroup ? null : $other->avatarUrl();
+                                    $avatarUrl = $isGroup ? $conversation->photoUrl() : $other->avatarUrl();
                                     $unread = $conversation->unread_count ?? 0;
                                 @endphp
                                 <li>
                                     <a href="{{ route('chat.show', $conversation) }}" class="flex items-center justify-between gap-4 px-6 py-4 transition hover:bg-emerald-50/60">
                                         <div class="flex min-w-0 items-center gap-3">
-                                            @if ($isGroup)
-                                                <div class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-emerald-100 text-lg">👥</div>
-                                            @elseif ($avatarUrl)
+                                            @if ($avatarUrl)
                                                 <img src="{{ $avatarUrl }}" alt="Foto profil {{ $title }}" class="h-11 w-11 shrink-0 rounded-2xl object-cover">
+                                            @elseif ($isGroup)
+                                                <div class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-emerald-100 text-lg">👥</div>
                                             @else
                                                 <div class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-emerald-600 text-sm font-bold text-white">
                                                     {{ strtoupper(mb_substr($title, 0, 1)) }}

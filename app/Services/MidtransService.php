@@ -106,6 +106,31 @@ class MidtransService
         return $order;
     }
 
+    /**
+     * Batalkan pesanan yang masih menunggu pembayaran. Transaksi di Midtrans
+     * ikut dibatalkan (best-effort) agar link Snap tidak bisa dibayar lagi,
+     * lalu pesanan ditutup secara lokal lewat applyTransactionStatus('cancel')
+     * yang sekaligus mengembalikan stok produk.
+     *
+     * Pemanggil wajib memastikan pesanan belum dibayar sebelum memanggil ini.
+     */
+    public function cancelPendingOrder(CustomerOrder $order): void
+    {
+        if (filled($order->midtrans_order_id)) {
+            try {
+                Transaction::cancel($order->midtrans_order_id);
+            } catch (\Throwable $exception) {
+                // 404 = transaksi belum pernah dibuat di Midtrans (pembeli belum
+                // membuka halaman bayar). Aman diabaikan; cukup tutup lokal.
+                if ((int) $exception->getCode() !== 404) {
+                    report($exception);
+                }
+            }
+        }
+
+        $this->applyTransactionStatus($order, 'cancel', null);
+    }
+
     public function applyTransactionStatus(CustomerOrder $order, string $transactionStatus, ?string $fraudStatus): void
     {
         $wasPaid = $order->payment_status === CustomerOrder::PAYMENT_STATUS_PAID;

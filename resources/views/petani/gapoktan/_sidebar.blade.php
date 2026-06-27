@@ -1,5 +1,5 @@
 @php
-    $gapoktanActive = request()->routeIs('petani.gapoktan.*', 'petani.gapoktan-products.*');
+    $gapoktanActive = request()->routeIs('petani.gapoktan.*', 'petani.gapoktan-products.*', 'petani.gapoktan-orders.*');
 
     $menus = [
         ['label' => 'Beranda', 'icon' => 'house.svg', 'href' => route('petani.dashboard'), 'active' => request()->routeIs('petani.dashboard')],
@@ -14,6 +14,7 @@
             'children' => [
                 ['label' => 'Grup Gapoktan', 'href' => route('petani.gapoktan.index'), 'active' => request()->routeIs('petani.gapoktan.*')],
                 ['label' => 'Produk Gapoktan', 'href' => route('petani.gapoktan-products.index'), 'active' => request()->routeIs('petani.gapoktan-products.*')],
+                ['label' => 'Pesanan Gapoktan', 'href' => route('petani.gapoktan-orders.index'), 'active' => request()->routeIs('petani.gapoktan-orders.*')],
             ],
         ],
         ['label' => 'Chat', 'icon' => 'chat.svg', 'href' => route('chat.index'), 'active' => request()->routeIs('chat.*')],

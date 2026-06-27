@@ -198,6 +198,26 @@
                     @endif
                 </section>
 
+                <section class="mt-5 rounded-2xl border border-emerald-100 bg-white p-5 shadow-md shadow-emerald-900/5 dark:border-zinc-800 dark:bg-zinc-900">
+                    <div class="flex items-center gap-3">
+                        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-xl text-emerald-700 dark:bg-emerald-500/10">📈</span>
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-950 dark:text-zinc-50">Tren Harga Pasar</h2>
+                            <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">Harga pasar median per kg (6 bulan terakhir) untuk kategori yang Anda jual, dari transaksi terbayar di platform.</p>
+                        </div>
+                    </div>
+
+                    @if (($priceTrends ?? collect())->isEmpty())
+                        <div class="mt-6 rounded-2xl border border-dashed border-emerald-200 bg-emerald-50/70 p-6 text-center dark:border-zinc-700 dark:bg-emerald-500/10">
+                            <p class="font-bold text-slate-950 dark:text-zinc-50">Belum ada data tren harga</p>
+                            <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">Tren muncul setelah ada transaksi terbayar pada kategori produk Anda.</p>
+                        </div>
+                    @else
+                        @include('petani.partials.price-trend-combined', ['trends' => $priceTrends])
+                        <p class="mt-4 text-[11px] text-slate-400 dark:text-zinc-500">Median harga pasar dihitung dari transaksi seluruh petani di platform, dinormalisasi per kg. Sebagai acuan penetapan harga, bukan jaminan.</p>
+                    @endif
+                </section>
+
                 <section id="gapoktan" class="mt-5 rounded-2xl border border-amber-100 bg-white p-5 shadow-md shadow-amber-900/5 dark:border-zinc-800 dark:bg-zinc-900">
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div class="flex items-center gap-3">

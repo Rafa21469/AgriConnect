@@ -148,8 +148,17 @@
                                 </div>
                                 <div class="shrink-0 text-right">
                                     <p class="font-bold text-slate-950 dark:text-zinc-50">Rp {{ number_format($order->grand_total, 0, ',', '.') }}</p>
-                                    <span class="mt-1 inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold {{ $order->payment_status === \App\Models\CustomerOrder::PAYMENT_STATUS_PAID ? 'paid-badge bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }}">
-                                        {{ $order->payment_status === \App\Models\CustomerOrder::PAYMENT_STATUS_PAID ? 'Lunas' : 'Menunggu' }}
+                                    @php
+                                        if ($order->status === \App\Models\CustomerOrder::STATUS_CANCELLED) {
+                                            $activityBadge = ['label' => 'Checkout Dibatalkan', 'class' => 'bg-slate-100 text-slate-600'];
+                                        } elseif ($order->payment_status === \App\Models\CustomerOrder::PAYMENT_STATUS_PAID) {
+                                            $activityBadge = ['label' => 'Lunas', 'class' => 'paid-badge bg-emerald-50 text-emerald-700'];
+                                        } else {
+                                            $activityBadge = ['label' => 'Menunggu', 'class' => 'bg-amber-50 text-amber-700'];
+                                        }
+                                    @endphp
+                                    <span class="mt-1 inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold {{ $activityBadge['class'] }}">
+                                        {{ $activityBadge['label'] }}
                                     </span>
                                 </div>
                             </a>

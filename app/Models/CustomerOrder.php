@@ -40,6 +40,11 @@ class CustomerOrder extends Model
      */
     public const ADMIN_FEE_RATE = 0.03;
 
+    /** Jenis kurir yang ditugaskan pengurus gapoktan. */
+    public const COURIER_TYPE_INTERNAL = 'internal';
+
+    public const COURIER_TYPE_EKSPEDISI = 'ekspedisi';
+
     protected $fillable = [
         'customer_id',
         'product_id',
@@ -69,6 +74,12 @@ class CustomerOrder extends Model
         'processed_at',
         'shipped_at',
         'completed_at',
+        'gapoktan_courier_type',
+        'gapoktan_courier_name',
+        'gapoktan_courier_phone',
+        'gapoktan_tracking_number',
+        'gapoktan_assigned_by',
+        'gapoktan_assigned_at',
     ];
 
     protected function casts(): array
@@ -84,6 +95,7 @@ class CustomerOrder extends Model
             'processed_at' => 'datetime',
             'shipped_at' => 'datetime',
             'completed_at' => 'datetime',
+            'gapoktan_assigned_at' => 'datetime',
         ];
     }
 
@@ -115,6 +127,11 @@ class CustomerOrder extends Model
     public function gapoktan(): BelongsTo
     {
         return $this->belongsTo(Gapoktan::class);
+    }
+
+    public function assignedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'gapoktan_assigned_by');
     }
 
     public function review(): HasOne
@@ -157,5 +174,34 @@ class CustomerOrder extends Model
     public function isPaid(): bool
     {
         return $this->payment_status === self::PAYMENT_STATUS_PAID;
+    }
+
+    /** Order produk channel gapoktan (dikelola gapoktan, bukan mandiri). */
+    public function isGapoktanChannel(): bool
+    {
+        return $this->gapoktan_id !== null;
+    }
+
+    /** Sudah ditugaskan kurir/ekspedisi oleh pengurus gapoktan? */
+    public function hasGapoktanCourier(): bool
+    {
+        return filled($this->gapoktan_courier_type);
+    }
+
+    public function gapoktanCourierTypeLabel(): string
+    {
+        return match ($this->gapoktan_courier_type) {
+            self::COURIER_TYPE_INTERNAL => 'Kurir internal',
+            self::COURIER_TYPE_EKSPEDISI => 'Ekspedisi',
+            default => '-',
+        };
+    }
+
+    /** Kontak relevan: no. HP untuk kurir internal, no. resi untuk ekspedisi. */
+    public function gapoktanCourierContact(): ?string
+    {
+        return $this->gapoktan_courier_type === self::COURIER_TYPE_EKSPEDISI
+            ? $this->gapoktan_tracking_number
+            : $this->gapoktan_courier_phone;
     }
 }

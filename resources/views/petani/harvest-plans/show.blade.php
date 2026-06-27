@@ -57,6 +57,31 @@
                         @endif
                     </div>
 
+                    @if ($incomeProjection)
+                        @php
+                            $confBadge = match ($incomeProjection['confidence']) {
+                                'tinggi' => 'bg-emerald-100 text-emerald-800',
+                                'sedang' => 'bg-amber-100 text-amber-800',
+                                default => 'bg-slate-200 text-slate-700',
+                            };
+                        @endphp
+                        <div class="mt-6 rounded-2xl border border-emerald-100 bg-emerald-50/60 p-5 dark:border-zinc-800 dark:bg-zinc-900">
+                            <div class="flex items-center justify-between gap-2">
+                                <h2 class="font-bold text-emerald-800 dark:text-emerald-400">Proyeksi Pendapatan Panen</h2>
+                                <span class="rounded-full px-2 py-0.5 text-[11px] font-bold {{ $confBadge }}">Keyakinan {{ $incomeProjection['confidence'] }}</span>
+                            </div>
+                            <p class="mt-2 text-2xl font-extrabold text-slate-900 dark:text-zinc-100">
+                                Rp{{ number_format($incomeProjection['income']['min'], 0, ',', '.') }} – Rp{{ number_format($incomeProjection['income']['max'], 0, ',', '.') }}
+                            </p>
+                            <p class="mt-1 text-xs text-slate-500 dark:text-zinc-400">
+                                Median Rp{{ number_format($incomeProjection['income']['median'], 0, ',', '.') }} ·
+                                harga pasar Rp{{ number_format($incomeProjection['per_kg']['min'], 0, ',', '.') }}–Rp{{ number_format($incomeProjection['per_kg']['max'], 0, ',', '.') }}/kg ·
+                                dari {{ $incomeProjection['sample_size'] }} {{ $incomeProjection['basis'] === 'transaksi' ? 'transaksi terbayar' : 'listing aktif' }}
+                            </p>
+                            <p class="mt-2 text-[11px] text-slate-400 dark:text-zinc-500">Perkiraan otomatis dari harga pasar di platform × estimasi volume. Bukan jaminan harga jual.</p>
+                        </div>
+                    @endif
+
                     <div class="mt-6">
                         <h2 class="font-bold text-slate-950 dark:text-zinc-50">Catatan</h2>
                         <p class="mt-2 whitespace-pre-line text-sm leading-6 text-slate-600 dark:text-zinc-400">{{ $harvestPlan->catatan ?: 'Tidak ada catatan.' }}</p>

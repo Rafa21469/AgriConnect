@@ -6,7 +6,9 @@
             'failed' => ['label' => 'Pembayaran gagal', 'class' => 'bg-red-50 text-red-700'],
             'expired' => ['label' => 'Pembayaran kedaluwarsa', 'class' => 'bg-red-50 text-red-700'],
         ];
-        $badge = $badges[$order->payment_status] ?? $badges['pending'];
+        $badge = $order->status === \App\Models\CustomerOrder::STATUS_CANCELLED
+            ? ['label' => 'Checkout dibatalkan', 'class' => 'bg-slate-100 text-slate-600']
+            : ($badges[$order->payment_status] ?? $badges['pending']);
     @endphp
 
     <div class="min-h-screen bg-[#f6f4ee] text-slate-900 dark:bg-zinc-950 dark:text-zinc-100">
@@ -107,6 +109,13 @@
                             @csrf
                             <button type="submit" class="flex w-full items-center justify-center rounded-xl border border-emerald-200 px-5 py-3 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50">
                                 Cek Status Sekarang
+                            </button>
+                        </form>
+
+                        <form method="POST" action="{{ route('customer.orders.cancel', $order) }}" class="mt-3" onsubmit="return confirm('Batalkan pesanan ini? Stok produk akan dikembalikan dan pesanan tidak bisa dilanjutkan.');">
+                            @csrf
+                            <button type="submit" class="flex w-full items-center justify-center rounded-xl border border-red-200 px-5 py-3 text-sm font-bold text-red-600 transition hover:bg-red-50">
+                                Batalkan Pesanan
                             </button>
                         </form>
 

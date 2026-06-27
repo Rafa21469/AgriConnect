@@ -14,10 +14,13 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CustomerProductController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\GapoktanController;
+use App\Http\Controllers\GapoktanOrderController;
 use App\Http\Controllers\GapoktanProductController;
 use App\Http\Controllers\HarvestPlanController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductDescriptionController;
+use App\Http\Controllers\PricePredictionController;
 use App\Http\Controllers\SupportController;
 use App\Http\Controllers\WilayahController;
 use App\Models\Product;
@@ -67,8 +70,17 @@ Route::middleware(['auth', 'verified', 'role.petani'])
     ->prefix('petani')
     ->name('petani.')
     ->group(function () {
+        Route::post('/products/generate-description', [ProductDescriptionController::class, 'generate'])
+            ->middleware('throttle:20,1')
+            ->name('products.generate-description');
+        Route::post('/products/predict-price', [PricePredictionController::class, 'predict'])
+            ->middleware('throttle:30,1')
+            ->name('products.predict-price');
         Route::resource('products', ProductController::class);
         Route::get('/harvest-plans/estimate', [HarvestPlanController::class, 'estimate'])->name('harvest-plans.estimate');
+        Route::post('/harvest-plans/estimate-income', [HarvestPlanController::class, 'estimateIncome'])
+            ->middleware('throttle:30,1')
+            ->name('harvest-plans.estimate-income');
         Route::resource('harvest-plans', HarvestPlanController::class);
         Route::patch('/harvest-plans/{harvestPlan}/mark-harvested', [HarvestPlanController::class, 'markHarvested'])->name('harvest-plans.mark-harvested');
         Route::get('/gapoktan', [GapoktanController::class, 'index'])->name('gapoktan.index');
@@ -91,6 +103,8 @@ Route::middleware(['auth', 'verified', 'role.petani'])
         Route::patch('/orders/{order}/process', [PetaniOrderController::class, 'process'])->name('orders.process');
         Route::patch('/orders/{order}/ship', [PetaniOrderController::class, 'ship'])->name('orders.ship');
         Route::get('/penjualan-gapoktan', [PetaniGapoktanSalesController::class, 'index'])->name('gapoktan-sales.index');
+        Route::get('/gapoktan-orders', [GapoktanOrderController::class, 'index'])->name('gapoktan-orders.index');
+        Route::patch('/gapoktan-orders/{order}/assign-courier', [GapoktanOrderController::class, 'assignCourier'])->name('gapoktan-orders.assign');
         Route::get('/gapoktan-products', [GapoktanProductController::class, 'index'])->name('gapoktan-products.index');
         Route::patch('/gapoktan-products/{product}/publish', [GapoktanProductController::class, 'publish'])->name('gapoktan-products.publish');
         Route::patch('/gapoktan-products/{product}/reject', [GapoktanProductController::class, 'reject'])->name('gapoktan-products.reject');
@@ -122,6 +136,7 @@ Route::middleware(['auth', 'verified', 'role.customer'])
         Route::get('/orders/{order}/status', [MidtransController::class, 'status'])->name('orders.status');
         Route::get('/orders/{order}/status-json', [MidtransController::class, 'statusJson'])->name('orders.status-json');
         Route::post('/orders/{order}/check-status', [MidtransController::class, 'checkStatus'])->name('orders.check-status');
+        Route::post('/orders/{order}/cancel', [MidtransController::class, 'cancel'])->name('orders.cancel');
     });
 
 Route::post('/midtrans/callback', [MidtransController::class, 'callback'])->name('midtrans.callback');

@@ -57,7 +57,11 @@
                 @else
                     <section class="mt-6 space-y-4">
                         @foreach ($orders as $order)
-                            @php $badge = $paymentBadges[$order->payment_status] ?? $paymentBadges['pending']; @endphp
+                            @php
+                                $badge = $order->status === \App\Models\CustomerOrder::STATUS_CANCELLED
+                                    ? ['label' => 'Checkout Dibatalkan', 'class' => 'bg-slate-100 text-slate-600']
+                                    : ($paymentBadges[$order->payment_status] ?? $paymentBadges['pending']);
+                            @endphp
                             <article class="rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm shadow-emerald-900/5 dark:border-zinc-800 dark:bg-zinc-900">
                                 <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
                                     <div class="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-emerald-50">

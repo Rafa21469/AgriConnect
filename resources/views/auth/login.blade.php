@@ -10,6 +10,22 @@
 
         <x-auth-session-status class="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800" :status="session('status')" />
 
+        @if (session('google_status'))
+            <div
+                x-data="{ show: true }"
+                x-show="show"
+                x-init="setTimeout(() => show = false, 5000)"
+                x-transition.opacity.duration.300ms
+                class="mt-5 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800"
+            >
+                <span class="flex-1">{{ session('google_status') }}</span>
+                <button type="button" @click="show = false" aria-label="Tutup pesan"
+                        class="-mr-1 shrink-0 text-amber-500 transition hover:text-amber-700">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+        @endif
+
         <form method="POST" action="{{ route('login') }}" class="mt-6 space-y-5">
             @csrf
 

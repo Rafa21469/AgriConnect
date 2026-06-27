@@ -31,6 +31,13 @@ class GoogleController extends Controller
      */
     public function callback(): RedirectResponse
     {
+        // User menekan "Cancel" atau menolak izin: Google mengirim ?error=...
+        // tanpa parameter `code`, jadi jangan lanjut menukar token.
+        if (request()->has('error') || ! request()->has('code')) {
+            return redirect()->route('login')
+                ->with('google_status', 'Login dengan Google dibatalkan. Silakan coba lagi.');
+        }
+
         try {
             $googleUser = Socialite::driver('google')->user();
         } catch (InvalidStateException) {
