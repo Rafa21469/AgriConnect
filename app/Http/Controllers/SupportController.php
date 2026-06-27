@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\SupportMessageSent;
 use App\Models\SupportMessage;
 use App\Models\SupportTicket;
 use App\Models\User;
@@ -52,8 +53,10 @@ class SupportController extends Controller
 
         $this->notifyAdmins($user, $message);
 
+        broadcast(new SupportMessageSent($message->load('sender')));
+
         return response()->json([
-            'message' => $this->formatMessage($message->load('sender'), $user->id),
+            'message' => $this->formatMessage($message, $user->id),
         ]);
     }
 

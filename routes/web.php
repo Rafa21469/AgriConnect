@@ -138,6 +138,15 @@ Route::middleware(['auth', 'verified'])
         Route::post('/{conversation}/messages', [ConversationController::class, 'sendMessage'])->name('messages.store');
         Route::patch('/{conversation}/messages/{message}', [ConversationController::class, 'updateMessage'])->name('messages.update');
         Route::delete('/{conversation}/messages/{message}', [ConversationController::class, 'destroyMessage'])->name('messages.destroy');
+        Route::patch('/{conversation}/pin/{message}', [ConversationController::class, 'pin'])->name('pin');
+        Route::delete('/{conversation}/pin', [ConversationController::class, 'unpin'])->name('unpin');
+        Route::get('/{conversation}/settings', [ConversationController::class, 'settings'])->name('settings');
+        Route::post('/{conversation}/photo', [ConversationController::class, 'updatePhoto'])->name('photo.update');
+        Route::post('/{conversation}/members/add/{user}', [ConversationController::class, 'addParticipant'])->name('members.add');
+        Route::patch('/{conversation}/members/{user}/admin', [ConversationController::class, 'toggleAdmin'])->name('members.admin');
+        Route::delete('/{conversation}/members/{user}', [ConversationController::class, 'blockMember'])->name('members.block');
+        Route::delete('/{conversation}/blocks/{user}', [ConversationController::class, 'unblockMember'])->name('blocks.remove');
+        Route::post('/{conversation}/members/{user}/report', [ConversationController::class, 'reportMember'])->name('members.report');
     });
 
 Route::middleware(['auth', 'verified'])->group(function () {

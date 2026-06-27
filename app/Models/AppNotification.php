@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Events\NotificationCreated;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -33,6 +34,8 @@ class AppNotification extends Model
 
     public const TYPE_GAPOKTAN_PRODUCT_REJECTED = 'gapoktan_product_rejected';
 
+    public const TYPE_GROUP_REMOVED = 'group_removed';
+
     protected $fillable = [
         'user_id',
         'type',
@@ -56,13 +59,17 @@ class AppNotification extends Model
 
     public static function record(int $userId, string $type, string $title, ?string $body = null, ?string $url = null): self
     {
-        return static::create([
+        $notification = static::create([
             'user_id' => $userId,
             'type' => $type,
             'title' => $title,
             'body' => $body,
             'url' => $url,
         ]);
+
+        broadcast(new NotificationCreated($notification));
+
+        return $notification;
     }
 
     public function iconEmoji(): string

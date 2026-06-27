@@ -81,6 +81,44 @@
                                 <p class="mt-1 font-bold text-slate-950">{{ $gapoktan->kabupaten_kota }}</p>
                             </div>
                         </div>
+
+                        <div class="mt-6 border-t border-slate-100 pt-6 dark:border-zinc-800">
+                            <div class="flex items-center justify-between gap-3">
+                                <h3 class="text-lg font-bold text-slate-950 dark:text-zinc-100">Produk Gapoktan</h3>
+                                @if ($produkGapoktanTotal > 5)
+                                    <a href="{{ route('petani.gapoktan-products.index') }}" class="text-sm font-bold text-emerald-700 transition hover:text-emerald-600 dark:text-emerald-400">Lihat semua ({{ $produkGapoktanTotal }})</a>
+                                @endif
+                            </div>
+                            <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">Produk anggota yang tayang di marketplace melalui gapoktan.</p>
+
+                            @if ($produkGapoktan->isEmpty())
+                                <div class="mt-4 rounded-2xl border border-dashed border-emerald-200 bg-emerald-50/40 px-4 py-8 text-center dark:border-zinc-700 dark:bg-zinc-800/40">
+                                    <p class="text-sm font-semibold text-slate-500 dark:text-zinc-400">Belum ada produk gapoktan yang tayang.</p>
+                                </div>
+                            @else
+                                <ul class="mt-4 space-y-3">
+                                    @foreach ($produkGapoktan as $produk)
+                                        <li class="flex items-center gap-4 rounded-2xl border border-emerald-100 p-3 transition hover:border-emerald-200 hover:bg-emerald-50/50 dark:border-zinc-800 dark:hover:bg-zinc-800/50">
+                                            <div class="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-emerald-50 dark:bg-zinc-800">
+                                                @if ($produk->gambar_url)
+                                                    <img src="{{ $produk->gambar_url }}" alt="{{ $produk->nama_produk }}" class="h-full w-full object-cover">
+                                                @else
+                                                    <div class="grid h-full w-full place-items-center text-xl">🌾</div>
+                                                @endif
+                                            </div>
+                                            <div class="min-w-0 flex-1">
+                                                <p class="truncate font-bold text-slate-950 dark:text-zinc-100">{{ $produk->nama_produk }}</p>
+                                                <p class="truncate text-xs text-slate-500 dark:text-zinc-400">{{ $produk->kategoriLabel() }} · oleh {{ $produk->user?->name ?? 'Anggota' }}</p>
+                                            </div>
+                                            <div class="shrink-0 text-right">
+                                                <p class="font-bold text-emerald-700 dark:text-emerald-400">Rp {{ number_format((float) $produk->harga, 0, ',', '.') }}</p>
+                                                <p class="text-xs text-slate-500 dark:text-zinc-400">Stok {{ number_format($produk->stok, 0, ',', '.') }}</p>
+                                            </div>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            @endif
+                        </div>
                     </div>
 
                     <div class="space-y-5">

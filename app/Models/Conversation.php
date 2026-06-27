@@ -29,11 +29,14 @@ class Conversation extends Model
     protected $fillable = [
         'type',
         'name',
+        'photo_path',
         'user_one_id',
         'user_two_id',
         'context_type',
         'context_id',
         'last_message_at',
+        'pinned_message_id',
+        'pinned_by_id',
     ];
 
     protected function casts(): array
@@ -66,13 +69,63 @@ class Conversation extends Model
     public function participants(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'conversation_participants')
-            ->withPivot('last_read_at')
+            ->withPivot('last_read_at', 'is_admin')
             ->withTimestamps();
+    }
+
+    public function blocks(): HasMany
+    {
+        return $this->hasMany(ConversationBlock::class);
+    }
+
+    public function reports(): HasMany
+    {
+        return $this->hasMany(MemberReport::class);
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    public function blockedUserIds(): array
+    {
+        return $this->blocks()->pluck('user_id')->all();
+    }
+
+    public function isGroupAdmin(User $user): bool
+    {
+        return $this->isGroup()
+            && $this->participants()
+                ->where('users.id', $user->id)
+                ->wherePivot('is_admin', true)
+                ->exists();
+    }
+
+    /**
+     * URL foto grup yang bisa langsung dipakai di <img>; null bila belum ada.
+     * Mengikuti pola User::avatarUrl (file privat di MinIO -> presigned URL).
+     */
+    public function photoUrl(): ?string
+    {
+        if (blank($this->photo_path)) {
+            return null;
+        }
+
+        return \Illuminate\Support\Facades\Storage::disk('s3')->temporaryUrl($this->photo_path, now()->addMinutes(30));
     }
 
     public function gapoktan(): BelongsTo
     {
         return $this->belongsTo(Gapoktan::class, 'context_id');
+    }
+
+    public function pinnedMessage(): BelongsTo
+    {
+        return $this->belongsTo(Message::class, 'pinned_message_id');
+    }
+
+    public function pinnedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'pinned_by_id');
     }
 
     public function isGroup(): bool
@@ -94,6 +147,30 @@ class Conversation extends Model
     public function otherParticipant(User $user): User
     {
         return $this->user_one_id === $user->id ? $this->userTwo : $this->userOne;
+    }
+
+    /**
+     * Jumlah pesan yang belum dibaca oleh $user pada percakapan ini.
+     * Privat memakai kolom read_at per pesan; grup memakai last_read_at
+     * pada pivot peserta. Pesan sistem (tanpa pengirim) tidak dihitung.
+     */
+    public function unreadCountFor(User $user): int
+    {
+        $query = $this->messages()->where('sender_id', '!=', $user->id);
+
+        if ($this->isGroup()) {
+            $lastReadAt = $this->participants()
+                ->where('users.id', $user->id)
+                ->first()?->pivot?->last_read_at;
+
+            if ($lastReadAt) {
+                $query->where('created_at', '>', $lastReadAt);
+            }
+        } else {
+            $query->whereNull('read_at');
+        }
+
+        return $query->count();
     }
 
     public function displayNameFor(User $user): string

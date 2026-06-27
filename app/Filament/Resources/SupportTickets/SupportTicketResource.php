@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\SupportTickets;
 
+use App\Events\SupportMessageSent;
 use App\Filament\Resources\SupportTickets\Pages\ListSupportTickets;
 use App\Models\AppNotification;
 use App\Models\SupportTicket;
@@ -113,6 +114,8 @@ class SupportTicketResource extends Resource
                             'status' => SupportTicket::STATUS_OPEN,
                             'last_message_at' => $message->created_at,
                         ])->save();
+
+                        broadcast(new SupportMessageSent($message->load('sender')));
 
                         AppNotification::record(
                             $record->user_id,

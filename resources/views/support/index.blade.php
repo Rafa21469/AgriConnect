@@ -17,7 +17,7 @@
                 </section>
 
                 <section class="mt-6 overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-xl shadow-emerald-900/10">
-                    <div id="cs-messages" class="flex h-[520px] flex-col gap-4 overflow-y-auto bg-gradient-to-b from-emerald-50/80 to-white p-5">
+                    <div id="cs-messages" data-ticket-id="{{ $ticket->id }}" data-current-user-id="{{ auth()->id() }}" class="flex h-[520px] flex-col gap-4 overflow-y-auto bg-gradient-to-b from-emerald-50/80 to-white p-5">
                         <div class="flex items-start gap-3" data-cs-intro>
                             <div class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-emerald-600 text-xs font-bold text-white">CS</div>
                             <div class="max-w-[80%] rounded-2xl rounded-tl-sm border border-emerald-100 bg-white px-4 py-3 text-sm leading-6 text-slate-700 shadow-sm shadow-emerald-900/5">
@@ -85,7 +85,16 @@
             let lastId = parseInt(form.dataset.lastId || '0', 10);
 
             function appendMessage(msg) {
+                // Dedup: pesan yang sama bisa tiba via WebSocket sekaligus via
+                // respons kirim/polling.
+                if (msg.id && messages.querySelector(`[data-cs-message-id="${msg.id}"]`)) {
+                    return;
+                }
+
                 const row = document.createElement('div');
+                if (msg.id) {
+                    row.dataset.csMessageId = msg.id;
+                }
                 row.className = msg.is_mine ? 'flex items-start justify-end gap-3' : 'flex items-start gap-3';
 
                 const bubble = document.createElement('div');
@@ -197,8 +206,28 @@
                 send(input.value);
             });
 
+            // ---- Realtime via WebSocket (Laravel Reverb + Echo) ----
+            // Polling tetap sebagai fallback (dan untuk menandai pesan terbaca),
+            // tetapi diperlambat saat WebSocket aktif.
+            const ticketId = messages.dataset.ticketId;
+            const currentUserId = parseInt(messages.dataset.currentUserId || '0', 10);
+
             messages.scrollTop = messages.scrollHeight;
-            setInterval(poll, 5000);
+
+            // app.js (berisi Echo) dimuat sebagai module yang ditunda, jadi
+            // window.Echo baru tersedia setelah event "load".
+            window.addEventListener('load', () => {
+                if (window.Echo && ticketId) {
+                    window.Echo.private(`support-ticket.${ticketId}`)
+                        .listen('.support.message', (msg) => {
+                            appendMessage({ ...msg, is_mine: msg.sender_id === currentUserId });
+                        });
+
+                    setInterval(poll, 15000);
+                } else {
+                    setInterval(poll, 5000);
+                }
+            });
         })();
     </script>
 </x-app-layout>

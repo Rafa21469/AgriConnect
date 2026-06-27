@@ -22,6 +22,7 @@
                                     $other = $isGroup ? null : $conversation->otherParticipant(auth()->user());
                                     $title = $isGroup ? $conversation->name : $other->name;
                                     $avatarUrl = $isGroup ? null : $other->avatarUrl();
+                                    $unread = $conversation->unread_count ?? 0;
                                 @endphp
                                 <li>
                                     <a href="{{ route('chat.show', $conversation) }}" class="flex items-center justify-between gap-4 px-6 py-4 transition hover:bg-emerald-50/60">
@@ -37,12 +38,16 @@
                                             @endif
                                             <div class="min-w-0">
                                                 <p class="font-bold text-slate-950">{{ $title }}</p>
-                                                <p class="mt-1 truncate text-sm text-slate-500">
+                                                <p class="mt-1 truncate text-sm {{ $unread > 0 ? 'font-semibold text-slate-900' : 'text-slate-500' }}">
                                                     {{ $conversation->latestMessage?->body ?? 'Belum ada pesan' }}
                                                 </p>
                                             </div>
                                         </div>
-                                        <span class="shrink-0 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
+                                        <div class="flex shrink-0 items-center gap-2">
+                                        @if ($unread > 0)
+                                            <span class="grid h-6 min-w-6 place-items-center rounded-full bg-emerald-600 px-1.5 text-xs font-bold text-white">{{ $unread > 99 ? '99+' : $unread }}</span>
+                                        @endif
+                                        <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
                                             @if ($isGroup)
                                                 Grup · {{ $conversation->participants_count }} anggota
                                             @else
@@ -58,6 +63,7 @@
                                                 @endswitch
                                             @endif
                                         </span>
+                                        </div>
                                     </a>
                                 </li>
                             @endforeach

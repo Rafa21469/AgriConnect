@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Events\MessageSent;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -147,8 +148,39 @@ class Gapoktan extends Model
             ->pluck('user_id')
             ->all();
 
-        $conversation->participants()->sync($approvedUserIds);
+        // Anggota yang diblokir admin tetap anggota gapoktan tapi tidak ditarik
+        // kembali ke grup chat.
+        $blockedUserIds = $conversation->blockedUserIds();
+        $participantIds = array_values(array_diff($approvedUserIds, $blockedUserIds));
+
+        $conversation->participants()->sync($participantIds);
+
+        // Ketua gapoktan selalu jadi admin grup (tanpa mereset admin lain yang
+        // diangkat ketua).
+        if ($this->ketua_id && in_array($this->ketua_id, $participantIds, true)) {
+            $conversation->participants()->updateExistingPivot($this->ketua_id, ['is_admin' => true]);
+        }
 
         return $conversation;
+    }
+
+    /**
+     * Kirim pesan sistem ke grup chat gapoktan (mis. saat ada anggota
+     * bergabung/keluar atau ketua berganti). Pesan sistem tidak punya
+     * pengirim manusia dan ditampilkan sebagai keterangan di tengah.
+     */
+    public function postSystemMessage(string $body): void
+    {
+        $conversation = $this->ensureGroupConversation();
+
+        $message = $conversation->messages()->create([
+            'sender_id' => null,
+            'type' => Message::TYPE_SYSTEM,
+            'body' => $body,
+        ]);
+
+        $conversation->forceFill(['last_message_at' => $message->created_at])->save();
+
+        broadcast(new MessageSent($message));
     }
 }
