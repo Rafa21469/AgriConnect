@@ -73,7 +73,7 @@
                     @empty
                         <div class="rounded-2xl border border-dashed border-amber-200 bg-amber-50/70 p-6 dark:border-zinc-700 dark:bg-amber-500/10">
                             <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
-                                <div class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white text-2xl shadow-sm dark:bg-zinc-900">🌾</div>
+                                <div class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white text-emerald-600 shadow-sm dark:bg-zinc-900 [&>svg]:h-7 [&>svg]:w-7"><x-app-icon name="wheat.svg" /></div>
                                 <div>
                                     <p class="font-bold text-slate-950 dark:text-zinc-50">Belum ada penjualan via gapoktan</p>
                                     <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">Hasil penjualan produk yang Anda terbitkan lewat gapoktan akan muncul di sini.</p>

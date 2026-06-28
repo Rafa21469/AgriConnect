@@ -48,7 +48,7 @@ class NotificationCreated implements ShouldBroadcastNow
             'title' => $notification->title,
             'body' => $notification->body,
             'url' => $notification->url,
-            'icon' => $notification->iconEmoji(),
+            'iconSvg' => $notification->iconSvg(),
             'created_at' => $notification->created_at->toIso8601String(),
         ];
     }

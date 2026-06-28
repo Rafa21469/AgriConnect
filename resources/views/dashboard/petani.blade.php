@@ -200,7 +200,7 @@
 
                 <section class="mt-5 rounded-2xl border border-emerald-100 bg-white p-5 shadow-md shadow-emerald-900/5 dark:border-zinc-800 dark:bg-zinc-900">
                     <div class="flex items-center gap-3">
-                        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-xl text-emerald-700 dark:bg-emerald-500/10">📈</span>
+                        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 [&>svg]:h-5 [&>svg]:w-5"><x-app-icon name="chart-column-big.svg" /></span>
                         <div>
                             <h2 class="text-xl font-bold text-slate-950 dark:text-zinc-50">Tren Harga Pasar</h2>
                             <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">Harga pasar median per kg (6 bulan terakhir) untuk kategori yang Anda jual, dari transaksi terbayar di platform.</p>
@@ -221,7 +221,7 @@
                 <section id="gapoktan" class="mt-5 rounded-2xl border border-amber-100 bg-white p-5 shadow-md shadow-amber-900/5 dark:border-zinc-800 dark:bg-zinc-900">
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div class="flex items-center gap-3">
-                            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-amber-50 text-xl text-amber-700 dark:bg-amber-500/10">🤝</span>
+                            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-amber-50 text-amber-700 dark:bg-amber-500/10 [&>svg]:h-5 [&>svg]:w-5"><x-app-icon name="users.svg" /></span>
                             <div>
                                 <h2 class="text-xl font-bold text-slate-950 dark:text-zinc-50">Penjualan via Gapoktan</h2>
                                 <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">Riwayat hasil penjualan produk Anda melalui gapoktan, setelah dipotong komisi.</p>
@@ -294,7 +294,7 @@
                     @empty
                         <div class="mt-5 rounded-2xl border border-dashed border-amber-200 bg-amber-50/70 p-6 dark:border-zinc-700 dark:bg-amber-500/10">
                             <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
-                                <div class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white text-2xl shadow-sm dark:bg-zinc-900">🌾</div>
+                                <div class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white text-emerald-600 shadow-sm dark:bg-zinc-900 [&>svg]:h-7 [&>svg]:w-7"><x-app-icon name="wheat.svg" /></div>
                                 <div>
                                     <p class="font-bold text-slate-950 dark:text-zinc-50">Belum ada penjualan via gapoktan</p>
                                     <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">
@@ -324,7 +324,7 @@
                                     @if ($order->product?->gambar)
                                         <img src="{{ $order->product->gambar_url }}" alt="{{ $order->product->nama_produk }}" class="h-full w-full object-cover">
                                     @else
-                                        <div class="grid h-full w-full place-items-center text-xl">📦</div>
+                                        <div class="grid h-full w-full place-items-center text-emerald-600 [&>svg]:h-6 [&>svg]:w-6"><x-app-icon name="package.svg" /></div>
                                     @endif
                                 </div>
                                 <div class="min-w-0 flex-1">
@@ -341,7 +341,7 @@
                         @empty
                             <div class="mt-5 rounded-2xl border border-dashed border-emerald-200 bg-emerald-50/70 p-6 dark:border-zinc-700 dark:bg-emerald-500/10">
                                 <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
-                                    <div class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white text-2xl shadow-sm dark:bg-zinc-900">📭</div>
+                                    <div class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white text-emerald-600 shadow-sm dark:bg-zinc-900 [&>svg]:h-7 [&>svg]:w-7"><x-app-icon name="package.svg" /></div>
                                     <div>
                                         <p class="font-bold text-slate-950 dark:text-zinc-50">Belum ada pesanan masuk</p>
                                         <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">
@@ -415,11 +415,11 @@
                         <h2 class="text-lg font-bold text-slate-950 dark:text-zinc-50">Tips Toko Agribisnis</h2>
                         <div class="mt-4 space-y-3">
                             <div class="flex gap-3 rounded-2xl bg-emerald-50 p-4 dark:bg-emerald-500/10">
-                                <span class="text-xl">📷</span>
+                                <span class="text-emerald-600 [&>svg]:h-6 [&>svg]:w-6"><x-app-icon name="camera.svg" /></span>
                                 <p class="text-sm text-slate-600 dark:text-zinc-400">Gunakan foto produk yang terang dan jelas agar lebih dipercaya pembeli.</p>
                             </div>
                             <div class="flex gap-3 rounded-2xl bg-emerald-50 p-4 dark:bg-emerald-500/10">
-                                <span class="text-xl">⚡</span>
+                                <span class="text-emerald-600 [&>svg]:h-6 [&>svg]:w-6"><x-app-icon name="send.svg" /></span>
                                 <p class="text-sm text-slate-600 dark:text-zinc-400">Respons pesanan lebih cepat untuk meningkatkan pengalaman customer.</p>
                             </div>
                         </div>
@@ -428,8 +428,8 @@
                     <div class="rounded-2xl border border-emerald-100 bg-white p-5 shadow-md shadow-emerald-900/5 dark:border-zinc-800 dark:bg-zinc-900">
                         <h2 class="text-lg font-bold text-slate-950 dark:text-zinc-50">Profil Petani</h2>
                         <div class="mt-4 flex items-center gap-4">
-                            <div class="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-emerald-600 text-2xl text-white shadow-lg shadow-emerald-600/25">
-                                🌾
+                            <div class="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-emerald-600 text-white shadow-lg shadow-emerald-600/25 [&>svg]:h-8 [&>svg]:w-8">
+                                <x-app-icon name="wheat.svg" />
                             </div>
                             <div class="min-w-0">
                                 <p class="truncate text-lg font-bold text-slate-950 dark:text-zinc-50">{{ auth()->user()->name }}</p>

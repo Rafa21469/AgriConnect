@@ -30,7 +30,7 @@
                                             @if ($avatarUrl)
                                                 <img src="{{ $avatarUrl }}" alt="Foto profil {{ $title }}" class="h-11 w-11 shrink-0 rounded-2xl object-cover">
                                             @elseif ($isGroup)
-                                                <div class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-emerald-100 text-lg">👥</div>
+                                                <div class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-emerald-100 text-emerald-700 [&>svg]:h-5 [&>svg]:w-5"><x-app-icon name="users.svg" /></div>
                                             @else
                                                 <div class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-emerald-600 text-sm font-bold text-white">
                                                     {{ strtoupper(mb_substr($title, 0, 1)) }}

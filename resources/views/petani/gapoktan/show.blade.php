@@ -38,13 +38,13 @@
                 </section>
 
                 <section class="mt-4 flex flex-wrap gap-2">
-                    <a href="{{ route('petani.gapoktan.chat', $gapoktan) }}" class="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-emerald-400 dark:hover:bg-zinc-800">💬 Grup Chat</a>
+                    <a href="{{ route('petani.gapoktan.chat', $gapoktan) }}" class="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-emerald-400 dark:hover:bg-zinc-800"><x-app-icon name="message-circle-more.svg" class="[&>svg]:h-4 [&>svg]:w-4" /> Grup Chat</a>
                     @if ($isPengurus)
-                        <a href="{{ route('petani.gapoktan.finance', $gapoktan) }}" class="inline-flex items-center gap-2 rounded-xl border border-amber-200 bg-white px-4 py-2 text-sm font-bold text-amber-700 transition hover:bg-amber-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-amber-400 dark:hover:bg-zinc-800">📊 Keuangan</a>
+                        <a href="{{ route('petani.gapoktan.finance', $gapoktan) }}" class="inline-flex items-center gap-2 rounded-xl border border-amber-200 bg-white px-4 py-2 text-sm font-bold text-amber-700 transition hover:bg-amber-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-amber-400 dark:hover:bg-zinc-800"><x-app-icon name="chart-column-big.svg" class="[&>svg]:h-4 [&>svg]:w-4" /> Keuangan</a>
                     @endif
                     @if ($isKetua)
                         <a href="{{ route('petani.gapoktan-products.index') }}" class="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-emerald-400 dark:hover:bg-zinc-800">
-                            📦 Approve Produk
+                            <x-app-icon name="package-check.svg" class="[&>svg]:h-4 [&>svg]:w-4" /> Approve Produk
                             @if (($produkPendingCount ?? 0) > 0)
                                 <span class="rounded-full bg-amber-500 px-2 py-0.5 text-xs font-bold text-white">{{ $produkPendingCount }}</span>
                             @endif
@@ -103,7 +103,7 @@
                                                 @if ($produk->gambar_url)
                                                     <img src="{{ $produk->gambar_url }}" alt="{{ $produk->nama_produk }}" class="h-full w-full object-cover">
                                                 @else
-                                                    <div class="grid h-full w-full place-items-center text-xl">🌾</div>
+                                                    <div class="grid h-full w-full place-items-center text-emerald-600 [&>svg]:h-6 [&>svg]:w-6"><x-app-icon name="wheat.svg" /></div>
                                                 @endif
                                             </div>
                                             <div class="min-w-0 flex-1">
@@ -126,7 +126,7 @@
                             <h2 class="text-lg font-bold text-slate-950">Grup Chat Gapoktan</h2>
                             <p class="mt-1 text-sm text-slate-500">Diskusi bersama seluruh anggota gapoktan.</p>
                             <a href="{{ route('petani.gapoktan.chat', $gapoktan) }}" class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500">
-                                💬 Buka Grup Chat
+                                <x-app-icon name="message-circle-more.svg" class="[&>svg]:h-[18px] [&>svg]:w-[18px]" /> Buka Grup Chat
                             </a>
                         </div>
 
@@ -135,7 +135,7 @@
                                 <h2 class="text-lg font-bold text-slate-950 dark:text-zinc-100">Keuangan Gapoktan</h2>
                                 <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">Kas komisi, riwayat transaksi, dan rekap pendapatan anggota.</p>
                                 <a href="{{ route('petani.gapoktan.finance', $gapoktan) }}" class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-amber-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-amber-500/20 transition hover:bg-amber-400">
-                                    📊 Buka Keuangan
+                                    <x-app-icon name="chart-column-big.svg" class="[&>svg]:h-[18px] [&>svg]:w-[18px]" /> Buka Keuangan
                                 </a>
                             </div>
                         @endif

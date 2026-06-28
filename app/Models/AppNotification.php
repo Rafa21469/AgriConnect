@@ -72,23 +72,36 @@ class AppNotification extends Model
         return $notification;
     }
 
-    public function iconEmoji(): string
+    /**
+     * Nama berkas ikon Lucide (di resources/icons) yang mewakili tipe notifikasi.
+     */
+    public function iconName(): string
     {
         return match ($this->type) {
-            self::TYPE_ORDER_PAID => '🛒',
-            self::TYPE_ORDER_SHIPPED => '🚚',
-            self::TYPE_ORDER_COMPLETED => '✅',
-            self::TYPE_GAPOKTAN_SALE => '🤝',
-            self::TYPE_SUPPORT_REPLY => '💬',
-            self::TYPE_PRODUCT_OUT_OF_STOCK => '📦',
-            self::TYPE_GAPOKTAN_JOIN_REQUEST => '🙋',
-            self::TYPE_GAPOKTAN_JOIN_APPROVED => '✅',
-            self::TYPE_GAPOKTAN_JOIN_REJECTED => '🚫',
-            self::TYPE_GAPOKTAN_MEMBER_ADDED => '➕',
-            self::TYPE_GAPOKTAN_ROLE_CHANGED => '🧑‍💼',
-            self::TYPE_GAPOKTAN_PRODUCT_APPROVED => '📦',
-            self::TYPE_GAPOKTAN_PRODUCT_REJECTED => '❌',
-            default => '🔔',
+            self::TYPE_ORDER_PAID => 'shopping-cart.svg',
+            self::TYPE_ORDER_SHIPPED => 'send.svg',
+            self::TYPE_ORDER_COMPLETED => 'package-check.svg',
+            self::TYPE_GAPOKTAN_SALE => 'users.svg',
+            self::TYPE_SUPPORT_REPLY => 'message-circle-more.svg',
+            self::TYPE_PRODUCT_OUT_OF_STOCK => 'package.svg',
+            self::TYPE_GAPOKTAN_JOIN_REQUEST => 'users.svg',
+            self::TYPE_GAPOKTAN_JOIN_APPROVED => 'package-check.svg',
+            self::TYPE_GAPOKTAN_JOIN_REJECTED => 'x.svg',
+            self::TYPE_GAPOKTAN_MEMBER_ADDED => 'plus.svg',
+            self::TYPE_GAPOKTAN_ROLE_CHANGED => 'users.svg',
+            self::TYPE_GAPOKTAN_PRODUCT_APPROVED => 'package-check.svg',
+            self::TYPE_GAPOKTAN_PRODUCT_REJECTED => 'x.svg',
+            default => 'bell.svg',
         };
+    }
+
+    /**
+     * Markup SVG inline ikon notifikasi, siap di-render dengan {!! !!}.
+     */
+    public function iconSvg(): string
+    {
+        $path = resource_path('icons/' . $this->iconName());
+
+        return is_file($path) ? file_get_contents($path) : '';
     }
 }

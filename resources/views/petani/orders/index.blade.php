@@ -48,7 +48,7 @@
                         class="mt-6 flex items-center justify-between gap-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-bold text-emerald-800"
                     >
                         {{ session('success') }}
-                        <button type="button" @click="show = false" class="rounded-lg px-2 py-1 text-emerald-700 transition hover:bg-emerald-100">✕</button>
+                        <button type="button" @click="show = false" class="rounded-lg px-2 py-1 text-emerald-700 transition hover:bg-emerald-100"><x-app-icon name="x.svg" class="[&>svg]:h-4 [&>svg]:w-4" /></button>
                     </div>
                 @endif
 
@@ -111,7 +111,7 @@
                                 @empty
                                     <tr>
                                         <td colspan="5" class="px-5 py-14 text-center">
-                                            <div class="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-emerald-50 text-3xl">📦</div>
+                                            <div class="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-emerald-50 text-emerald-600 [&>svg]:h-8 [&>svg]:w-8"><x-app-icon name="package.svg" /></div>
                                             <p class="mt-4 font-bold text-slate-950">Belum ada pesanan</p>
                                             <p class="mt-1 text-sm text-slate-500">Pesanan yang sudah dibayar pembeli akan muncul di sini.</p>
                                         </td>
@@ -131,7 +131,7 @@
                      @click.self="open = false"
                      class="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" style="display: none;">
                     <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl">
-                        <div class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-emerald-50 text-3xl">📤</div>
+                        <div class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-emerald-50 text-emerald-600 [&>svg]:h-7 [&>svg]:w-7"><x-app-icon name="send.svg" /></div>
                         <h3 class="mt-4 text-center text-lg font-bold text-slate-950">Ekspor Data Penjualan</h3>
                         <p class="mt-2 text-center text-sm text-slate-500">Apakah Anda ingin mengekspor data ke <span class="font-bold text-emerald-700" x-text="label"></span>?</p>
                         <div class="mt-6 flex gap-3">

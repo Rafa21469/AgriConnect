@@ -515,7 +515,12 @@
                 display: grid;
                 place-items: center;
                 height: 100%;
-                font-size: 40px;
+                color: var(--green-700, #15803d);
+            }
+
+            .product-media .placeholder svg {
+                width: 44px;
+                height: 44px;
             }
 
             .product-channel {
@@ -592,6 +597,11 @@
                 font-weight: 800;
             }
 
+            .ai-tag svg {
+                width: 16px;
+                height: 16px;
+            }
+
             .ai-band h2 {
                 margin: 18px 0 0;
                 font-size: clamp(26px, 3.4vw, 38px);
@@ -622,7 +632,7 @@
             }
 
             .ai-points li::before {
-                content: "✓";
+                content: "";
                 display: grid;
                 place-items: center;
                 width: 24px;
@@ -630,9 +640,11 @@
                 flex-shrink: 0;
                 border-radius: 7px;
                 background: var(--amber-500);
-                color: var(--green-950);
-                font-size: 14px;
-                font-weight: 900;
+                /* Lucide "check" icon */
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23052e1d' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+                background-repeat: no-repeat;
+                background-position: center;
+                background-size: 15px 15px;
             }
 
             .ai-chat {
@@ -953,7 +965,7 @@
                                         @if ($product->gambar)
                                             <img src="{{ $product->gambar_url }}" alt="{{ $product->nama_produk }}" loading="lazy">
                                         @else
-                                            <div class="placeholder">🌾</div>
+                                            <div class="placeholder"><x-app-icon name="wheat.svg" /></div>
                                         @endif
                                         <span class="product-channel">{{ $product->salesChannelLabel() }}</span>
                                     </div>
@@ -968,13 +980,13 @@
                                 </article>
                             @empty
                                 @foreach ([
-                                    ['emoji' => '🍅', 'nama' => 'Tomat Segar', 'channel' => 'Jual Mandiri', 'harga' => 12000, 'stok' => 80],
-                                    ['emoji' => '🌾', 'nama' => 'Beras Premium', 'channel' => 'Melalui Gapoktan', 'harga' => 14500, 'stok' => 120],
-                                    ['emoji' => '🥬', 'nama' => 'Sayur Organik', 'channel' => 'Jual Mandiri', 'harga' => 9000, 'stok' => 60],
+                                    ['icon' => 'apple.svg', 'nama' => 'Tomat Segar', 'channel' => 'Jual Mandiri', 'harga' => 12000, 'stok' => 80],
+                                    ['icon' => 'wheat.svg', 'nama' => 'Beras Premium', 'channel' => 'Melalui Gapoktan', 'harga' => 14500, 'stok' => 120],
+                                    ['icon' => 'leafy-green.svg', 'nama' => 'Sayur Organik', 'channel' => 'Jual Mandiri', 'harga' => 9000, 'stok' => 60],
                                 ] as $sample)
                                     <article class="product-card">
                                         <div class="product-media">
-                                            <div class="placeholder">{{ $sample['emoji'] }}</div>
+                                            <div class="placeholder"><x-app-icon :name="$sample['icon']" /></div>
                                             <span class="product-channel">{{ $sample['channel'] }}</span>
                                         </div>
                                         <div class="product-body">
@@ -1036,7 +1048,7 @@
                     <div class="container">
                         <div class="ai-band">
                             <div>
-                                <span class="ai-tag">✨ Agrivo AI</span>
+                                <span class="ai-tag"><x-app-icon name="bot.svg" /> Agrivo AI</span>
                                 <h2>Asisten AI yang paham data kebunmu.</h2>
                                 <p>
                                     Agrivo AI membaca data produk, stok, dan penjualanmu langsung dari platform, lalu menjawab dalam Bahasa Indonesia. Tanya apa saja, dari stok menipis sampai ringkasan penjualan bulan ini.

@@ -27,7 +27,7 @@
                     <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 3500)" x-show="show" x-transition.opacity.duration.300ms
                          class="mt-6 flex items-center justify-between gap-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-bold text-emerald-800">
                         {{ session('success') }}
-                        <button type="button" @click="show = false" class="rounded-lg px-2 py-1 text-emerald-700 transition hover:bg-emerald-100">✕</button>
+                        <button type="button" @click="show = false" class="rounded-lg px-2 py-1 text-emerald-700 transition hover:bg-emerald-100"><x-app-icon name="x.svg" class="[&>svg]:h-4 [&>svg]:w-4" /></button>
                     </div>
                 @endif
 
@@ -80,7 +80,7 @@
                                 <div class="mt-4">
                                     <button type="button" @click="open = !open"
                                             class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500">
-                                        🚚 <span x-text="open ? 'Tutup' : 'Tugaskan Kurir / Ekspedisi'"></span>
+                                        <x-app-icon name="send.svg" class="[&>svg]:h-[18px] [&>svg]:w-[18px]" /> <span x-text="open ? 'Tutup' : 'Tugaskan Kurir / Ekspedisi'"></span>
                                     </button>
 
                                     <form method="POST" action="{{ route('petani.gapoktan-orders.assign', $order) }}" x-show="open" x-cloak x-transition class="mt-4 rounded-xl border border-emerald-100 bg-slate-50/60 p-4 dark:border-zinc-800 dark:bg-zinc-900">
@@ -139,7 +139,7 @@
                         </div>
                     @empty
                         <div class="rounded-2xl border border-emerald-100 bg-white px-5 py-14 text-center shadow-md dark:border-zinc-800 dark:bg-zinc-900">
-                            <div class="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-emerald-50 text-3xl">🚚</div>
+                            <div class="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-emerald-50 text-emerald-600 [&>svg]:h-8 [&>svg]:w-8"><x-app-icon name="send.svg" /></div>
                             <p class="mt-4 font-bold text-slate-950 dark:text-zinc-50">Belum ada pesanan gapoktan</p>
                             <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">Pesanan produk yang dijual lewat gapoktan yang Anda kelola akan muncul di sini. Hanya pengurus (ketua/sekretaris/bendahara) yang dapat menugaskan kurir.</p>
                         </div>

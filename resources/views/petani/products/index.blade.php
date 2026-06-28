@@ -37,7 +37,7 @@
                 >
                     {{ session('success') }}
                     <button type="button" @click="show = false" class="rounded-lg px-2 py-1 text-emerald-700 transition hover:bg-emerald-100 dark:text-emerald-400 dark:hover:bg-emerald-100">
-                        ✕
+                        <x-app-icon name="x.svg" class="[&>svg]:h-4 [&>svg]:w-4" />
                     </button>
                 </div>
             @endif
@@ -63,7 +63,7 @@
                                             @if ($product->gambar)
                                                 <x-image-preview :src="$product->gambar_url" :alt="$product->nama_produk" class="h-14 w-14 rounded-xl" />
                                             @else
-                                                <div class="grid h-14 w-14 place-items-center rounded-xl bg-emerald-50 text-2xl dark:bg-emerald-500/10">🥬</div>
+                                                <div class="grid h-14 w-14 place-items-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 [&>svg]:h-7 [&>svg]:w-7"><x-app-icon name="leafy-green.svg" /></div>
                                             @endif
                                             <div class="min-w-0">
                                                 <p class="truncate font-bold text-slate-950 dark:text-zinc-50">{{ $product->nama_produk }}</p>
@@ -102,7 +102,7 @@
                             @empty
                                 <tr>
                                     <td colspan="6" class="px-5 py-14 text-center">
-                                        <div class="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-emerald-50 text-3xl dark:bg-emerald-500/10">🌱</div>
+                                        <div class="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 [&>svg]:h-8 [&>svg]:w-8"><x-app-icon name="leafy-green.svg" /></div>
                                         <p class="mt-4 font-bold text-slate-950 dark:text-zinc-50">Belum ada produk</p>
                                         <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">Tambahkan produk panen pertama Anda untuk mulai berjualan.</p>
                                     </td>

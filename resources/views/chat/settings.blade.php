@@ -28,7 +28,7 @@
                         @if ($photoUrl)
                             <img src="{{ $photoUrl }}" alt="Foto grup" class="h-24 w-24 rounded-3xl object-cover">
                         @else
-                            <div class="grid h-24 w-24 place-items-center rounded-3xl bg-emerald-100 text-3xl">👥</div>
+                            <div class="grid h-24 w-24 place-items-center rounded-3xl bg-emerald-100 text-emerald-700 [&>svg]:h-10 [&>svg]:w-10"><x-app-icon name="users.svg" /></div>
                         @endif
                     </div>
                     <div class="min-w-0 flex-1 text-center sm:text-left">
@@ -152,7 +152,7 @@
                         <ul class="space-y-3">
                             @foreach ($docs as $message)
                                 <li class="flex items-center gap-3 rounded-xl border border-emerald-100 p-3">
-                                    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-emerald-50 text-lg">📄</span>
+                                    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-600 [&>svg]:h-5 [&>svg]:w-5"><x-app-icon name="file-text.svg" /></span>
                                     <div class="min-w-0 flex-1">
                                         <a href="{{ $message->attachmentUrl() }}" target="_blank" rel="noopener" class="block truncate text-sm font-semibold text-slate-800 hover:underline">{{ $message->attachmentName() }}</a>
                                         <p class="text-xs text-slate-400">oleh {{ $message->sender?->name ?? 'Anggota' }} · {{ $message->created_at?->diffForHumans() }}</p>

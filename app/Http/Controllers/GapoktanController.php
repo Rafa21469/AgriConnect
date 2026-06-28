@@ -253,7 +253,7 @@ class GapoktanController extends Controller
         $gapoktan->ensureGroupConversation();
 
         if ($member->wasRecentlyCreated) {
-            $gapoktan->postSystemMessage('🌱 ' . $user->name . ' ditambahkan sebagai anggota gapoktan.');
+            $gapoktan->postSystemMessage($user->name . ' ditambahkan sebagai anggota gapoktan.');
         }
 
         return back()->with('success', 'Anggota gapoktan berhasil ditambahkan.');
@@ -326,7 +326,7 @@ class GapoktanController extends Controller
         );
 
         $gapoktan->ensureGroupConversation();
-        $gapoktan->postSystemMessage('🌱 ' . ($member->user?->name ?? 'Anggota baru') . ' bergabung sebagai anggota gapoktan.');
+        $gapoktan->postSystemMessage(($member->user?->name ?? 'Anggota baru') . ' bergabung sebagai anggota gapoktan.');
 
         return back()->with('success', 'Permintaan bergabung disetujui.');
     }
@@ -378,10 +378,10 @@ class GapoktanController extends Controller
         });
 
         $gapoktan->ensureGroupConversation();
-        $gapoktan->postSystemMessage('👋 ' . $leaverName . ' keluar dari gapoktan.');
+        $gapoktan->postSystemMessage($leaverName . ' keluar dari gapoktan.');
 
         if ($result['was_ketua'] && $result['new_ketua_name']) {
-            $gapoktan->postSystemMessage('👑 ' . $result['new_ketua_name'] . ' kini menjadi ketua gapoktan.');
+            $gapoktan->postSystemMessage($result['new_ketua_name'] . ' kini menjadi ketua gapoktan.');
         }
 
         $message = 'Anda berhasil keluar dari Gapoktan.';
@@ -443,7 +443,7 @@ class GapoktanController extends Controller
             );
         }
 
-        $gapoktan->postSystemMessage('📋 ' . ($member->user?->name ?? 'Anggota') . ' ditetapkan sebagai ' . ucfirst($role) . ' gapoktan.');
+        $gapoktan->postSystemMessage(($member->user?->name ?? 'Anggota') . ' ditetapkan sebagai ' . ucfirst($role) . ' gapoktan.');
 
         return back()->with('success', 'Jabatan ' . ($member->user?->name ?? 'anggota') . ' diperbarui menjadi ' . ucfirst($role) . '.');
     }
@@ -490,7 +490,7 @@ class GapoktanController extends Controller
             route('petani.gapoktan.show', $gapoktan),
         );
 
-        $gapoktan->postSystemMessage('👑 ' . ($newKetua->user?->name ?? 'Anggota') . ' kini menjadi ketua gapoktan.');
+        $gapoktan->postSystemMessage(($newKetua->user?->name ?? 'Anggota') . ' kini menjadi ketua gapoktan.');
 
         return back()->with('success', 'Kepemimpinan dialihkan kepada ' . ($newKetua->user?->name ?? 'anggota terpilih') . '.');
     }

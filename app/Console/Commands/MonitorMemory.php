@@ -38,9 +38,9 @@ class MonitorMemory extends Command
                 'limit' => $memoryLimit,
                 'percent' => $usagePercent,
             ]);
-            $this->warn("⚠️  Memory usage is at {$usagePercent}% - consider investigating!");
+            $this->warn("[WARNING] Memory usage is at {$usagePercent}% - consider investigating!");
         } else {
-            $this->line("✓ Memory usage is healthy");
+            $this->info("[OK] Memory usage is healthy");
         }
 
         return self::SUCCESS;

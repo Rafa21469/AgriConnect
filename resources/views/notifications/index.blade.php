@@ -19,7 +19,7 @@
                                 @foreach ($notifications as $notification)
                                     <li>
                                         <a href="{{ $notification->url ?? '#' }}" class="flex items-center gap-4 px-6 py-4 transition hover:bg-emerald-50/60">
-                                            <div class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-lg">{{ $notification->iconEmoji() }}</div>
+                                            <div class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-emerald-600 [&>svg]:h-5 [&>svg]:w-5">{!! $notification->iconSvg() !!}</div>
                                             <div class="min-w-0 flex-1">
                                                 <p class="font-bold text-slate-950">{{ $notification->title }}</p>
                                                 <p class="mt-1 text-sm text-slate-500">{{ $notification->body }}</p>
@@ -52,7 +52,7 @@
                                             <div class="min-w-0 flex-1">
                                                 <p class="font-bold text-slate-950">{{ $message->sender->name }}</p>
                                                 <p class="mt-1 truncate text-sm text-slate-500">
-                                                    {{ $message->body ?: ($message->attachment_path ? '📷 Mengirim foto' : '') }}
+                                                    {{ $message->body ?: ($message->attachment_path ? 'Mengirim foto' : '') }}
                                                 </p>
                                             </div>
                                             <span class="shrink-0 text-xs font-semibold text-slate-400">{{ $message->created_at->diffForHumans() }}</span>

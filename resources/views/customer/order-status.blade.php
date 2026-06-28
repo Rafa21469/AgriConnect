@@ -112,7 +112,7 @@
                             </button>
                         </form>
 
-                        <form method="POST" action="{{ route('customer.orders.cancel', $order) }}" class="mt-3" onsubmit="return confirm('Batalkan pesanan ini? Stok produk akan dikembalikan dan pesanan tidak bisa dilanjutkan.');">
+                        <form method="POST" action="{{ route('customer.orders.cancel', $order) }}" class="mt-3" data-confirm="Stok produk akan dikembalikan dan pesanan tidak bisa dilanjutkan." data-confirm-title="Batalkan pesanan ini?" data-confirm-ok="Ya, batalkan">
                             @csrf
                             <button type="submit" class="flex w-full items-center justify-center rounded-xl border border-red-200 px-5 py-3 text-sm font-bold text-red-600 transition hover:bg-red-50">
                                 Batalkan Pesanan

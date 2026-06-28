@@ -33,8 +33,8 @@
             @foreach ($activity as $item)
                 <li>
                     <a href="{{ $item['url'] ?? '#' }}" class="flex items-start gap-3 px-4 py-3 transition hover:bg-emerald-50/60">
-                        <div class="grid h-9 w-9 shrink-0 place-items-center rounded-xl {{ $item['type'] === 'chat' ? 'bg-emerald-600 text-xs font-bold text-white' : 'bg-emerald-50 text-base' }}">
-                            {{ $item['icon'] }}
+                        <div class="grid h-9 w-9 shrink-0 place-items-center rounded-xl {{ $item['type'] === 'chat' ? 'bg-emerald-600 text-xs font-bold text-white' : 'bg-emerald-50 text-emerald-600 [&>svg]:h-[18px] [&>svg]:w-[18px]' }}">
+                            @if ($item['type'] === 'chat'){{ $item['icon'] }}@else{!! $item['iconSvg'] !!}@endif
                         </div>
                         <div class="min-w-0 flex-1">
                             <p class="truncate text-sm font-bold text-slate-950">{{ $item['title'] }}</p>
@@ -78,7 +78,7 @@
             const li = document.createElement('li');
             li.innerHTML = `
                 <a href="${notification.url ?? '#'}" class="flex items-start gap-3 px-4 py-3 transition hover:bg-emerald-50/60">
-                    <div class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-50 text-base"></div>
+                    <div class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-600 [&>svg]:h-[18px] [&>svg]:w-[18px]"></div>
                     <div class="min-w-0 flex-1">
                         <p class="truncate text-sm font-bold text-slate-950"></p>
                         <p class="mt-0.5 truncate text-xs text-slate-500"></p>
@@ -86,7 +86,7 @@
                     <span class="shrink-0 text-xs text-slate-400">baru</span>
                 </a>
             `;
-            li.querySelector('.rounded-xl').textContent = notification.icon ?? '🔔';
+            li.querySelector('.rounded-xl').innerHTML = notification.iconSvg ?? '';
             li.querySelector('.font-bold').textContent = notification.title ?? '';
             li.querySelector('.text-slate-500').textContent = notification.body ?? '';
             list.prepend(li);

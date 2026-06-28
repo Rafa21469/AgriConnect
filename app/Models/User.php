@@ -187,10 +187,11 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
         $messages = $this->recentUnreadMessages($limit)->map(fn (Message $message) => [
             'type' => 'chat',
             'title' => $message->sender->name,
-            'body' => $message->body ?: ($message->attachment_path ? '📷 Mengirim foto' : ''),
+            'body' => $message->body ?: ($message->attachment_path ? 'Mengirim foto' : ''),
             'url' => route('chat.show', $message->conversation),
             'time' => $message->created_at,
             'icon' => strtoupper(substr($message->sender->name, 0, 1)),
+            'iconSvg' => null,
             'unread' => true,
         ]);
 
@@ -201,7 +202,8 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
             // Route through "read" so clicking marks it read, then redirects to the target.
             'url' => route('notifications.read', $notification),
             'time' => $notification->created_at,
-            'icon' => $notification->iconEmoji(),
+            'icon' => null,
+            'iconSvg' => $notification->iconSvg(),
             'unread' => $notification->read_at === null,
         ]);
 

@@ -36,7 +36,7 @@
             class="export-modal-overlay"
         >
             <div class="export-modal-card" x-transition>
-                <div class="export-modal-icon">📤</div>
+                <div class="export-modal-icon"><x-app-icon name="send.svg" /></div>
                 <h3 class="export-modal-title">Ekspor Laporan Pendapatan Admin</h3>
                 <p class="export-modal-text">
                     Apakah Anda ingin mengekspor data ke
@@ -85,9 +85,14 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.75rem;
+            color: #059669;
             border-radius: 1rem;
             background: #ecfdf5;
+        }
+
+        .export-modal-icon svg {
+            width: 1.75rem;
+            height: 1.75rem;
         }
 
         .export-modal-title {

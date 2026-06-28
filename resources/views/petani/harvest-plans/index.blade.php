@@ -28,7 +28,7 @@
                 >
                     {{ session('success') }}
                     <button type="button" @click="show = false" class="rounded-lg px-2 py-1 text-emerald-700 transition hover:bg-emerald-100 dark:text-emerald-400 dark:hover:bg-emerald-100">
-                        ✕
+                        <x-app-icon name="x.svg" class="[&>svg]:h-4 [&>svg]:w-4" />
                     </button>
                 </div>
             @endif
@@ -54,7 +54,7 @@
                                             @if ($harvestPlan->foto)
                                                 <x-image-preview :src="$harvestPlan->foto_url" :alt="$harvestPlan->komoditas" class="h-14 w-14 rounded-xl" />
                                             @else
-                                                <div class="grid h-14 w-14 place-items-center rounded-xl bg-emerald-50 text-2xl dark:bg-emerald-500/10">🌾</div>
+                                                <div class="grid h-14 w-14 place-items-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 [&>svg]:h-7 [&>svg]:w-7"><x-app-icon name="wheat.svg" /></div>
                                             @endif
                                             <div class="min-w-0">
                                                 <p class="truncate font-bold text-slate-950 dark:text-zinc-50">{{ $harvestPlan->komoditas }}</p>
@@ -99,7 +99,7 @@
                             @empty
                                 <tr>
                                     <td colspan="6" class="px-5 py-14 text-center">
-                                        <div class="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-emerald-50 text-3xl dark:bg-emerald-500/10">🌾</div>
+                                        <div class="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 [&>svg]:h-8 [&>svg]:w-8"><x-app-icon name="wheat.svg" /></div>
                                         <p class="mt-4 font-bold text-slate-950 dark:text-zinc-50">Belum ada rencana panen</p>
                                         <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">Tambahkan rencana panen pertama Anda agar bisa dipasarkan lebih awal.</p>
                                     </td>
@@ -121,7 +121,7 @@
                  class="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" style="display: none;">
                 <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl dark:bg-zinc-900"
                      x-show="markOpen" x-transition>
-                    <div class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-emerald-50 text-2xl dark:bg-emerald-500/10">🌾</div>
+                    <div class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 [&>svg]:h-7 [&>svg]:w-7"><x-app-icon name="wheat.svg" /></div>
                     <h3 class="mt-4 text-center text-lg font-bold text-slate-950 dark:text-zinc-50">Tandai Hasil Panen</h3>
                     <p class="mt-1 text-center text-sm text-slate-500 dark:text-zinc-400">Masukkan volume panen yang benar-benar diperoleh.</p>
 

@@ -368,7 +368,7 @@ class ConversationController extends Controller
         }
 
         $gapoktan->ensureGroupConversation();
-        $gapoktan->postSystemMessage('🌱 ' . $user->name . ' ditambahkan ke grup oleh ' . $actor->name . '.');
+        $gapoktan->postSystemMessage($user->name . ' ditambahkan ke grup oleh ' . $actor->name . '.');
 
         AppNotification::record(
             $user->id,
@@ -485,7 +485,7 @@ class ConversationController extends Controller
 
         return [
             'id' => $message->id,
-            'body' => trim((string) $message->body) !== '' ? $message->body : '📷 Foto',
+            'body' => trim((string) $message->body) !== '' ? $message->body : 'Foto',
             'sender_name' => $message->sender?->name,
             'pinned_by_name' => $conversation->pinnedBy?->name,
         ];
@@ -552,13 +552,15 @@ class ConversationController extends Controller
             return;
         }
 
-        $preview = trim((string) $message->body) !== '' ? $message->body : '📷 Foto';
+        $preview = trim((string) $message->body) !== '' ? $message->body : 'Foto';
+
+        $chatIcon = resource_path('icons/message-circle-more.svg');
 
         broadcast(new ChatBellNotification($recipientIds, [
             'title' => $conversation->isGroup() ? $conversation->name : $sender->name,
             'body' => $conversation->isGroup() ? $sender->name.': '.$preview : $preview,
             'url' => route('chat.show', $conversation),
-            'icon' => '💬',
+            'iconSvg' => is_file($chatIcon) ? file_get_contents($chatIcon) : '',
         ]));
     }
 

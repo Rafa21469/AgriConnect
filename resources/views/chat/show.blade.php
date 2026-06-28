@@ -14,10 +14,10 @@
                                     @if ($groupPhotoUrl)
                                         <img src="{{ $groupPhotoUrl }}" alt="Foto grup {{ $conversation->name }}" class="h-10 w-10 shrink-0 rounded-2xl object-cover">
                                     @else
-                                        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-emerald-100 text-lg">👥</span>
+                                        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-emerald-100 text-emerald-700 [&>svg]:h-5 [&>svg]:w-5"><x-app-icon name="users.svg" /></span>
                                     @endif
                                     <h1 class="text-2xl font-bold text-slate-900 group-hover:text-emerald-600 dark:text-slate-900">{{ $conversation->name }}</h1>
-                                    <span class="text-slate-400 group-hover:text-emerald-600">⚙️</span>
+                                    <span class="text-slate-400 group-hover:text-emerald-600 [&>svg]:h-5 [&>svg]:w-5"><x-app-icon name="settings.svg" /></span>
                                 </a>
                                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-500">
                                     {{ $conversation->participants->count() }} anggota · <a href="{{ route('chat.settings', $conversation) }}" class="font-semibold text-emerald-600 hover:underline">Pengaturan grup</a>
@@ -43,7 +43,7 @@
                                             <h3 class="text-lg font-bold text-slate-950">Tambah anggota</h3>
                                             <p class="mt-1 text-sm text-slate-500">Petani di wilayah gapoktan yang belum tergabung.</p>
                                         </div>
-                                        <button type="button" @click="addOpen = false" class="text-slate-400 hover:text-slate-700">✕</button>
+                                        <button type="button" @click="addOpen = false" class="text-slate-400 hover:text-slate-700 [&>svg]:h-5 [&>svg]:w-5"><x-app-icon name="x.svg" /></button>
                                     </div>
                                     <div class="mt-4 min-h-0 flex-1 overflow-y-auto">
                                         @forelse ($addableUsers as $candidate)
@@ -91,7 +91,7 @@
                     </div>
 
                     <div id="pinned-banner" data-unpin-url="{{ route('chat.unpin', $conversation) }}" class="{{ $pinnedMessage ? 'flex' : 'hidden' }} items-start gap-3 border-b border-amber-100 bg-amber-50 px-4 py-3">
-                        <span class="mt-0.5 text-base">📌</span>
+                        <span class="mt-0.5 [&>svg]:h-4 [&>svg]:w-4"><x-app-icon name="bookmark.svg" /></span>
                         <button type="button" id="pinned-jump" class="min-w-0 flex-1 text-left">
                             <p class="text-xs font-bold uppercase tracking-wide text-amber-700">Pengumuman disematkan</p>
                             <p id="pinned-body" class="mt-0.5 truncate text-sm font-semibold text-slate-800">{{ $pinnedMessage['body'] ?? '' }}</p>
@@ -176,7 +176,7 @@
                                                 </a>
                                             @else
                                                 <a href="{{ $message->attachmentUrl() }}" target="_blank" rel="noopener" class="message-attachment-link mb-2 flex items-center gap-2 rounded-lg border {{ $isMine ? 'border-white/30 bg-white/10' : 'border-emerald-100 bg-emerald-50' }} px-3 py-2">
-                                                    <span class="text-lg">📄</span>
+                                                    <span class="[&>svg]:h-5 [&>svg]:w-5"><x-app-icon name="file-text.svg" /></span>
                                                     <span class="truncate text-sm font-semibold">{{ $message->attachmentName() }}</span>
                                                 </a>
                                             @endif
@@ -382,7 +382,7 @@
                 } else {
                     attachmentPreviewImg.src = '';
                     attachmentPreviewImg.classList.add('hidden');
-                    if (previewLabel) previewLabel.textContent = '📄 ' + file.name;
+                    if (previewLabel) previewLabel.textContent = file.name;
                 }
 
                 attachmentPreview.classList.remove('hidden');
@@ -461,8 +461,8 @@
                     } else {
                         link.className = `message-attachment-link mb-2 flex items-center gap-2 rounded-lg border px-3 py-2 ${message.is_mine ? 'border-white/30 bg-white/10' : 'border-emerald-100 bg-emerald-50'}`;
                         const icon = document.createElement('span');
-                        icon.className = 'text-lg';
-                        icon.textContent = '📄';
+                        icon.className = 'inline-flex [&>svg]:h-5 [&>svg]:w-5';
+                        icon.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text-icon lucide-file-text"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>';
                         const name = document.createElement('span');
                         name.className = 'truncate text-sm font-semibold';
                         name.textContent = message.attachment_name || 'Dokumen';

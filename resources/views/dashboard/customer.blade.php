@@ -139,7 +139,7 @@
                                     @if ($order->product?->gambar)
                                         <img src="{{ $order->product->gambar_url }}" alt="{{ $order->product->nama_produk }}" class="h-full w-full object-cover">
                                     @else
-                                        <div class="grid h-full w-full place-items-center text-xl">🛍️</div>
+                                        <div class="grid h-full w-full place-items-center text-emerald-600 [&>svg]:h-6 [&>svg]:w-6"><x-app-icon name="shopping-cart.svg" /></div>
                                     @endif
                                 </div>
                                 <div class="min-w-0 flex-1">
@@ -165,7 +165,7 @@
                         @empty
                             <div class="mt-4 rounded-2xl border border-dashed border-emerald-200 bg-emerald-50/70 p-5 dark:border-zinc-700 dark:bg-emerald-500/10">
                                 <div class="flex gap-4">
-                                    <div class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white text-xl shadow-sm dark:bg-zinc-900">🛍️</div>
+                                    <div class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white text-emerald-600 shadow-sm dark:bg-zinc-900 [&>svg]:h-5 [&>svg]:w-5"><x-app-icon name="shopping-cart.svg" /></div>
                                     <div>
                                         <p class="font-bold text-slate-950 dark:text-zinc-50">Belum ada transaksi</p>
                                         <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">Riwayat pembelian dan status pesanan akan tampil di sini.</p>

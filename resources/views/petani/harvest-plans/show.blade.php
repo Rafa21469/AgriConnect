@@ -19,7 +19,7 @@
                     @if ($harvestPlan->foto)
                         <x-image-preview :src="$harvestPlan->foto_url" :alt="$harvestPlan->komoditas" class="h-80 w-full" />
                     @else
-                        <div class="grid h-80 w-full place-items-center bg-emerald-50 text-6xl dark:bg-emerald-500/10">🌾</div>
+                        <div class="grid h-80 w-full place-items-center bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 [&>svg]:h-20 [&>svg]:w-20"><x-app-icon name="wheat.svg" /></div>
                     @endif
                 </div>
 
