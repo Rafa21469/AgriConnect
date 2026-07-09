@@ -4,6 +4,8 @@
     $selectedSalesChannel = old('sales_channel', $product->sales_channel ?? \App\Models\Product::SALES_CHANNEL_MANDIRI);
     $selectedGapoktanId = old('gapoktan_id', $product->gapoktan_id ?? '');
     $selectedKategori = old('kategori', $product->kategori ?? '');
+    $komisiPersen = \App\Models\PlatformSetting::gapoktanKomisiPersen();
+    $komisiPersenLabel = rtrim(rtrim(number_format($komisiPersen, 2, ',', '.'), '0'), ',');
 @endphp
 
 <div class="grid gap-5 md:grid-cols-2">
@@ -160,6 +162,25 @@
         @error('gapoktan_id')
             <p class="mt-2 text-sm font-semibold text-red-600">{{ $message }}</p>
         @enderror
+
+        <div
+            id="gapoktan-komisi-notice"
+            class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-300/40 dark:bg-amber-950/30 {{ $selectedSalesChannel === \App\Models\Product::SALES_CHANNEL_GAPOKTAN ? '' : 'hidden' }}"
+        >
+            <div class="flex items-start gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="mt-0.5 h-5 w-5 flex-none text-amber-600 dark:text-amber-400"><path fill-rule="evenodd" d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-7-4a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM9 9a.75.75 0 0 0 0 1.5h.253a.25.25 0 0 1 .244.304l-.459 2.066A1.75 1.75 0 0 0 10.747 15H11a.75.75 0 0 0 0-1.5h-.253a.25.25 0 0 1-.244-.304l.459-2.066A1.75 1.75 0 0 0 9.253 9H9Z" clip-rule="evenodd" /></svg>
+                <div class="text-sm text-amber-800 dark:text-amber-200">
+                    <p class="font-bold">Komisi Gapoktan {{ $komisiPersenLabel }}%</p>
+                    <p class="mt-1">
+                        Dengan menyerahkan produk ke Gapoktan, Anda menyetujui potongan komisi sebesar
+                        <span class="font-semibold">{{ $komisiPersenLabel }}%</span> dari subtotal produk pada setiap penjualan yang berhasil.
+                        Komisi hanya dipotong setelah pesanan dibayar, tidak dikenakan pada ongkos kirim, dan
+                        dibatalkan jika pesanan di-refund. Contoh: dari penjualan Rp100.000 Anda menerima
+                        <span class="font-semibold">Rp{{ number_format(100000 - (100000 * $komisiPersen / 100), 0, ',', '.') }}</span>.
+                    </p>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="md:col-span-2">
@@ -219,6 +240,25 @@
         {{ $submitLabel }}
     </button>
 </div>
+
+<script>
+    (function () {
+        const channel = document.getElementById('sales_channel');
+        const notice = document.getElementById('gapoktan-komisi-notice');
+        if (! channel || ! notice) {
+            return;
+        }
+
+        const gapoktanValue = @json(\App\Models\Product::SALES_CHANNEL_GAPOKTAN);
+
+        function syncNotice() {
+            notice.classList.toggle('hidden', channel.value !== gapoktanValue);
+        }
+
+        channel.addEventListener('change', syncNotice);
+        syncNotice();
+    })();
+</script>
 
 <script>
     (function () {
