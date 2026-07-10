@@ -163,8 +163,9 @@
                             <article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg dark:border-zinc-800 dark:bg-zinc-900">
                                 <div class="relative">
                                     {{-- Channel badge --}}
-                                    <span class="absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-emerald-800 shadow-sm backdrop-blur dark:bg-zinc-900/90 dark:text-emerald-300">
-                                        <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+                                    @php $isGapoktanChannel = $product->sales_channel === \App\Models\Product::SALES_CHANNEL_GAPOKTAN; @endphp
+                                    <span class="absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-bold shadow-sm backdrop-blur {{ $isGapoktanChannel ? 'text-amber-700 dark:bg-zinc-900/90 dark:text-amber-300' : 'text-emerald-800 dark:bg-zinc-900/90 dark:text-emerald-300' }}">
+                                        <span class="h-2 w-2 rounded-full {{ $isGapoktanChannel ? 'bg-amber-500' : 'bg-emerald-500' }}"></span>
                                         {{ $product->salesChannelLabel() }}
                                     </span>
                                     {{-- Favorite toggle (existing feature) --}}
