@@ -30,6 +30,8 @@ class AppNotification extends Model
 
     public const TYPE_GAPOKTAN_ROLE_CHANGED = 'gapoktan_role_changed';
 
+    public const TYPE_GAPOKTAN_PRODUCT_SUBMITTED = 'gapoktan_product_submitted';
+
     public const TYPE_GAPOKTAN_PRODUCT_APPROVED = 'gapoktan_product_approved';
 
     public const TYPE_GAPOKTAN_PRODUCT_REJECTED = 'gapoktan_product_rejected';
@@ -89,6 +91,7 @@ class AppNotification extends Model
             self::TYPE_GAPOKTAN_JOIN_REJECTED => 'x.svg',
             self::TYPE_GAPOKTAN_MEMBER_ADDED => 'plus.svg',
             self::TYPE_GAPOKTAN_ROLE_CHANGED => 'users.svg',
+            self::TYPE_GAPOKTAN_PRODUCT_SUBMITTED => 'package.svg',
             self::TYPE_GAPOKTAN_PRODUCT_APPROVED => 'package-check.svg',
             self::TYPE_GAPOKTAN_PRODUCT_REJECTED => 'x.svg',
             default => 'bell.svg',

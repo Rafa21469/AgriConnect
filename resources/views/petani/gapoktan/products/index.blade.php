@@ -6,8 +6,13 @@
             <main class="min-w-0 flex-1 lg:px-8 lg:py-5">
                 <div class="border-b border-slate-100 pb-5 dark:border-zinc-800">
                     <a href="{{ route('petani.gapoktan.index') }}" class="text-sm font-semibold text-slate-500 transition hover:text-emerald-600 dark:text-zinc-400">← Kembali ke Gapoktan</a>
+                    @php $ketuaGapoktanIds = $ketuaGapoktanIds ?? []; @endphp
                     <h1 class="mt-3 text-2xl font-bold text-slate-900 dark:text-zinc-100">Produk Gapoktan</h1>
-                    <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">Kelola produk petani yang diserahkan ke Gapoktan yang Anda pimpin.</p>
+                    <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">
+                        {{ empty($ketuaGapoktanIds)
+                            ? 'Daftar produk yang tayang di Gapoktan Anda.'
+                            : 'Kelola produk petani yang diserahkan ke Gapoktan yang Anda pimpin.' }}
+                    </p>
                 </div>
 
                 @if (session('success'))
@@ -61,9 +66,10 @@
                                             </span>
                                         </td>
                                         <td class="px-5 py-4">
+                                            @php $canManage = in_array((int) $product->gapoktan_id, $ketuaGapoktanIds, true); @endphp
                                             <div class="flex justify-end gap-2">
-                                                @if ($product->status === \App\Models\Product::STATUS_PENDING_GAPOKTAN)
-                                                    <form method="POST" action="{{ route('petani.gapoktan-products.publish', $product) }}">
+                                                @if ($canManage && $product->status === \App\Models\Product::STATUS_PENDING_GAPOKTAN)
+                                                    <form method="POST" action="{{ route('petani.gapoktan-products.publish', $product) }}" data-confirm="Produk ini akan tampil di marketplace customer." data-confirm-title="Terbitkan produk?" data-confirm-ok="Ya, terbitkan" data-confirm-variant="primary">
                                                         @csrf
                                                         @method('PATCH')
                                                         <button type="submit" class="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-bold text-white transition hover:bg-emerald-500">Terbitkan</button>
@@ -73,8 +79,10 @@
                                                         @method('PATCH')
                                                         <button type="submit" class="rounded-lg bg-red-600 px-3 py-2 text-sm font-bold text-white transition hover:bg-red-500">Tolak</button>
                                                     </form>
-                                                @else
+                                                @elseif ($canManage)
                                                     <span class="text-sm font-semibold text-slate-500 dark:text-zinc-400">Sudah diproses</span>
+                                                @else
+                                                    <span class="text-sm font-semibold text-slate-400 dark:text-zinc-500">—</span>
                                                 @endif
                                             </div>
                                         </td>

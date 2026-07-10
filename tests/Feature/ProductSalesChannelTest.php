@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\AppNotification;
 use App\Models\Gapoktan;
 use App\Models\GapoktanMember;
 use App\Models\CustomerOrder;
@@ -27,10 +28,11 @@ it('publishes self-managed farmer products directly', function () {
         ->gapoktan_id->toBeNull();
 });
 
-it('keeps gapoktan-managed products pending until published', function () {
+it('keeps a member product pending until the ketua publishes it', function () {
+    $ketua = User::factory()->create(['role' => 'petani']);
     $petani = User::factory()->create(['role' => 'petani']);
     $gapoktan = Gapoktan::create([
-        'ketua_id' => $petani->id,
+        'ketua_id' => $ketua->id,
         'nama_gapoktan' => 'Gapoktan Maju',
         'provinsi' => 'Jawa Barat',
         'kabupaten_kota' => 'Bandung',
@@ -40,8 +42,14 @@ it('keeps gapoktan-managed products pending until published', function () {
 
     GapoktanMember::create([
         'gapoktan_id' => $gapoktan->id,
-        'user_id' => $petani->id,
+        'user_id' => $ketua->id,
         'role' => GapoktanMember::ROLE_KETUA,
+    ]);
+
+    GapoktanMember::create([
+        'gapoktan_id' => $gapoktan->id,
+        'user_id' => $petani->id,
+        'role' => GapoktanMember::ROLE_ANGGOTA,
     ]);
 
     $this->actingAs($petani)
@@ -49,6 +57,8 @@ it('keeps gapoktan-managed products pending until published', function () {
             'nama_produk' => 'Beras Gapoktan',
             'harga' => 14000,
             'stok' => 100,
+            'berat_gram' => 1000,
+            'kategori' => 'biji_serealia',
             'sales_channel' => Product::SALES_CHANNEL_GAPOKTAN,
             'gapoktan_id' => $gapoktan->id,
         ])
@@ -60,6 +70,163 @@ it('keeps gapoktan-managed products pending until published', function () {
         ->sales_channel->toBe(Product::SALES_CHANNEL_GAPOKTAN)
         ->status->toBe(Product::STATUS_PENDING_GAPOKTAN)
         ->gapoktan_id->toBe($gapoktan->id);
+
+    $this->assertDatabaseHas('app_notifications', [
+        'user_id' => $ketua->id,
+        'type' => AppNotification::TYPE_GAPOKTAN_PRODUCT_SUBMITTED,
+    ]);
+});
+
+it('does not notify the ketua when they publish their own product', function () {
+    $ketua = User::factory()->create(['role' => 'petani']);
+    $gapoktan = Gapoktan::create([
+        'ketua_id' => $ketua->id,
+        'nama_gapoktan' => 'Gapoktan Maju',
+        'provinsi' => 'Jawa Barat',
+        'kabupaten_kota' => 'Bandung',
+        'kecamatan' => 'Cimenyan',
+        'desa' => 'Ciburial',
+    ]);
+    GapoktanMember::create([
+        'gapoktan_id' => $gapoktan->id,
+        'user_id' => $ketua->id,
+        'role' => GapoktanMember::ROLE_KETUA,
+    ]);
+
+    $this->actingAs($ketua)
+        ->post(route('petani.products.store'), [
+            'nama_produk' => 'Beras Ketua',
+            'harga' => 14000,
+            'stok' => 100,
+            'berat_gram' => 1000,
+            'kategori' => 'biji_serealia',
+            'sales_channel' => Product::SALES_CHANNEL_GAPOKTAN,
+            'gapoktan_id' => $gapoktan->id,
+        ]);
+
+    $this->assertDatabaseMissing('app_notifications', [
+        'type' => AppNotification::TYPE_GAPOKTAN_PRODUCT_SUBMITTED,
+    ]);
+});
+
+it('auto-publishes a gapoktan product created by the ketua themselves', function () {
+    $ketua = User::factory()->create(['role' => 'petani']);
+    $gapoktan = Gapoktan::create([
+        'ketua_id' => $ketua->id,
+        'nama_gapoktan' => 'Gapoktan Maju',
+        'provinsi' => 'Jawa Barat',
+        'kabupaten_kota' => 'Bandung',
+        'kecamatan' => 'Cimenyan',
+        'desa' => 'Ciburial',
+    ]);
+
+    GapoktanMember::create([
+        'gapoktan_id' => $gapoktan->id,
+        'user_id' => $ketua->id,
+        'role' => GapoktanMember::ROLE_KETUA,
+    ]);
+
+    $this->actingAs($ketua)
+        ->post(route('petani.products.store'), [
+            'nama_produk' => 'Beras Ketua',
+            'harga' => 14000,
+            'stok' => 100,
+            'berat_gram' => 1000,
+            'kategori' => 'biji_serealia',
+            'sales_channel' => Product::SALES_CHANNEL_GAPOKTAN,
+            'gapoktan_id' => $gapoktan->id,
+        ])
+        ->assertRedirect(route('petani.products.index'));
+
+    $product = Product::firstWhere('nama_produk', 'Beras Ketua');
+
+    expect($product)
+        ->sales_channel->toBe(Product::SALES_CHANNEL_GAPOKTAN)
+        ->status->toBe(Product::STATUS_PUBLISHED)
+        ->gapoktan_id->toBe($gapoktan->id);
+});
+
+it('shows published group products read-only to a gapoktan member', function () {
+    $this->withoutVite();
+
+    $ketua = User::factory()->create(['role' => 'petani']);
+    $anggota = User::factory()->create(['role' => 'petani']);
+    $gapoktan = Gapoktan::create([
+        'ketua_id' => $ketua->id,
+        'nama_gapoktan' => 'Gapoktan Maju',
+        'provinsi' => 'Jawa Barat',
+        'kabupaten_kota' => 'Bandung',
+        'kecamatan' => 'Cimenyan',
+        'desa' => 'Ciburial',
+    ]);
+    GapoktanMember::create(['gapoktan_id' => $gapoktan->id, 'user_id' => $ketua->id, 'role' => GapoktanMember::ROLE_KETUA]);
+    GapoktanMember::create(['gapoktan_id' => $gapoktan->id, 'user_id' => $anggota->id, 'role' => GapoktanMember::ROLE_ANGGOTA]);
+
+    Product::create([
+        'user_id' => $ketua->id,
+        'gapoktan_id' => $gapoktan->id,
+        'nama_produk' => 'Beras Terbit',
+        'harga' => 14000,
+        'stok' => 100,
+        'berat_gram' => 1000,
+        'kategori' => 'biji_serealia',
+        'sales_channel' => Product::SALES_CHANNEL_GAPOKTAN,
+        'status' => Product::STATUS_PUBLISHED,
+    ]);
+    Product::create([
+        'user_id' => $anggota->id,
+        'gapoktan_id' => $gapoktan->id,
+        'nama_produk' => 'Cabai Menunggu',
+        'harga' => 25000,
+        'stok' => 30,
+        'berat_gram' => 500,
+        'kategori' => 'sayuran',
+        'sales_channel' => Product::SALES_CHANNEL_GAPOKTAN,
+        'status' => Product::STATUS_PENDING_GAPOKTAN,
+    ]);
+
+    // Anggota melihat produk terbit, tidak melihat produk pending, dan tanpa tombol kelola.
+    $this->actingAs($anggota)
+        ->get(route('petani.gapoktan-products.index'))
+        ->assertOk()
+        ->assertSee('Beras Terbit')
+        ->assertDontSee('Cabai Menunggu')
+        ->assertDontSee('Terbitkan');
+
+    // Ketua melihat keduanya beserta tombol Terbitkan untuk produk pending.
+    $this->actingAs($ketua)
+        ->get(route('petani.gapoktan-products.index'))
+        ->assertOk()
+        ->assertSee('Beras Terbit')
+        ->assertSee('Cabai Menunggu')
+        ->assertSee('Terbitkan');
+});
+
+it('marks the ketua gapoktan option as auto-publish on the create form', function () {
+    $this->withoutVite();
+
+    $ketua = User::factory()->create(['role' => 'petani']);
+    $gapoktan = Gapoktan::create([
+        'ketua_id' => $ketua->id,
+        'nama_gapoktan' => 'Gapoktan Maju',
+        'provinsi' => 'Jawa Barat',
+        'kabupaten_kota' => 'Bandung',
+        'kecamatan' => 'Cimenyan',
+        'desa' => 'Ciburial',
+    ]);
+    GapoktanMember::create([
+        'gapoktan_id' => $gapoktan->id,
+        'user_id' => $ketua->id,
+        'role' => GapoktanMember::ROLE_KETUA,
+    ]);
+
+    $this->actingAs($ketua)
+        ->get(route('petani.products.create'))
+        ->assertOk()
+        ->assertSee('Melalui Gapoktan - dikelola bersama kelompok')
+        ->assertDontSee('menunggu pengelolaan Gapoktan')
+        ->assertSee('data-ketua="1"', false)
+        ->assertSee('langsung tampil di marketplace');
 });
 
 it('shows only published products to customers', function () {

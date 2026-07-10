@@ -12,17 +12,28 @@ class GapoktanProductController extends Controller
 {
     public function index(): View
     {
+        $memberships = auth()->user()->gapoktanMemberships()->get();
+        $memberGapoktanIds = $memberships->pluck('gapoktan_id')->all();
+        $ketuaGapoktanIds = $memberships
+            ->where('role', GapoktanMember::ROLE_KETUA)
+            ->pluck('gapoktan_id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
         $products = Product::query()
             ->with(['user', 'gapoktan'])
             ->where('sales_channel', Product::SALES_CHANNEL_GAPOKTAN)
-            ->whereHas('gapoktan.members', function ($query) {
-                $query->where('user_id', auth()->id())
-                    ->where('role', GapoktanMember::ROLE_KETUA);
+            ->whereIn('gapoktan_id', $memberGapoktanIds)
+            ->where(function ($query) use ($ketuaGapoktanIds) {
+                // Ketua: lihat semua status di Gapoktan yang dipimpin (untuk dikelola).
+                // Anggota biasa: hanya produk yang sudah terbit (informasi read-only).
+                $query->whereIn('gapoktan_id', $ketuaGapoktanIds)
+                    ->orWhere('status', Product::STATUS_PUBLISHED);
             })
             ->latest()
             ->paginate(10);
 
-        return view('petani.gapoktan.products.index', compact('products'));
+        return view('petani.gapoktan.products.index', compact('products', 'ketuaGapoktanIds'));
     }
 
     public function publish(Product $product): RedirectResponse

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AppNotification;
+use App\Models\GapoktanMember;
 use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,6 +27,7 @@ class ProductController extends Controller
     {
         return view('petani.products.create', [
             'gapoktans' => $this->gapoktanOptions(),
+            'ketuaGapoktanIds' => $this->ketuaGapoktanIds(),
         ]);
     }
 
@@ -38,7 +41,9 @@ class ProductController extends Controller
             $validated['gambar'] = $request->file('gambar')->store('products', 's3');
         }
 
-        Product::create($validated);
+        $product = Product::create($validated);
+
+        $this->notifyKetuaOfPendingProduct($product);
 
         return redirect()
             ->route('petani.products.index')
@@ -61,6 +66,7 @@ class ProductController extends Controller
         return view('petani.products.edit', [
             'product' => $product->load('gapoktan'),
             'gapoktans' => $this->gapoktanOptions(),
+            'ketuaGapoktanIds' => $this->ketuaGapoktanIds(),
         ]);
     }
 
@@ -139,7 +145,11 @@ class ProductController extends Controller
 
             abort_unless(in_array((int) $validated['gapoktan_id'], $allowedGapoktanIds, true), 403);
 
-            $validated['status'] = Product::STATUS_PENDING_GAPOKTAN;
+            // Ketua adalah pemegang otoritas approval, jadi produknya sendiri
+            // langsung terbit tanpa perlu antre menyetujui dirinya sendiri.
+            $validated['status'] = $this->isKetuaOf((int) $validated['gapoktan_id'])
+                ? Product::STATUS_PUBLISHED
+                : Product::STATUS_PENDING_GAPOKTAN;
 
             return $validated;
         }
@@ -148,6 +158,54 @@ class ProductController extends Controller
         $validated['status'] = Product::STATUS_PUBLISHED;
 
         return $validated;
+    }
+
+    private function notifyKetuaOfPendingProduct(Product $product): void
+    {
+        if ($product->status !== Product::STATUS_PENDING_GAPOKTAN || blank($product->gapoktan_id)) {
+            return;
+        }
+
+        $ketuaIds = GapoktanMember::query()
+            ->where('gapoktan_id', $product->gapoktan_id)
+            ->where('role', GapoktanMember::ROLE_KETUA)
+            ->pluck('user_id');
+
+        foreach ($ketuaIds as $ketuaId) {
+            AppNotification::record(
+                (int) $ketuaId,
+                AppNotification::TYPE_GAPOKTAN_PRODUCT_SUBMITTED,
+                'Produk baru menunggu persetujuan',
+                auth()->user()->name . ' mengajukan produk "' . $product->nama_produk . '" untuk diterbitkan melalui Gapoktan.',
+                route('petani.gapoktan-products.index'),
+            );
+        }
+    }
+
+    private function isKetuaOf(int $gapoktanId): bool
+    {
+        return in_array($gapoktanId, $this->ketuaGapoktanIds(), true);
+    }
+
+    /**
+     * @return array<int, int> ID Gapoktan yang diketuai oleh user saat ini.
+     */
+    private function ketuaGapoktanIds(): array
+    {
+        $cacheKey = 'ketua_gapoktan_ids_' . auth()->id();
+
+        if (! request()->attributes->has($cacheKey)) {
+            $ids = auth()->user()
+                ->gapoktanMemberships()
+                ->where('role', GapoktanMember::ROLE_KETUA)
+                ->pluck('gapoktan_id')
+                ->map(fn ($id) => (int) $id)
+                ->all();
+
+            request()->attributes->set($cacheKey, $ids);
+        }
+
+        return request()->attributes->get($cacheKey);
     }
 
     private function gapoktanOptions()

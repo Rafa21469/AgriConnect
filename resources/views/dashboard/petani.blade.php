@@ -9,6 +9,7 @@
                 'value' => $storeRatingAvg ? number_format($storeRatingAvg, 1) : '-',
                 'icon' => 'star.svg',
                 'caption' => $storeRatingCount > 0 ? $storeRatingCount . ' ulasan pembeli' : 'Belum ada ulasan',
+                'href' => route('petani.reviews.index'),
             ],
         ];
 
@@ -100,7 +101,8 @@
 
                 <section id="statistik" class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     @foreach ($stats as $stat)
-                        <div class="group rounded-2xl border border-emerald-100 bg-white p-5 shadow-md shadow-emerald-900/5 transition duration-200 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-xl hover:shadow-emerald-900/10 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-emerald-300">
+                        @php $statTag = isset($stat['href']) ? 'a' : 'div'; @endphp
+                        <{{ $statTag }} @if (isset($stat['href'])) href="{{ $stat['href'] }}" @endif class="group block rounded-2xl border border-emerald-100 bg-white p-5 shadow-md shadow-emerald-900/5 transition duration-200 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-xl hover:shadow-emerald-900/10 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-emerald-300">
                             <div class="flex items-start justify-between gap-4">
                                 <div>
                                     <p class="text-sm font-medium text-slate-500 dark:text-zinc-400">{{ $stat['label'] }}</p>
@@ -111,7 +113,10 @@
                                 </div>
                             </div>
                             <p class="mt-4 text-sm text-slate-500 dark:text-zinc-400">{{ $stat['caption'] }}</p>
-                        </div>
+                            @if (isset($stat['href']))
+                                <p class="mt-2 text-xs font-bold text-emerald-700 opacity-0 transition group-hover:opacity-100 dark:text-emerald-400">Lihat ulasan →</p>
+                            @endif
+                        </{{ $statTag }}>
                     @endforeach
                 </section>
 

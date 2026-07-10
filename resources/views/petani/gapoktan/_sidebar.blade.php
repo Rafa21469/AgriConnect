@@ -7,6 +7,7 @@
         ['label' => 'Tambah Produk', 'icon' => 'package-plus.svg', 'href' => route('petani.products.create'), 'active' => request()->routeIs('petani.products.create')],
         ['label' => 'Rencana Panen', 'icon' => 'wheat.svg', 'href' => route('petani.harvest-plans.index'), 'active' => request()->routeIs('petani.harvest-plans.*')],
         ['label' => 'Pesanan', 'icon' => 'shopping-cart.svg', 'href' => route('petani.orders.index'), 'active' => request()->routeIs('petani.orders.*')],
+        ['label' => 'Ulasan Toko', 'icon' => 'star.svg', 'href' => route('petani.reviews.index'), 'active' => request()->routeIs('petani.reviews.*')],
         [
             'label' => 'Gapoktan',
             'icon' => 'users.svg',

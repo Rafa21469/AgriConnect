@@ -8,6 +8,7 @@ use App\Http\Controllers\MidtransController;
 use App\Http\Controllers\PetaniDashboardController;
 use App\Http\Controllers\PetaniGapoktanSalesController;
 use App\Http\Controllers\PetaniOrderController;
+use App\Http\Controllers\PetaniReviewController;
 use App\Http\Controllers\PetaniSalesController;
 use App\Http\Controllers\CustomerDashboardController;
 use App\Http\Controllers\CartController;
@@ -102,6 +103,7 @@ Route::middleware(['auth', 'verified', 'role.petani'])
         Route::get('/orders/{order}', [PetaniOrderController::class, 'show'])->name('orders.show');
         Route::patch('/orders/{order}/process', [PetaniOrderController::class, 'process'])->name('orders.process');
         Route::patch('/orders/{order}/ship', [PetaniOrderController::class, 'ship'])->name('orders.ship');
+        Route::get('/ulasan', [PetaniReviewController::class, 'index'])->name('reviews.index');
         Route::get('/penjualan-gapoktan', [PetaniGapoktanSalesController::class, 'index'])->name('gapoktan-sales.index');
         Route::get('/gapoktan-orders', [GapoktanOrderController::class, 'index'])->name('gapoktan-orders.index');
         Route::patch('/gapoktan-orders/{order}/assign-courier', [GapoktanOrderController::class, 'assignCourier'])->name('gapoktan-orders.assign');

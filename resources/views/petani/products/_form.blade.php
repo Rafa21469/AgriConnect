@@ -1,6 +1,7 @@
 @csrf
 @php
     $gapoktans = $gapoktans ?? collect();
+    $ketuaGapoktanIds = $ketuaGapoktanIds ?? [];
     $selectedSalesChannel = old('sales_channel', $product->sales_channel ?? \App\Models\Product::SALES_CHANNEL_MANDIRI);
     $selectedGapoktanId = old('gapoktan_id', $product->gapoktan_id ?? '');
     $selectedKategori = old('kategori', $product->kategori ?? '');
@@ -133,7 +134,7 @@
             required
         >
             <option value="{{ \App\Models\Product::SALES_CHANNEL_MANDIRI }}" @selected($selectedSalesChannel === \App\Models\Product::SALES_CHANNEL_MANDIRI)>Jual mandiri - langsung tampil ke marketplace customer</option>
-            <option value="{{ \App\Models\Product::SALES_CHANNEL_GAPOKTAN }}" @selected($selectedSalesChannel === \App\Models\Product::SALES_CHANNEL_GAPOKTAN)>Serahkan ke Gapoktan - menunggu pengelolaan Gapoktan</option>
+            <option value="{{ \App\Models\Product::SALES_CHANNEL_GAPOKTAN }}" @selected($selectedSalesChannel === \App\Models\Product::SALES_CHANNEL_GAPOKTAN)>Melalui Gapoktan - dikelola bersama kelompok</option>
         </select>
         <p class="mt-2 text-sm text-slate-500 dark:text-zinc-400">Pilih jual mandiri jika Anda ingin mengelola produk sendiri. Pilih Gapoktan jika produk akan dikelola kelompok.</p>
         @error('sales_channel')
@@ -150,7 +151,7 @@
         >
             <option value="">Tidak melalui Gapoktan</option>
             @foreach ($gapoktans as $gapoktan)
-                <option value="{{ $gapoktan->id }}" @selected((string) $selectedGapoktanId === (string) $gapoktan->id)>
+                <option value="{{ $gapoktan->id }}" data-ketua="{{ in_array((int) $gapoktan->id, $ketuaGapoktanIds, true) ? '1' : '0' }}" @selected((string) $selectedGapoktanId === (string) $gapoktan->id)>
                     {{ $gapoktan->nama_gapoktan }}
                 </option>
             @endforeach
@@ -181,6 +182,17 @@
                 </div>
             </div>
         </div>
+
+        @php
+            $selectedIsKetua = $selectedGapoktanId !== '' && in_array((int) $selectedGapoktanId, $ketuaGapoktanIds, true);
+            $showStatusNote = $selectedSalesChannel === \App\Models\Product::SALES_CHANNEL_GAPOKTAN && $selectedGapoktanId !== '';
+        @endphp
+        <p
+            id="gapoktan-status-note"
+            class="mt-3 text-sm font-semibold {{ $showStatusNote ? '' : 'hidden' }} {{ $selectedIsKetua ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400' }}"
+            data-ketua-text="Sebagai ketua, produk ini langsung tampil di marketplace tanpa perlu menunggu persetujuan."
+            data-anggota-text="Produk akan menunggu persetujuan ketua Gapoktan sebelum tampil di marketplace."
+        >{{ $selectedIsKetua ? 'Sebagai ketua, produk ini langsung tampil di marketplace tanpa perlu menunggu persetujuan.' : 'Produk akan menunggu persetujuan ketua Gapoktan sebelum tampil di marketplace.' }}</p>
     </div>
 
     <div class="md:col-span-2">
@@ -250,12 +262,37 @@
         }
 
         const gapoktanValue = @json(\App\Models\Product::SALES_CHANNEL_GAPOKTAN);
+        const gapoktanSelect = document.getElementById('gapoktan_id');
+        const statusNote = document.getElementById('gapoktan-status-note');
 
         function syncNotice() {
-            notice.classList.toggle('hidden', channel.value !== gapoktanValue);
+            const isGapoktan = channel.value === gapoktanValue;
+            notice.classList.toggle('hidden', ! isGapoktan);
+
+            if (! statusNote || ! gapoktanSelect) {
+                return;
+            }
+
+            const selectedOption = gapoktanSelect.options[gapoktanSelect.selectedIndex];
+            const hasTarget = isGapoktan && gapoktanSelect.value !== '';
+            statusNote.classList.toggle('hidden', ! hasTarget);
+
+            if (! hasTarget) {
+                return;
+            }
+
+            const isKetua = selectedOption && selectedOption.dataset.ketua === '1';
+            statusNote.textContent = isKetua ? statusNote.dataset.ketuaText : statusNote.dataset.anggotaText;
+            statusNote.classList.toggle('text-emerald-700', isKetua);
+            statusNote.classList.toggle('dark:text-emerald-400', isKetua);
+            statusNote.classList.toggle('text-amber-700', ! isKetua);
+            statusNote.classList.toggle('dark:text-amber-400', ! isKetua);
         }
 
         channel.addEventListener('change', syncNotice);
+        if (gapoktanSelect) {
+            gapoktanSelect.addEventListener('change', syncNotice);
+        }
         syncNotice();
     })();
 </script>
