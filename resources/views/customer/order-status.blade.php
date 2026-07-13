@@ -159,6 +159,10 @@
                         </button>
                     </form>
                 </section>
+
+                @if ($order->isPaid())
+                    <x-order-timeline :order="$order" class="mt-6 max-w-xl" />
+                @endif
             </main>
         </div>
     </div>

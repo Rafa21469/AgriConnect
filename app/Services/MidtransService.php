@@ -211,7 +211,11 @@ class MidtransService
             return;
         }
 
-        DB::transaction(function () use ($order) {
+        // Diisi di dalam transaksi hanya saat disbursement baru dibuat, lalu
+        // dipakai untuk memberi tahu petani SETELAH transaksi commit.
+        $notify = null;
+
+        DB::transaction(function () use ($order, &$notify) {
             // Kunci baris order supaya webhook & polling tidak memproses bersamaan.
             $lockedOrder = CustomerOrder::query()
                 ->whereKey($order->getKey())
@@ -254,7 +258,39 @@ class MidtransService
                 'amount' => $grossAmount - $komisiAmount,
                 'status' => GapoktanDisbursement::STATUS_COMPLETED,
             ]);
+
+            $notify = [
+                'petani_id' => $lockedOrder->seller_id,
+                'order_id' => $lockedOrder->id,
+                'quantity' => $lockedOrder->quantity,
+                'product' => $lockedOrder->product->nama_produk ?? 'produk',
+                'net' => $grossAmount - $komisiAmount,
+                'komisi_persen' => $komisiPersen,
+            ];
         });
+
+        if ($notify !== null) {
+            $this->notifyGapoktanDisbursement($notify);
+        }
+    }
+
+    /**
+     * Memberi tahu petani pemilik produk bahwa hasil bersih penjualan gapoktan
+     * (setelah dipotong komisi) telah dicairkan ke akun penjualannya.
+     */
+    private function notifyGapoktanDisbursement(array $data): void
+    {
+        $rupiah = 'Rp ' . number_format($data['net'], 0, ',', '.');
+        $komisi = rtrim(rtrim(number_format($data['komisi_persen'], 2, ',', '.'), '0'), ',');
+
+        AppNotification::record(
+            $data['petani_id'],
+            AppNotification::TYPE_GAPOKTAN_DISBURSEMENT,
+            'Pencairan diterima: ' . $rupiah,
+            $data['quantity'] . 'x ' . $data['product'] . ' (pesanan #' . $data['order_id']
+                . ') terjual — hasil bersih ' . $rupiah . ' masuk setelah dipotong komisi gapoktan ' . $komisi . '%.',
+            route('petani.gapoktan-sales.index'),
+        );
     }
 
     /**

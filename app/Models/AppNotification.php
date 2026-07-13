@@ -16,6 +16,8 @@ class AppNotification extends Model
 
     public const TYPE_GAPOKTAN_SALE = 'gapoktan_sale';
 
+    public const TYPE_GAPOKTAN_DISBURSEMENT = 'gapoktan_disbursement';
+
     public const TYPE_SUPPORT_REPLY = 'support_reply';
 
     public const TYPE_PRODUCT_OUT_OF_STOCK = 'product_out_of_stock';
@@ -84,6 +86,7 @@ class AppNotification extends Model
             self::TYPE_ORDER_SHIPPED => 'send.svg',
             self::TYPE_ORDER_COMPLETED => 'package-check.svg',
             self::TYPE_GAPOKTAN_SALE => 'users.svg',
+            self::TYPE_GAPOKTAN_DISBURSEMENT => 'credit-card.svg',
             self::TYPE_SUPPORT_REPLY => 'message-circle-more.svg',
             self::TYPE_PRODUCT_OUT_OF_STOCK => 'package.svg',
             self::TYPE_GAPOKTAN_JOIN_REQUEST => 'users.svg',
