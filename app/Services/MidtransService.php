@@ -266,12 +266,35 @@ class MidtransService
                 'product' => $lockedOrder->product->nama_produk ?? 'produk',
                 'net' => $grossAmount - $komisiAmount,
                 'komisi_persen' => $komisiPersen,
+                'komisi_amount' => $komisiAmount,
             ];
         });
 
         if ($notify !== null) {
             $this->notifyGapoktanDisbursement($notify);
+            $this->announceGapoktanSaleToGroup($order, $notify);
         }
+    }
+
+    /**
+     * Umumkan penjualan via gapoktan ke grup chat gapoktan sebagai pesan sistem.
+     * Hanya menampilkan komisi yang masuk ke KAS gapoktan (uang bersama) — bukan
+     * hasil bersih pribadi petani, yang tetap privat di notifikasi personal.
+     */
+    private function announceGapoktanSaleToGroup(CustomerOrder $order, array $data): void
+    {
+        $gapoktan = $order->gapoktan;
+
+        if ($gapoktan === null) {
+            return;
+        }
+
+        $komisi = 'Rp ' . number_format($data['komisi_amount'], 0, ',', '.');
+
+        $gapoktan->postSystemMessage(
+            '💰 Penjualan baru via gapoktan: ' . $data['quantity'] . 'x ' . $data['product']
+                . ' (pesanan #' . $data['order_id'] . '). Komisi ' . $komisi . ' masuk ke kas gapoktan.'
+        );
     }
 
     /**
